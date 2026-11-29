@@ -1,7 +1,13 @@
 
 const request=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 export async function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('lili-homecare',1);r.onupgradeneeded=()=>{r.result.createObjectStore('families',{keyPath:'id'});r.result.createObjectStore('photos');r.result.createObjectStore('settings');};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
-export function storeDB(db){return {replaceUnchanged(previous,next){
+export function storeDB(db){return {replaceBatchUnchanged(pairs){
+ return new Promise((resolve,reject)=>{const tx=db.transaction('families','readwrite'),store=tx.objectStore('families');let mismatch=false,left=pairs.length;
+ if(!left){tx.oncomplete=()=>resolve(true);return;}
+ for(const {previous,next} of pairs){const read=store.get(previous.id);read.onsuccess=()=>{const v=read.result;if(!v||v.rev!==previous.rev||v.syncedRev!==previous.syncedRev||v.remote?.base!==previous.remote?.base||JSON.stringify(v.f)!==JSON.stringify(previous.f)){mismatch=true;tx.abort();return;}if(--left===0)for(const pair of pairs)store.put(pair.next);};}
+ tx.oncomplete=()=>resolve(true);tx.onabort=()=>mismatch?resolve(false):reject(tx.error||Error('批次保存失敗'));tx.onerror=()=>{};
+ });
+},replaceUnchanged(previous,next){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction('families','readwrite'),store=tx.objectStore('families'),read=store.get(previous.id);let saved=false;
   read.onsuccess=()=>{const v=read.result;if(v&&v.rev===previous.rev&&v.syncedRev===previous.syncedRev&&v.remote?.base===previous.remote?.base&&JSON.stringify(v.f)===JSON.stringify(previous.f)){store.put(next);saved=true;}};
