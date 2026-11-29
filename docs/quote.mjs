@@ -25,7 +25,7 @@ export function inquiryQuote(input,r=defaultRates){
  const result={options:[],warnings:[],message:'',error:''};
  if(!Number.isSafeInteger(c)||!Number.isSafeInteger(d)||c<0||d<0||c+d===0){result.error='請輸入正確的喵寶、犬寶數量（至少一位）。';return result;}
  const kmRaw=String(input.km??'').trim(),km=Number(kmRaw),tripsRaw=String(input.trips??'').trim(),trips=Number(tripsRaw);
- if(kmRaw&&(!Number.isFinite(km)||km<0||Math.abs(km*10-Math.round(km*10))>1e-8)){result.error='單程公里請填非負數，最多一位小數。';return result;}
+ if(kmRaw&&(!Number.isFinite(km)||km<0||Math.abs(km*100-Math.round(km*100))>1e-8)){result.error='單程公里請填非負數，最多兩位小數。';return result;}
  if(tripsRaw&&(!Number.isSafeInteger(trips)||trips<1||trips>10000)){result.error='預估趟數請填 1～10000 的整數。';return result;}
  const tv=kmRaw?travel(km):null;
  result.travel=tv;result.travelKnown=!!kmRaw&&tv!==null;
@@ -48,7 +48,7 @@ export function inquiryQuote(input,r=defaultRates){
  if(!result.options.length)result.warnings.push(d>=3?'目前三位犬寶（含）以上的家庭暫不承接，謝謝您的理解。':!d&&c>=7?'七位喵寶以上屬多貓客製方案，需先了解實際照護工作量、動線與所需時間，再個別提供報價唷。':'此家庭規模須個別評估承接與報價。');
  if(med==='yes')result.warnings.push('有醫囑／餵藥需求，請提供對象、藥品、份量、頻率及操作方式，確認能否承接及是否需調整時間與報價。');
  if(med==='unknown')result.warnings.push('如有餵藥或特殊健康照護需求，請事先告知。');
- if(kmRaw&&tv===null)result.warnings.push('單程 30.1 公里以上，車程費用另行評估。');
+ if(kmRaw&&tv===null)result.warnings.push('單程 超過 30 公里，車程費用另行評估。');
  const visible=result.options.filter(o=>!o.reference);
  const kids=[c?c+' 位喵寶小朋友':'',d?d+' 位犬寶小朋友':''].filter(Boolean).join('、');
  const lines=['爸爸／媽媽您好呀～ 🐾','目前家中有 '+kids+'，'+(visible.length>1?'可以先參考我幫您整理的以下兩個方案唷！':visible.length===1?'先提供我幫您整理的照護方案：':'這個家庭的照護需求需要先進一步確認唷。')];
