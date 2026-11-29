@@ -1,13 +1,13 @@
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.72';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.72';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.72';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.72';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.73';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.73';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.73';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.73';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.72';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.72';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.72';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.72';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.72';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.73';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.73';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.73';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.73';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.73';
 const $=id=>document.getElementById(id),drive=new DriveStore(),db=storeDB(await openDB().catch(error=>{$('main').innerHTML='<div class="panel"><h1>目前無法啟用草稿保存</h1><p>此瀏覽器未能開啟本機資料庫，請換外部瀏覽器或檢查儲存空間；尚未開放填寫，避免資料遺失。</p></div>';throw error;}));
 let records=await db.all(),entry=null,view='service',kind='cat',petIndex=0,undo=[],syncTimer,localChain=Promise.resolve(),syncBusy=false,photoBusy=false,pdf=null,photoUrl=null,localFailure=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -544,9 +544,9 @@ function profilePanel(f){
  box.append(heading('家庭工作站'),meta);
  const actions=crmEl('div','','profile-actions'),target=routeTarget(f);if(target.destination)actions.append(profileExternal('開啟導航','https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(target.destination)+'&travelmode=two-wheeler','pin'));else if(target.original)actions.append(profileExternal('開啟導航',target.original,'pin'));
  if(p.lineUrl)actions.append(profileExternal('聯繫家長・LINE',p.lineUrl,'chat'));
- if(target.destination){const route=profileExternal('查基準車程','https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent('嘉義福容 VOCO')+'&destination='+encodeURIComponent(target.destination)+'&travelmode=two-wheeler','route',true);route.title='依服務地址查詢，請核對同一地標';actions.append(route);}
+ if(target.destination){const route=profileExternal('查基準車程','https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent('嘉義福容 VOCO')+'&destination='+encodeURIComponent(target.destination)+'&travelmode=two-wheeler','route',true);route.title='依安全目的地查詢，請核對同一地標';actions.append(route);}
  const edit=button('',()=>profileDialog(f),'profile-action profile-secondary');edit.append(profileIcon('edit'),crmEl('span','編輯家庭資料'));actions.append(edit);box.append(actions);
- if(target.original&&!target.destination)box.append(crmEl('small','目前只有地標連結；請補門牌或經緯度，才能直接開啟路線。','profile-hint'));else if(target.destination)box.append(crmEl('small','機車路線｜請核對目的地；原始地標仍保留在編輯家庭資料。','profile-hint'));if(p.referral)box.append(crmEl('p','認識來源／推薦人：'+p.referral,'profile-hint'));if(p.intakeOriginal||p.intakeDates||p.intakeVisits||p.intakeService||p.intakeHomeVisit||p.intakePetNotes||p.known){const sec=section('家訪前回覆與待確認需求（內部）',false);for(const [label,value] of [['服務日期',p.intakeDates],['每日趟次／時段',p.intakeVisits],['服務方案',p.intakeService],['家訪安排',p.intakeHomeVisit],['毛寶合寫資料／待核對',p.intakePetNotes],['先前留存資訊',p.known]])if(value){const line=crmEl('p',label+'：'+value);line.style.whiteSpace='pre-wrap';sec.body.append(line);}if(p.intakeOriginal){const raw=section('原始回覆全文',false),pre=crmEl('pre',p.intakeOriginal,'legacy-original');raw.body.append(pre);sec.body.append(raw.e);}box.append(sec.e);}return box;
+ if(target.original&&!target.destination)box.append(crmEl('small','目前可開啟原始地標；如需直接規劃路線，可補確認過的純門牌或經緯度。','profile-hint'));else if(target.destination)box.append(crmEl('small','機車路線｜請核對目的地；原始地標仍保留在編輯家庭資料。','profile-hint'));else if(target.blocked)box.append(crmEl('small','目的地尚無法安全辨識；請在編輯家庭資料補確認過的地標或經緯度。原始地址及照護備註仍保留。','profile-hint'));if(p.referral)box.append(crmEl('p','認識來源／推薦人：'+p.referral,'profile-hint'));if(p.intakeOriginal||p.intakeDates||p.intakeVisits||p.intakeService||p.intakeHomeVisit||p.intakePetNotes||p.known){const sec=section('家訪前回覆與待確認需求（內部）',false);for(const [label,value] of [['服務日期',p.intakeDates],['每日趟次／時段',p.intakeVisits],['服務方案',p.intakeService],['家訪安排',p.intakeHomeVisit],['毛寶合寫資料／待核對',p.intakePetNotes],['先前留存資訊',p.known]])if(value){const line=crmEl('p',label+'：'+value);line.style.whiteSpace='pre-wrap';sec.body.append(line);}if(p.intakeOriginal){const raw=section('原始回覆全文',false),pre=crmEl('pre',p.intakeOriginal,'legacy-original');raw.body.append(pre);sec.body.append(raw.e);}box.append(sec.e);}return box;
 }
 function newIntakeDialog(){
  const body=crmEl('div','','new-intake'),dlg=crmDialog('新客快速建檔',body),paste=crmEl('textarea'),parseHint=crmEl('p','可整篇貼上預約照護表；解析後核對，不會自動確認預約。','muted');paste.placeholder='貼上家長回傳的 1～9 題完整內容';paste.rows=5;let raw='',pets=[],saving=false;
@@ -823,7 +823,7 @@ function wireMenu(){
  $('lineBookingImport').onclick=()=>$('lineBookingFile').click();$('lineBookingFile').onchange=e=>{if(e.target.files[0])importLineBookings(e.target.files[0]);};
  $('carePatchImport').onclick=()=>$('carePatchFile').click();$('carePatchFile').onchange=e=>{if(e.target.files[0])importCareFields(e.target.files[0]);};
  const menu=$('appMenu');
- $('menuOpen').onclick=()=>{if(!menu.open)menu.showModal();};
+ $('menuOpen').onclick=()=>{if(!menu.open){$('advancedMaintenance').open=false;menu.showModal();}};
  $('menuClose').onclick=()=>menu.close();
  // Close the navigation dialog before existing action handlers open their own dialogs/file pickers.
  menu.addEventListener('click',e=>{if(e.target.closest('.menu-items button')&&menu.open)menu.close();},true);
