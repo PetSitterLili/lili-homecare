@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.79';
-import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.79';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.79';
+import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.80';
+import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.80';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.80';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -140,9 +140,10 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
    }if(lines.length)lines[lines.length-1].gap=3;return lines.length?[lines]:[];
   });
  }
- function measured(items,weights){let x=M;return items.map(([title,body],i)=>{const width=inner*weights[i];const col={x,width,heads:wrap(title,width-28,15,true),groups:chunks(body,width-28)};x+=width;return col;});}
- const step=v=>21+(v.gap||0);const depth=lines=>lines.reduce((n,v)=>n+step(v),0);
- function heightOf(col){return 46+col.heads.length*22+depth(col.groups.flat());}
+ function measured(items,weights){let x=M;return items.map(([title,body],i)=>{const width=inner*weights[i];const col={x,width,heads:wrap(title,width-28,16,true),groups:chunks(body,width-28)};x+=width;return col;});}
+ const step=v=>(serviceTheme?19:21)+(serviceTheme?Math.min(2,v.gap||0):(v.gap||0));const depth=lines=>lines.reduce((n,v)=>n+step(v),0);
+ const headSpace=()=>serviceTheme?26:35,headStep=()=>serviceTheme?20:22,footSpace=()=>serviceTheme?8:11;
+ function heightOf(col){return headSpace()+footSpace()+col.heads.length*headStep()+Math.max(21,depth(col.groups.flat()));}
  function layout(items){const n=items.length,choices=n===3?[[1/3,1/3,1/3],[.42,.29,.29],[.29,.42,.29],[.29,.29,.42],[.40,.25,.35],[.35,.25,.40],[.25,.50,.25],[.25,.25,.50],[.50,.25,.25]]:n===2?[[.5,.5],[.34,.66],[.66,.34],[.42,.58],[.58,.42]]:[[1]];let best;
   for(const weights of choices){const cols=measured(items,weights),heights=cols.map(heightOf),h=Math.max(...heights);const score=h+heights.reduce((s,v,i)=>s+(h-v)*weights[i],0)*.42;if(!best||score<best.score)best={cols,h,score};}return best;
  }
@@ -154,18 +155,18 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
   }
   const cols=best.cols;let continuation=false;
   do{
-   const header=35+Math.max(...cols.map(col=>col.heads.length))*22;
-   const full=header+11+Math.max(21,...cols.map(col=>depth(col.groups.flat())));
+   const header=headSpace()+Math.max(...cols.map(col=>col.heads.length))*headStep();
+   const full=header+footSpace()+Math.max(21,...cols.map(col=>depth(col.groups.flat())));
    if(full<=B-83)ensure(full);else ensure(header+50);
-   const capacity=Math.max(24,B-y-header-11);
-   const portions=cols.map(col=>{const out=[];while(col.groups.length){const group=col.groups[0];if(depth(out)+depth(group)<=capacity){out.push(...col.groups.shift());continue;}if(out.length)break;if(depth(group)<=B-83-header-11&&y>83)return [];while(group.length&&depth(out)+step(group[0])<=capacity)out.push(group.shift());if(!group.length)col.groups.shift();break;}return out;});
+   const capacity=Math.max(24,B-y-header-footSpace());
+   const portions=cols.map(col=>{const out=[];while(col.groups.length){const group=col.groups[0];if(depth(out)+depth(group)<=capacity){out.push(...col.groups.shift());continue;}if(out.length)break;if(depth(group)<=B-83-header-footSpace()&&y>83)return [];while(group.length&&depth(out)+step(group[0])<=capacity)out.push(group.shift());if(!group.length)col.groups.shift();break;}return out;});
    if(portions.every(a=>!a.length)&&cols.some(c=>c.groups.length)){page();continue;}
-   const height=header+11+Math.max(21,...portions.map(depth));
+   const height=header+footSpace()+Math.max(21,...portions.map(depth));
    box(M,y,inner,height,serviceTheme?palette.promise.surface:palette.care.surface,9);
    cols.forEach((col,k)=>{if(k)rule(col.x,y+10,1);if(k){ctx.fillStyle=serviceTheme?palette.promise.rule:lineColor;ctx.fillRect(col.x,y+10,1,height-20);}if(continuation&&!portions[k].length)return;
-    col.heads.forEach((t,j)=>text(t+(continuation&&j===col.heads.length-1?'（續）':''),col.x+14,y+23+j*22,16,true,serviceTheme?goldInk:plum));
+    col.heads.forEach((t,j)=>text(t+(continuation&&j===col.heads.length-1?'（續）':''),col.x+14,y+23+j*headStep(),16,true,serviceTheme?goldInk:plum));
     let baseline=y+header;portions[k].forEach(v=>{text(v.t,col.x+14,baseline,v.size,v.bold,v.color);baseline+=step(v);});});
-   y+=height+8;continuation=true;if(cols.some(col=>col.groups.length))page();
+   y+=height+(serviceTheme?6:8);continuation=true;if(cols.some(col=>col.groups.length))page();
   }while(cols.some(col=>col.groups.length));
  }
  function petCard(title,story){
@@ -244,8 +245,9 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  serviceTheme=true;page();
  section('這份託付，ㄌㄌ會這樣照顧');
  const scope=serviceScope(f,{includeBooking,confirmedExtras});
- row([['照護方案所涵蓋的服務',[{note:'以下為依照約定提供的照護內容。個別需求與額外照護，以雙方確認的安排為準。'}]]]);
- rows(scope,3);
+ text('照護方案所涵蓋的服務',M+4,y+19,16,true,goldInk);y+=27;
+ const scopeIntro=wrap('以下為依照約定提供的照護內容。個別需求與額外照護，以雙方確認的安排為準。',inner-8,13);scopeIntro.forEach((t,i)=>text(t,M+4,y+15+i*18,13,false,palette.promise.text));y+=scopeIntro.length*18+8;
+ rows(scope.slice(0,3),3);if(scope.length>3)rows(scope.slice(3),2);
  if(brand.service.trim()){
  const sections=brand.service.trim().split(/\n\s*\n/).map(part=>{const [title,...body]=part.split('\n');return body.length&&title.length<=24?[title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,''),body]:['服務約定',[part]];});
  rows(sections,2);
