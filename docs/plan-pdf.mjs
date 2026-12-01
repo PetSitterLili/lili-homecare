@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.85';
-import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.85';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.85';
+import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.86';
+import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.86';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.86';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -65,10 +65,18 @@ const serif='"Lili Serif", "Noto Serif CJK TC", "Noto Color Emoji", serif';
 const sans='"Noto Sans CJK TC", "Noto Color Emoji", system-ui, sans-serif';
 const lineHeight=23;
 
+export function hasArrivalWindow(f){
+ const complete=bookingSegments(f.booking),pending=readLineReservations(f).filter(r=>r.state==='confirmed');
+ const visits=[...complete.flatMap(r=>r.visits),...pending.flatMap(r=>r.days.flatMap(d=>d.visits||[]))];
+ const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
+ if(visits.length)return visits.some(v=>v.arrivalMode!=='flex'&&time.test(v.start||'')&&time.test(v.end||'')&&v.start<v.end);
+ if(complete.length||pending.length)return false;
+ return /(?:[01]?\d|2[0-3]):[0-5]\d\s*[～~至－–-]\s*(?:[01]?\d|2[0-3]):[0-5]\d/.test(f.booking.times||'');
+}
 export function pdfBookingLines(f){
  const pending=readLineReservations(f).filter(r=>r.state==='confirmed'),complete=bookingSegments(f.booking),periods=mergeDisplayPeriods([...complete,...pending.flatMap(r=>r.days.map(d=>({a:d.date,b:d.date,visits:d.visits})))]),out=[];let total=0,unknown=false;
  if(!periods.length)return bookingLines(f.booking,f.groups);
- for(const r of periods){const date=r.a.replace(/-/g,'/')+(r.a===r.b?'':'～'+r.b.replace(/-/g,'/'));if(!r.visits){out.push({subheading:date},'每日趟次待確認');unknown=true;continue;}const count=(Math.round((Date.parse(r.b)-Date.parse(r.a))/86400000)+1)*r.visits.length;total+=count;out.push({subheading:date},'每日 '+r.visits.length+' 趟・共 '+count+' 趟');r.visits.forEach((v,i)=>{const prefix=r.visits.length>1?'第 '+(i+1)+' 趟｜':'';const candidate=!v.service&&/^本期預計穿插：/.test(v.note||'');if(!candidate)out.push(prefix+[v.service?serviceName(v.service,f.groups):'方案待確認',v.minutes?String(v.minutes)+' 分鐘':'分鐘待確認'].join('・'));out.push(v.start&&v.end?'預計抵達：'+v.start+'～'+v.end:v.arrivalMode==='flex'?'抵達時間由ㄌㄌ依當日行程安排':v.period?'偏好時段：'+v.period:'抵達時間尚未指定');if(v.note){if(candidate){const [options,...rest]=v.note.replace(/^本期預計穿插：/,'').split('；');out.push({subheading:'本期預計採用的方案'},...options.split('、'),...rest.filter(Boolean));}else out.push(v.note);}});}
+ for(const r of periods){const date=r.a.replace(/-/g,'/')+(r.a===r.b?'':'～'+r.b.replace(/-/g,'/'));if(!r.visits){out.push({subheading:date,body:'每日趟次待確認'});unknown=true;continue;}const count=(Math.round((Date.parse(r.b)-Date.parse(r.a))/86400000)+1)*r.visits.length;total+=count;out.push({subheading:date,body:'每日 '+r.visits.length+' 趟・共 '+count+' 趟'});r.visits.forEach((v,i)=>{const prefix=r.visits.length>1?'第 '+(i+1)+' 趟｜':'';const candidate=!v.service&&/^本期預計穿插：/.test(v.note||'');if(!candidate)out.push(prefix+[v.service?serviceName(v.service,f.groups):'方案待確認',v.minutes?String(v.minutes)+' 分鐘':'分鐘待確認'].join('・'));out.push(v.start&&v.end?'預計抵達：'+v.start+'～'+v.end:v.arrivalMode==='flex'?'抵達時間由ㄌㄌ依當日行程安排':v.period?'偏好時段：'+v.period:'抵達時間尚未指定');if(v.note){if(candidate){const [options,...rest]=v.note.replace(/^本期預計穿插：/,'').split('；');out.push({subheading:'本期預計採用的方案',body:[...options.split('、'),...rest.filter(Boolean)].join('\n')});}else out.push(v.note);}});}
  if(periods.length>1)out.push((unknown?'已確認':'本次共計')+' '+total+' 趟');return out;
 }
 export function serviceScope(f,{includeBooking=true,confirmedExtras=''}={}){
@@ -216,7 +224,7 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  }while(familyLines.length||notes.length);
  const care=careBlocks(f),mixed=!!(f.groups.cat&&f.groups.dog),speciesLabel=kind=>mixed?(kind==='cat'?'喵寶｜':'犬寶｜'):'',stripSpecies=t=>String(t).replace(/^[🐱🐶]\s*/u,'');
  const basics=[
-  ['陪伴毛孩的時間與細節',includeBooking?[...pdfBookingLines(f),{note:'關於抵達與照護時間：預計抵達時段為保姆到府的時間範圍，並非照護服務的起訖時間。每趟服務將自實際抵達後開始計算，並完整提供約定的照護時間。'}]:[]],
+  ['陪伴毛孩的時間與細節',includeBooking?[...pdfBookingLines(f),...(hasArrivalWindow(f)?[{note:'關於抵達與照護時間：預計抵達時段為保姆到府的時間範圍，並非照護服務的起訖時間。每趟服務將自實際抵達後開始計算，並完整提供約定的照護時間。'}]:[])]:[]],
   ['回家的方式與門鎖安全',clean([f.entry.pickup&&(/^(已取|已取得)$/.test(f.entry.pickup.trim())?'鑰匙已取得。':'取鑰匙：'+f.entry.pickup),f.entry.door,f.entry.return&&(/^(最後一趟放門內|最後一趟放回門內)$/.test(f.entry.return.trim())?'最後一趟將鑰匙放回門內。':'還鑰匙：'+f.entry.return)])],
   ['身體小狀況與特別照顧',[...care.filter(b=>b.id.endsWith('-health')).flatMap(b=>[...(mixed?[{subheading:speciesLabel(b.id.split('-')[0]).replace(/｜$/,'')}]:[]),...careText('health',f.groups[b.id.split('-')[0]].health)]),...Object.values(f.groups).flatMap(g=>g.pets.filter(p=>p.health?.trim()).flatMap(p=>[{subheading:p.name||'毛寶'},p.health])),...(f.hospital?[{subheading:'習慣去的動物醫院'},f.hospital]:[])]]
  ].filter(([,ls])=>ls.length);
