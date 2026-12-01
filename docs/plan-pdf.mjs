@@ -143,7 +143,7 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  function measured(items,weights){let x=M;return items.map(([title,body],i)=>{const width=inner*weights[i];const col={x,width,heads:wrap(title,width-28,16,true),groups:chunks(body,width-28)};x+=width;return col;});}
  const step=v=>(serviceTheme?19:21)+(serviceTheme?Math.min(2,v.gap||0):(v.gap||0));const depth=lines=>lines.reduce((n,v)=>n+step(v),0);
  const bodyExtent=lines=>lines.length?depth(lines)-step(lines.at(-1))+(serviceTheme?19:15):15;
- const headSpace=()=>serviceTheme?26:30,headStep=()=>serviceTheme?20:22,footSpace=()=>serviceTheme?8:7;
+ const headSpace=()=>serviceTheme?20:30,headStep=()=>serviceTheme?20:22,footSpace=()=>serviceTheme?5:7;
  function heightOf(col){return headSpace()+footSpace()+col.heads.length*headStep()+Math.max(15,bodyExtent(col.groups.flat()));}
  function layout(items,equal=false){const n=items.length,choices=equal?[Array(n).fill(1/n)]:n===3?[[1/3,1/3,1/3],[.42,.29,.29],[.29,.42,.29],[.29,.29,.42],[.40,.25,.35],[.35,.25,.40],[.25,.50,.25],[.25,.25,.50],[.50,.25,.25]]:n===2?[[.5,.5],[.34,.66],[.66,.34],[.42,.58],[.58,.42]]:[[1]];let best;
   for(const weights of choices){const cols=measured(items,weights),heights=cols.map(heightOf),h=Math.max(...heights);const score=h+heights.reduce((s,v,i)=>s+(h-v)*weights[i],0)*.42;if(!best||score<best.score)best={cols,h,score};}return best;
@@ -168,7 +168,7 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
    cols.forEach((col,k)=>{if(k)rule(col.x,y+10,1);if(k){ctx.fillStyle=serviceTheme?palette.promise.rule:lineColor;ctx.fillRect(col.x,y+10,1,height-20);}if(continuation&&!portions[k].length)return;
     col.heads.forEach((t,j)=>text(t+(continuation&&j===col.heads.length-1?'（續）':''),col.x+14,y+23+j*headStep(),16,true,serviceTheme?goldInk:plum));
     let baseline=y+header;portions[k].forEach(v=>{text(v.t,col.x+14,baseline,v.size,v.bold,v.color);baseline+=step(v);});});
-   y+=height+(serviceTheme?6:8);continuation=true;if(cols.some(col=>col.groups.length))page();
+   y+=height+(serviceTheme?4:8);continuation=true;if(cols.some(col=>col.groups.length))page();
   }while(cols.some(col=>col.groups.length));
  }
  function petCard(title,story){
@@ -251,7 +251,7 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  const sections=brand.service.trim().split(/\n\s*\n/).map(part=>{const [title,...body]=part.split('\n');return body.length&&title.length<=24?[title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,''),body]:['服務約定',[part]];});
  rows(sections,2);
  }
- row([['緊急就醫協助',["若孩子需要就醫，ㄌㄌ會儘速聯繫家長，依事前約定、授權及獸醫建議協助安排。寵物友善車輛及醫療費用實報實銷。","原定照護時間內不另收陪同費；超出部分每15分鐘 NT$200，不與一般加時費重複計收。無原定預約的緊急出勤，30分鐘 NT$400起，超出每15分鐘 NT$200，另依既有車程費率；不足15分鐘以15分鐘計。","計時包含送醫往返、候診、看診、安置及必要回報。臨時出勤視當日行程、進出授權及安全可行性安排，非全天候救援服務。"]]]);
+ row([['緊急就醫協助',["需要就醫時，ㄌㄌ會儘速聯繫家長，依事前約定、授權及獸醫建議協助安排。寵物友善車資及醫療費實報實銷。","原定服務時間內不另收陪同費，超時每15分鐘 NT$200（不重複收一般加時費）。臨時出勤30分鐘 NT$400起，超時同上，另依既有車程費率；不足15分鐘以15分鐘計。","往返、候診、看診、安置及必要回報均計時。臨時出勤視行程、進出授權與安全可行性安排，非全天候救援。"]]]);
  if(brand.promise){const promise=['給家長的安心承諾',[brand.promise]];const h=layout([promise]).h;if(h+126<=B-83)ensure(h+126);row([promise]);}
  serviceTheme=false;
  const contact=brand.contact?wrap(brand.contact,inner-220):[];
