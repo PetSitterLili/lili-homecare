@@ -1,12 +1,12 @@
-import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.77';
-import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines} from './workspace-model.mjs?v=2.0.1126.77';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.77';
+import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.78';
+import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.78';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.78';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
 const petStory=p=>{
- const identity=clean([p.age,p.identity,p.sex]).join('・');
- return clean([identity,p.neuter,p.health,p.personality,p.likes,p.avoid,p.area&&'常在'+p.area,p.intro]).map(s=>s.trim()).join('\n');
+ const age=/^\d+(?:\.\d+)?$/.test(String(p.age||'').trim())?String(p.age).trim()+' 歲':p.age;
+ return {identity:clean([age,p.identity,p.sex,p.neuter]).join('・'),body:clean([p.personality,p.likes,p.avoid,p.area&&'常在'+p.area,p.intro])};
 };
 // Keep free-form directions intact. Join only fields with a known relationship.
 function together(...parts){
@@ -22,9 +22,9 @@ function careText(kind,o){
  switch(kind){
   case 'dry':case 'wet':case 'snack':{
    const portion=clean([o.amount,o.unit]).join('');
-   lines=[o.bowl&&'餐碗／碗架：'+o.bowl,o.item,portion&&'既有份量：'+portion,location(o.location),o.water,o.supplement&&'保養品：'+o.supplement];
+   lines=[o.bowl&&'餐碗／碗架：'+o.bowl,o.item,portion&&'每次份量：'+portion,location(o.location),o.water,o.supplement&&'保養品：'+o.supplement];
    if(o.leftover)lines.push(o.leftover==='移出洗碗後放回'?'如有剩食，先移出，清洗碗具後再放回':'如有剩食，'+o.leftover);
-   if(detail)lines.push(kind==='snack'?mark(detail):detail);
+   if(detail)lines.push({subheading:kind==='snack'?'注意事項':'餵食細節',body:detail});
    if(o.mix){const ratio=together(o.mixItem,o.mixAmount);lines.push(ratio?'混糧搭配為'+ratio:'需要混糧');}
    break;
   }
@@ -36,14 +36,14 @@ function careText(kind,o){
    lines=[together(o.place,o.spare&&'備品在'+o.spare),o.waste&&!routineWaste(o.waste)&&'• 垃圾處理　'+o.waste,
     o.usual&&'平常如廁情形為'+o.usual,detail];break;
   case 'play':
-   lines=[o.likes,o.toys&&'既有玩具位置：'+o.toys,detail];break;
+   lines=[o.likes,o.toys&&'玩具位置：'+o.toys,detail];break;
   case 'walk':
    lines=[o.time,o.tools&&'• 散步用品　'+o.tools,mark(detail),
     together(o.parts?.length&&'返家後需整理'+o.parts.join('、'),o.returnNote)];break;
   case 'health':lines=[o.status,mark(detail)];break;
   case 'wash':return washLines(o);
  }
- return clean(lines).map(s=>s.trim());
+ return lines.filter(s=>typeof s==='object'?s&&s.body:typeof s==='string'&&s.trim()).map(s=>typeof s==='object'?s:withoutLegacyLabel(s.trim()));
 }
 function washLines(wash){
  if(wash.enabled===false)return ['本次不提供'];
@@ -65,7 +65,13 @@ const serif='"Lili Serif", "Noto Serif CJK TC", "Noto Color Emoji", serif';
 const sans='"Noto Sans CJK TC", "Noto Color Emoji", system-ui, sans-serif';
 const lineHeight=23;
 
-export async function buildPDF(f,brand=brandDefaults){
+export function pdfBookingLines(f){
+ const pending=readLineReservations(f).filter(r=>r.state==='confirmed'),complete=bookingSegments(f.booking),periods=mergeDisplayPeriods([...complete,...pending.flatMap(r=>r.days.map(d=>({a:d.date,b:d.date,visits:d.visits})))]),out=[];let total=0,unknown=false;
+ if(!periods.length)return bookingLines(f.booking,f.groups);
+ for(const r of periods){const date=r.a.replace(/-/g,'/')+(r.a===r.b?'':'～'+r.b.replace(/-/g,'/'));if(!r.visits){out.push({subheading:date},'每日趟次待確認');unknown=true;continue;}const count=(Math.round((Date.parse(r.b)-Date.parse(r.a))/86400000)+1)*r.visits.length;total+=count;out.push({subheading:date},'每日 '+r.visits.length+' 趟・共 '+count+' 趟');r.visits.forEach((v,i)=>{const prefix=r.visits.length>1?'第 '+(i+1)+' 趟｜':'';out.push(prefix+[v.service?serviceName(v.service,f.groups):'方案待確認',v.minutes?String(v.minutes)+' 分鐘':'分鐘待確認'].join('・'));out.push(v.start&&v.end?'預計抵達：'+v.start+'～'+v.end:v.arrivalMode==='flex'?'抵達時間由ㄌㄌ依當日行程安排':v.period?'偏好時段：'+v.period:'抵達時間尚未指定');if(v.note)out.push(v.note);});}
+ if(periods.length>1)out.push((unknown?'已確認':'本次共計')+' '+total+' 趟');return out;
+}
+export async function buildPDF(f,brand=brandDefaults,{includeBooking=true}={}){
  f=activeFamily(f);
  await document.fonts.load('700 18px "Lili Serif"','毛孩專屬照護計畫書');
  await document.fonts.ready;
@@ -119,48 +125,48 @@ export async function buildPDF(f,brand=brandDefaults){
   if(!serviceTheme)rule(M,y,38,lineColor);
   y+=9;
  }
- // A row shares one surface and one bottom edge. Very uneven text uses full-width rows.
- function rows(items,n=2){
-  for(let i=0;i<items.length;i+=n)row(items.slice(i,i+n));
- }
- function row(items){
-  if(!items.length)return;
-  const width=inner/items.length;
-  const cols=items.map(([title,body])=>{
-   const heads=wrap(title,width-32,16,true);
-   return {heads,lines:body.flatMap(s=>typeof s==='object'?(s.subheading?wrap(s.subheading,width-32,15,true).map(t=>({subheading:t})):wrap(s.note,width-32,12).map(t=>({note:t}))):wrap(s,width-32)),pos:0};
+ // Choose a measured width ratio, keep normal cards intact, and split oversized cards by paragraphs.
+ function chunks(body,width){
+  return body.flatMap(s=>{if(!s)return [];const obj=typeof s==='object';const lines=[];
+   if(obj&&s.subheading)lines.push(...wrap(s.subheading,width,14,true).map(t=>({t,size:14,bold:true,color:serviceTheme?goldInk:plum})));
+   const value=obj?(s.body??s.note):s;if(value)for(const para of String(value).split(/\r?\n/)){
+    const emph=!obj&&/^(每次份量|餐碗／碗架|保養品|抵達時間|預計抵達|每日|方案待確認|📍)/.test(para);
+    const size=obj&&s.note?12:14;const part=wrap(para,width,size,emph).map(t=>({t,size,bold:emph,color:obj&&s.note?'#82735D':emph?plum:serviceTheme?palette.promise.text:ink}));if(part.length)lines.push(...part);
+   }return lines.length?[lines]:[];
   });
-  if(cols.length>1){
-   const heights=cols.map(col=>col.heads.length+col.lines.length);
-   if(Math.max(...heights)>Math.max(7,Math.min(...heights)*2.5)){
-    for(const item of items)row([item]);
-    return;
-   }
+ }
+ function measured(items,weights){let x=M;return items.map(([title,body],i)=>{const width=inner*weights[i];const col={x,width,heads:wrap(title,width-28,15,true),groups:chunks(body,width-28)};x+=width;return col;});}
+ function heightOf(col){return 40+col.heads.length*21+col.groups.flat().length*20;}
+ function layout(items){const n=items.length,choices=n===3?[[1/3,1/3,1/3],[.42,.29,.29],[.29,.42,.29],[.29,.29,.42]]:n===2?[[.5,.5],[.34,.66],[.66,.34],[.42,.58],[.58,.42]]:[[1]];let best;
+  for(const weights of choices){const cols=measured(items,weights),heights=cols.map(heightOf),h=Math.max(...heights);const score=h+heights.reduce((s,v,i)=>s+(h-v)*weights[i],0)*.42;if(!best||score<best.score)best={cols,h,score};}return best;
+ }
+ function rows(items,n=2){for(let i=0;i<items.length;i+=n)row(items.slice(i,i+n));}
+ function row(items){
+  if(!items.length)return;const best=layout(items);
+  if(items.length>1){const single=items.reduce((s,item)=>s+layout([item]).h+9,0);
+   if(best.h>B-83||best.score>single*.96){if(items.length===3){const a=layout(items.slice(0,2)).h+layout(items.slice(2)).h,b=layout(items.slice(0,1)).h+layout(items.slice(1)).h;if(a<=b){row(items.slice(0,2));row(items.slice(2));}else{row(items.slice(0,1));row(items.slice(1));}}else items.forEach(item=>row([item]));return;}
   }
-  let remaining=true,continued=false;
-  while(remaining){
-   const inset=cover?12:0;
-   const headHeight=inset+14+Math.max(...cols.map(col=>col.heads.length))*24;
-   const fullHeight=headHeight+22+lineHeight*Math.max(1,...cols.map(col=>col.lines.length-col.pos));
-
-   ensure(headHeight+22+lineHeight);
-   const capacity=Math.max(1,Math.floor((B-y-headHeight-22)/lineHeight));
-   const parts=cols.map(col=>col.lines.slice(col.pos,col.pos+capacity));
-   const height=headHeight+22+lineHeight*Math.max(1,...parts.map(p=>p.length));
+  const cols=best.cols;let continuation=false;
+  do{
+   const header=30+Math.max(...cols.map(col=>col.heads.length))*21;
+   const full=header+10+20*Math.max(1,...cols.map(col=>col.groups.flat().length));
+   if(full<=B-83)ensure(full);else ensure(header+50);
+   const capacity=Math.max(1,Math.floor((B-y-header-10)/20));
+   const portions=cols.map(col=>{const out=[];while(col.groups.length){const group=col.groups[0];if(out.length+group.length<=capacity){out.push(...col.groups.shift());continue;}if(out.length)break;if(group.length>capacity){if(group.length<=Math.floor((B-83-header-10)/20)&&y>83)return [];out.push(...group.splice(0,capacity));if(!group.length)col.groups.shift();}break;}return out;});
+   if(portions.every(a=>!a.length)&&cols.some(c=>c.groups.length)){page();continue;}
+   const height=header+10+20*Math.max(1,...portions.map(a=>a.length));
    box(M,y,inner,height,serviceTheme?palette.promise.surface:palette.care.surface,9);
-   if(serviceTheme)rule(M+12,y+5,inner-24,palette.promise.rule);
-   if(cover){ctx.fillStyle=lineColor;ctx.fillRect(M+12,y+7,inner-24,2);}
-   cols.forEach((col,k)=>{
-    const x=M+k*width;
-    if(k){ctx.fillStyle=serviceTheme?palette.promise.rule:lineColor;ctx.fillRect(x,y+12,1,height-24);}
-    if(continued&&!parts[k].length)return;
-    col.heads.forEach((t,j)=>text(t,x+16,y+25+inset+j*24,16,true,serviceTheme?goldInk:plum));
-    const baseline=y+headHeight+19;
-    parts[k].forEach((s,j)=>typeof s==='object'?(s.subheading?text(s.subheading,x+16,baseline+j*lineHeight,15,true,plum):text(s.note,x+16,baseline+j*lineHeight,12,false,'#82735D')):text(s,x+16,baseline+j*lineHeight,15,false,serviceTheme?palette.promise.text:ink));
-    col.pos+=parts[k].length;
-   });
-   y+=height+9;continued=true;remaining=cols.some(col=>col.pos<col.lines.length);
-  }
+   cols.forEach((col,k)=>{if(k)rule(col.x,y+10,1);if(k){ctx.fillStyle=serviceTheme?palette.promise.rule:lineColor;ctx.fillRect(col.x,y+10,1,height-20);}if(continuation&&!portions[k].length)return;
+    col.heads.forEach((t,j)=>text(t+(continuation&&j===col.heads.length-1?'（續）':''),col.x+14,y+23+j*21,15,true,serviceTheme?goldInk:plum));
+    portions[k].forEach((v,j)=>text(v.t,col.x+14,y+header+j*20,v.size,v.bold,v.color));});
+   y+=height+8;continuation=true;if(cols.some(col=>col.groups.length))page();
+  }while(cols.some(col=>col.groups.length));
+ }
+ function petCard(title,story){const id=story.identity?wrap(story.identity,inner-32,14,true):[],paras=story.body.flatMap(t=>wrap(t,(inner-48)/2,14));const heads=wrap(title,inner-32,17,true);const half=Math.ceil(paras.length/2),height=38+heads.length*23+id.length*21+Math.max(0,half)*20;
+  if(height>B-83){row([[title,[story.identity,...story.body].filter(Boolean)]]);return;}
+  ensure(height);box(M,y,inner,height,palette.care.surface,9);let base=y+23;heads.forEach(t=>{text(t,M+16,base,17,true,plum);base+=23;});id.forEach(t=>{text(t,M+16,base,14,true,plum);base+=21;});
+  if(paras.length){base+=3;paras.slice(0,half).forEach((t,i)=>text(t,M+16,base+i*20,14));paras.slice(half).forEach((t,i)=>text(t,M+inner/2+8,base+i*20,14));}
+  y+=height+8;
  }
  page(true);
  // The consent panel stays beside the family at every length, including a multi-page note.
@@ -196,13 +202,13 @@ export async function buildPDF(f,brand=brandDefaults){
  }while(familyLines.length||notes.length);
  const care=careBlocks(f);
  const basics=[
-  ['陪伴毛孩的時間與細節',[...bookingLines(f.booking,f.groups),{note:'關於抵達與照護時間：預計抵達時段為保姆到府的時間範圍，並非照護服務的起訖時間。每趟服務將自實際抵達後開始計算，並完整提供約定的照護時間。'}]],
+  ['陪伴毛孩的時間與細節',includeBooking?[...pdfBookingLines(f),{note:'關於抵達與照護時間：預計抵達時段為保姆到府的時間範圍，並非照護服務的起訖時間。每趟服務將自實際抵達後開始計算，並完整提供約定的照護時間。'}]:[]],
   ['回家的方式與門鎖安全',clean([f.entry.pickup&&(/^(已取|已取得)$/.test(f.entry.pickup.trim())?'鑰匙已取得。':'取鑰匙：'+f.entry.pickup),f.entry.door,f.entry.return&&(/^(最後一趟放門內|最後一趟放回門內)$/.test(f.entry.return.trim())?'最後一趟將鑰匙放回門內。':'還鑰匙：'+f.entry.return)])],
-  ['身體小狀況與特別照顧',[...care.filter(b=>b.id.endsWith('-health')).flatMap(b=>[b.title,...careText('health',f.groups[b.id.split('-')[0]].health)]),...(f.hospital?[{subheading:'習慣去的動物醫院'},f.hospital]:[])]]
+  ['身體小狀況與特別照顧',[...care.filter(b=>b.id.endsWith('-health')).flatMap(b=>[{subheading:b.title},...careText('health',f.groups[b.id.split('-')[0]].health)]),...Object.values(f.groups).flatMap(g=>g.pets.filter(p=>p.health?.trim()).flatMap(p=>[{subheading:p.name||'毛寶'},p.health])),...(f.hospital?[{subheading:'習慣去的動物醫院'},f.hospital]:[])]]
  ].filter(([,ls])=>ls.length);
- for(const item of basics){row([item]);if(item[0]==='陪伴毛孩的時間與細節'){const q=quoteLines(f);if(q.length)row([['本次照護費用',q]]);const ot=overtimeText(f.booking);if(ot)row([['加時照護費用',[{note:ot}]]]);}}
- const pets=Object.entries(f.groups).flatMap(([kind,g])=>g.pets.map(p=>[(kind==='cat'?'🐱 ':'🐶 ')+(p.name||'毛寶'),clean([petStory(p)])]));
- if(pets.length){section('毛孩的小個性與相處默契');rows(pets);}
+ row(basics);if(includeBooking&&!readLineReservations(f).some(r=>r.state==='confirmed')){const q=quoteLines(f);if(q.length)row([['本次照護費用',q]]);const ot=overtimeText(f.booking);if(ot)row([['加時照護費用',[{note:ot}]]]);}
+ const pets=Object.entries(f.groups).flatMap(([kind,g])=>g.pets.map(p=>[(kind==='cat'?'🐱 ':'🐶 ')+(p.name||'毛寶'),petStory(p)]));
+ if(pets.length){section('毛孩的小個性與相處默契');for(const [title,story] of pets)petCard(title,story);}
  cover=false;
  const foods=care.filter(b=>/-(dry|wet|snack)$/.test(b.id));
  if(foods.length){section('每一餐的份量與愛吃的口味');
@@ -239,7 +245,7 @@ export async function buildPDF(f,brand=brandDefaults){
   });
   rows(sections);
  }
- if(brand.promise)rows([['給家長的安心承諾',[brand.promise]]]);
+ if(brand.promise){const promise=['給家長的安心承諾',[brand.promise]];const h=layout([promise]).h;if(h+126<=B-83)ensure(h+126);row([promise]);}
  serviceTheme=false;
  const contact=brand.contact?wrap(brand.contact,inner-220):[];
  if(contact.length>4)rows([['與ㄌㄌ聯繫',[brand.contact]]]);
