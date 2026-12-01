@@ -287,3 +287,18 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 .app-menu .menu-advanced{margin-top:18px;border:1px solid #e8e3ec;border-radius:10px;background:#faf9fc;padding:0 10px}.app-menu .menu-advanced summary{cursor:pointer;padding:10px 0;font-size:14px;color:#817888;font-weight:600}.app-menu .menu-advanced .menu-items{padding:0 0 10px}
 
 .care-structured-stack{display:grid;gap:12px;min-width:0}.care-paired-row{flex-direction:column;gap:3px;border:1px solid #e7e1eb;border-radius:9px;padding:8px;background:#faf9fc}.care-paired-row .care-note-body{width:100%;min-width:0}.care-paired-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;align-items:start}.care-paired-cell{min-width:0;display:grid;gap:3px;align-content:start}.care-paired-cell small{font-size:12px;color:#817888;white-space:normal;overflow-wrap:anywhere}.care-paired-row .care-note-actions{align-self:flex-end}.care-paired-fields textarea{min-width:0;max-width:100%;width:100%;box-sizing:border-box}.care-reading-body .care-edit-grid>.field{grid-column:1/-1}.care-reading-body .care-edit-grid>.fieldhead,.care-reading-body .fieldhead{white-space:normal;overflow-wrap:anywhere}.care-reading-body .care-note-field{margin-bottom:9px}@media(max-width:340px){.care-paired-fields{grid-template-columns:1fr}}
+
+/* .77 compact inline care actions */
+.care-note-input-shell{display:flex;align-items:flex-end;min-width:0;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;gap:1px;padding-right:3px;position:relative}
+.care-note-input-shell:focus-within{border-color:#a99ab8;box-shadow:0 0 0 1px #a99ab833}
+.care-note-body .care-note-input-shell textarea{flex:1 1 0;min-width:0;width:0;max-width:100%;border:0;box-shadow:none;background:transparent;border-radius:9px;outline:none;margin:0;padding:9px 7px;min-height:44px}
+.care-note-input-shell .care-note-actions{align-self:flex-end;flex:none;gap:0;padding-bottom:4px;align-items:center}
+.care-note-input-shell .care-note-flag-group{border:0;background:transparent;border-radius:6px;flex:none}
+.care-note-input-shell .care-note-flag-group[data-flag=yes]{background:#efedf2}
+.care-note-input-shell .care-note-flag-group>.care-note-flag{width:32px;min-width:32px;min-height:36px;padding:5px!important}
+.care-note-input-shell .care-note-flag svg{width:22px;height:22px}
+.care-note-input-shell .care-note-flag-group>.care-note-arrow{width:22px;min-width:22px;min-height:36px;font-size:15px}
+.care-note-input-shell .care-note-remove{width:24px;min-width:24px;min-height:36px;padding:0!important;font-size:17px}
+.care-note-expired .care-note-input-shell{background:#f4f2f1}
+.care-note-input-shell .care-note-menu{max-width:min(75vw,240px)}
+.care-paired-cell:last-child{grid-column:1/-1}
