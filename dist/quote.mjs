@@ -1,4 +1,4 @@
-export const defaultRates={"cat":[[2,400,30,650,60],[6,600,45,950,60],[999,800,60,1400,90]],"dog":[[500,30,600,40],[750,40,1000,60]],"mixed":[[900,50,1300,75],[900,50,1300,75],[1100,60,1500,90],[1200,60,1600,90],[1300,60,1700,90]],"emergency":{"fee":200},"holiday":[{"name":"2027 春節","active":true,"a":"2027-02-01","b":"2027-02-03","fee":200},{"name":"2027 春節","active":true,"a":"2027-02-04","b":"2027-02-12","fee":300}]};
+export const defaultRates={"cat":[[2,400,30,650,60],[6,600,45,950,60],[999,800,60,1400,90]],"dog":[[500,30,600,40],[750,40,1000,60]],"mixed":[[900,50,1300,75],[900,50,1300,75],[1100,60,1500,90],[1200,60,1600,90],[1300,60,1700,90]],"addons":{"tank":100,"cage":250,"refill":100,"plant":50},"emergency":{"fee":200},"holiday":[{"name":"2027 春節","active":true,"a":"2027-02-01","b":"2027-02-03","fee":200},{"name":"2027 春節","active":true,"a":"2027-02-04","b":"2027-02-12","fee":300}]};
 export const catPlanNames=Object.freeze({'生活照顧':'生活照顧方案','陪伴專案':'陪伴專案'});
 // Display-only compatibility for the old combined plan label; never rewrite a saved quote.
 export function displayQuoteLabel(row){return String(row.label??'').replace(/(?:喵寶|貓咪)?生活照顧(?:與|及|＋|\+|和)?陪伴專案/g,catPlanNames['陪伴專案']).replace(/喵寶陪伴專案/g,catPlanNames['陪伴專案']);}
@@ -13,16 +13,34 @@ export function rate(c,d,s,r){if(!Number.isSafeInteger(c)||!Number.isSafeInteger
 export function rateBasis(c,d){return c&&d?'犬喵同住現行價目｜'+(c<=2?'1～2':c)+' 喵、'+d+' 犬':d?'犬寶常態價目｜'+d+' 犬':'貓咪常態價目｜'+(c<=2?'1～2':'3～6')+' 喵';}
 export function holidayRows(rs,r){const out=[];for(const h of r.holiday){if(!h.active)continue;let n=0;const spans=[];for(const s of rs){const a=s.a>h.a?s.a:h.a,b=s.b<h.b?s.b:h.b;if(a<=b){n+=days(a,b)*s.visits.length;spans.push(a===b?a:a+'～'+b);}}if(n)out.push({...h,spans,n,total:n*h.fee});}return out}
 
-export function readRates(s){const r=JSON.parse(s);for(const k of ['cat','dog','mixed'])if(!Array.isArray(r[k])||r[k].length!==defaultRates[k].length||r[k].some((x,i)=>!Array.isArray(x)||x.length!==defaultRates[k][i].length||x.some(n=>!Number.isSafeInteger(n)||n<=0)))throw Error('費率格式錯誤');if(r.cat.some((x,i)=>x[0]!==defaultRates.cat[i][0]))throw Error('純貓級距不可變更');if(!Array.isArray(r.holiday)||r.holiday.some(h=>typeof h.name!=='string'||!h.name.trim()||typeof h.active!=='boolean'||!(/^\d{4}-\d{2}-\d{2}$/).test(h.a)||!(/^\d{4}-\d{2}-\d{2}$/).test(h.b)||h.a>h.b||!Number.isSafeInteger(h.fee)||h.fee<0))throw Error('檔期格式錯誤');const a=r.holiday.filter(h=>h.active);if(a.some((h,i)=>a.some((x,j)=>j>i&&h.a<=x.b&&x.a<=h.b)))throw Error('啟用檔期不可重疊');if(r.emergency===undefined)r.emergency={...defaultRates.emergency};if(!r.emergency||!Number.isSafeInteger(r.emergency.fee)||r.emergency.fee<=0||!Number.isSafeInteger(r.emergency.fee*2))throw Error('緊急就醫費率格式錯誤');return r;}
+export function readRates(s){const r=JSON.parse(s);for(const k of ['cat','dog','mixed'])if(!Array.isArray(r[k])||r[k].length!==defaultRates[k].length||r[k].some((x,i)=>!Array.isArray(x)||x.length!==defaultRates[k][i].length||x.some(n=>!Number.isSafeInteger(n)||n<=0)))throw Error('費率格式錯誤');if(r.cat.some((x,i)=>x[0]!==defaultRates.cat[i][0]))throw Error('純貓級距不可變更');if(!Array.isArray(r.holiday)||r.holiday.some(h=>typeof h.name!=='string'||!h.name.trim()||typeof h.active!=='boolean'||!(/^\d{4}-\d{2}-\d{2}$/).test(h.a)||!(/^\d{4}-\d{2}-\d{2}$/).test(h.b)||h.a>h.b||!Number.isSafeInteger(h.fee)||h.fee<0))throw Error('檔期格式錯誤');const a=r.holiday.filter(h=>h.active);if(a.some((h,i)=>a.some((x,j)=>j>i&&h.a<=x.b&&x.a<=h.b)))throw Error('啟用檔期不可重疊');if(r.addons===undefined)r.addons={...defaultRates.addons};if(!r.addons||Object.keys(defaultRates.addons).some(k=>!Number.isSafeInteger(r.addons[k])||r.addons[k]<=0||r.addons[k]>1000000))throw Error('特寵加購費率格式錯誤');if(r.emergency===undefined)r.emergency={...defaultRates.emergency};if(!r.emergency||!Number.isSafeInteger(r.emergency.fee)||r.emergency.fee<=0||!Number.isSafeInteger(r.emergency.fee*2))throw Error('緊急就醫費率格式錯誤');return r;}
 export const quoteKey=f=>JSON.stringify([f.booking.segments||[],f.groups.cat?.pets.length||0,f.groups.dog?.pets.length||0]);
 export function savedQuote(f){try{const q=JSON.parse(f.booking.quote||'null');return q&&Array.isArray(q.rows)&&Array.isArray(q.holidays)&&Number.isFinite(q.total)?q:null;}catch{return null;}}
 export const money=n=>'NT$'+n.toLocaleString('en-US');
 export function quoteLines(f){const q=savedQuote(f);if(!q||q.key!==quoteKey(f))return [];return [...q.rows.map(x=>(f.groups.cat&&f.groups.dog&&mixedService(x.k?.split('|')[0])?x.min+' 分鐘'+mixedPlan:displayQuoteLabel(x))+'｜'+money(x.unit)+' × '+x.n+' 趟 = '+money(x.unit*x.n)),...(q.adjust?[q.adjust<0?'優惠折抵：'+money(-q.adjust):'額外服務費：'+money(q.adjust)]:[]),...(!q.exclude?q.holidays.map(h=>h.name+' '+(h.spans?.join('、')||h.a+'～'+h.b)+'｜'+money(h.fee)+' × '+h.n+' 趟 = '+money(h.total)):[]),'本次照護費用合計：'+money(q.total),'以上費用已含車程費用。'];}
 export function overtimeText(b){return b.overtime===true&&Number(b.overtimeFee)>0?'每趟照護皆以完成雙方原先約定的照護內容為原則。若因毛寶突發嘔吐、環境需額外清整、健康異常或其他臨時狀況，而有必要延長照護時間，將視現場情況與家長聯繫，並依每 15 分鐘 NT$'+Number(b.overtimeFee).toLocaleString('en-US')+' 計收加時照護費用。如遇緊急狀況，將優先以毛寶的健康與安全為考量。':'';}
 
+export function addonQuote(input={},r=defaultRates){
+ const rates=r.addons||defaultRates.addons,raw=input.addons||{},rows=[];
+ for(const [k,label,max] of [['tank','特寵／魚缸基礎照護',100],['cage','兔寶／鼠寶籠具清整',100],['refill','兔寶／鼠寶僅補水飼料',1],['plant','植物澆水',1]]){
+  const n=Number(raw[k]??0);if(!Number.isSafeInteger(n)||n<0||n>max)return {error:'請確認特寵加購數量。'};
+  if(n)rows.push({key:k,label,n,fee:rates[k],total:n*rates[k]});
+ }
+ const number=(v)=>String(v??'').trim()===''?null:Number(v);
+ const minutes=number(raw.minutes),timeFee=number(raw.timeFee),adjust=number(raw.adjust)??0;
+ if((minutes!==null&&(!Number.isSafeInteger(minutes)||minutes<0||minutes>720))||(timeFee!==null&&(!Number.isSafeInteger(timeFee)||timeFee<0||timeFee>1000000))||!Number.isSafeInteger(adjust)||adjust<0||adjust>1000000)return {error:'請確認額外工時與費用。'};
+ if(minutes===0&&timeFee>0)return {error:'未延長工時時，延長時間費應為0。'};
+ const active=rows.length>0;
+ if(!active&&(adjust>0||minutes>0||timeFee>0))return {error:'請先選擇特寵或植物加購。'};
+ const pending=active&&(minutes===null||(minutes>0&&(timeFee===null||timeFee===0)));
+ const subtotal=rows.reduce((n,x)=>n+x.total,0)+adjust;
+ return {active,rows,subtotal,adjust,minutes:active?minutes:null,timeFee:active&&minutes>0?timeFee:null,total:active?subtotal+(minutes>0&&timeFee!==null?timeFee:0):0,pending};
+}
+function addonDetails(a){return a.rows.map(x=>x.label+(x.n>1?' × '+x.n:'')+' '+money(x.total)).concat(a.adjust?['加購難度調整 '+money(a.adjust)]:[],a.minutes>0&&a.timeFee>0?['延長 '+a.minutes+' 分鐘 '+money(a.timeFee)]:[]).join('、');}
+function addonTimeLabel(o,a){return a.active&&a.minutes===null?'原方案 '+o.min+' 分鐘（整體時間待確認）':o.min+' 分鐘';}
 export function inquiryQuote(input,r=defaultRates){
  const c=Number(input.c),d=Number(input.d),walk=input.walk||'unknown',med=input.med||'unknown';
- const result={options:[],warnings:[],message:'',error:''};
+ const result={options:[],warnings:[],message:'',error:''};const extra=addonQuote(input,r);if(extra.error){result.error=extra.error;return result;}result.addons=extra;
  if(!Number.isSafeInteger(c)||!Number.isSafeInteger(d)||c<0||d<0||c+d===0){result.error='請輸入正確的喵寶、犬寶數量（至少一位）。';return result;}
  const kmRaw=String(input.km??'').trim(),km=Number(kmRaw),tripsRaw=String(input.trips??'').trim(),trips=Number(tripsRaw);
  if(kmRaw&&(!Number.isFinite(km)||km<0||Math.abs(km*100-Math.round(km*100))>1e-8)){result.error='單程公里請填非負數，最多兩位小數。';return result;}
@@ -32,7 +50,7 @@ export function inquiryQuote(input,r=defaultRates){
  const base='餐食飲水、食器清洗、如廁清潔、基本健康觀察及環境整理。';
  const add=(s,title,detail,recommended=false,reference=false)=>{
   const x=rate(c,d,s,r);if(!x)return;
-  result.options.push({service:s,title,detail,recommended,reference,fee:x.fee,min:x.min,unit:result.travelKnown?x.fee+tv:null,total:result.travelKnown&&tripsRaw&&!reference?(x.fee+tv)*trips:null});
+  const fee=x.fee+extra.total,min=x.min+(extra.active&&extra.minutes>0?extra.minutes:0);result.options.push({service:s,title,detail,recommended,reference,baseFee:x.fee,baseMin:x.min,fee,min,unit:result.travelKnown?fee+tv:null,total:result.travelKnown&&tripsRaw&&!reference?(fee+tv)*trips:null});
  };
  if(c&&d){
   add(mixedPlan,mixedPlan,mixedCare,walk!=='long',walk==='long');
@@ -46,6 +64,7 @@ export function inquiryQuote(input,r=defaultRates){
   add('陪伴專案',catPlanNames['陪伴專案'],'包含完整的生活照顧內容，並增加陪伴與互動時間，依毛寶的意願安排陪玩、摸摸、梳毛及眼鼻分泌物清潔等。簡易點藥及其他個別健康照護依事先約定確認，相關加購費用另行確認。');
  }
  if(!result.options.length)result.warnings.push(d>=3?'目前三位犬寶（含）以上的家庭暫不承接，謝謝您的理解。':!d&&c>=7?'七位喵寶以上屬多貓客製方案，需先了解實際照護工作量、動線與所需時間，再個別提供報價唷。':'此家庭規模須個別評估承接與報價。');
+ if(extra.active)result.warnings.push('特寵與植物僅限搭配貓犬照護加購。'+(extra.pending?'整體所需時間或延長費用尚待確認，以上為已知項目試算，並非完整報價。':'實際照護範圍及時間須經家訪確認。')+' 不含脫皮監測等高技術觀察。');
  if(med==='yes')result.warnings.push('有醫囑／餵藥需求，請提供對象、藥品、份量、頻率及操作方式，確認能否承接及是否需調整時間與報價。');
  if(med==='unknown')result.warnings.push('如有餵藥或特殊健康照護需求，請事先告知。');
  if(kmRaw&&tv===null)result.warnings.push('單程 超過 30 公里，車程費用另行評估。');
@@ -53,8 +72,8 @@ export function inquiryQuote(input,r=defaultRates){
  const kids=[c?c+' 位喵寶小朋友':'',d?d+' 位犬寶小朋友':''].filter(Boolean).join('、');
  const lines=['爸爸／媽媽您好呀～ 🐾','目前家中有 '+kids+'，'+(visible.length>1?'可以先參考我幫您整理的以下兩個方案唷！':visible.length===1?'先提供我幫您整理的照護方案：':'這個家庭的照護需求需要先進一步確認唷。')];
  for(const [i,o] of visible.entries()){
-  lines.push('',(visible.length>1?['① ','② '][i]||'':'')+o.title+'｜'+o.min+' 分鐘'+(o.unit!==null?'・'+money(o.unit)+'／趟':''),'照護內容：'+o.detail);
-  if(o.total!==null)lines.push('預估 '+trips+' 趟共 '+money(o.total));
+  lines.push('',(visible.length>1?['① ','② '][i]||'':'') +o.title+'｜'+addonTimeLabel(o,extra)+(o.unit!==null?'・'+money(o.unit)+'／趟'+(extra.active?' 起（初估）':''):''),'照護內容：'+o.detail);
+  if(extra.active&&o.unit!==null)lines.push('已計入：'+addonDetails(extra)+'；'+(extra.pending?'必要延長時間與費用待確認。':'工時及範圍待家訪確認。'));if(o.total!==null)lines.push('預估 '+trips+' 趟共 '+money(o.total));
  }
  if(visible.length)lines.push('',result.travelKnown?'以上費用都已經幫您包含車程費用囉！':kmRaw?'這個距離需要再評估一下，確認後會提供含車程費用的完整報價唷。':'再麻煩您提供服務地址或所在區域，我會確認距離後，將車程費用一併納入報價唷！');
  if(result.warnings.length)lines.push('',...result.warnings);
@@ -120,12 +139,12 @@ export function quickPeriodQuote(input,r=defaultRates){
  const kids=[Number(input.c)?Number(input.c)+' 位喵寶小朋友':'',Number(input.d)?Number(input.d)+' 位犬寶小朋友':''].filter(Boolean).join('、');
  const lines=['爸爸／媽媽您好呀～ 🐾','目前依家中 '+kids+'的照護需求及現行價目表，幫您整理這次的初步報價唷！','','照護日期：'+result.dateLabel,'共 '+trips+' 趟到府照護。'];
  for(const [i,o] of visible.entries()){
-  lines.push('',(visible.length>1?['① ','② '][i]||'':'')+o.title+'｜'+o.min+' 分鐘','照護內容：'+o.detail);
+  lines.push('',(visible.length>1?['① ','② '][i]||'':'') +o.title+'｜'+addonTimeLabel(o,result.addons),'照護內容：'+o.detail);
   if(o.unit!==null){
-   lines.push('一般費用：'+money(o.unit)+' × '+trips+' 趟 = '+money(o.normalTotal));
+   lines.push('一般費用：'+money(o.unit)+' × '+trips+' 趟 = '+money(o.normalTotal));if(result.addons.active)lines.push('每趟已計入：'+addonDetails(result.addons)+'；'+(result.addons.pending?'必要延長時間與費用待確認。':'工時及範圍待家訪確認。'));
    for(const h of result.holidays)lines.push(h.name+'（'+h.spans.map(short).join('、')+'）：'+h.n+' 趟 × '+money(h.fee)+' = '+money(h.total)+(result.excluded?'（本次免收）':''));
    if(!result.holidays.length)lines.push('這段日期依目前價目表無特殊檔期加成。');
-   lines.push('本次預估合計：'+money(o.total));
+   lines.push((result.addons.active?'已知項目預估合計（家訪後定案）：':'本次預估合計：')+money(o.total));
   }
  }
  if(visible.length){
