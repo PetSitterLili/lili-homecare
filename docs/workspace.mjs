@@ -1,13 +1,13 @@
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.75';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.75';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.75';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.75';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.76';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.76';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.76';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.76';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.75';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.75';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.75';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.75';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.75';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,careRowLayouts,careRowText,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.76';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.76';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.76';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.76';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.76';
 const $=id=>document.getElementById(id),drive=new DriveStore(),db=storeDB(await openDB().catch(error=>{$('main').innerHTML='<div class="panel"><h1>目前無法啟用草稿保存</h1><p>此瀏覽器未能開啟本機資料庫，請換外部瀏覽器或檢查儲存空間；尚未開放填寫，避免資料遺失。</p></div>';throw error;}));
 let records=await db.all(),entry=null,view='service',kind='cat',petIndex=0,undo=[],syncTimer,localChain=Promise.resolve(),syncBusy=false,photoBusy=false,pdf=null,photoUrl=null,localFailure=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -143,13 +143,13 @@ function splitCareNote(rows,row,value,position,id){
 document.addEventListener('click',e=>{if(!e.target.closest?.('.care-note-flag-group'))document.querySelectorAll('.care-note-menu').forEach(m=>{m.hidden=true;m.parentElement.querySelector('.care-note-arrow')?.setAttribute('aria-expanded','false');});});
 document.addEventListener('toggle',e=>{if(e.target instanceof HTMLDetailsElement&&e.target.open)requestAnimationFrame(()=>e.target.querySelectorAll('.care-note-body textarea').forEach(resizeCareNote));},true);
 window.addEventListener('resize',()=>document.querySelectorAll('.care-note-body textarea').forEach(resizeCareNote));
-function careNoteField(spec,label,placeholder){
+function careNoteField(spec,label,placeholder,{layout='',fixed=false}={}){
  const f=entry.f,wrap=document.createElement('div');wrap.className='field care-note-field';
  const head=document.createElement('div');head.className='fieldhead';const title=document.createElement('span');labelText(title,label);head.append(title);wrap.append(head);
  const list=document.createElement('div');list.className='care-note-list';wrap.append(list);
  let rows=noteRows(spec);
  // An empty initial row is only persisted if the user interacts with it.
- const blank=()=>({id:crypto.randomUUID(),text:'',flag:false,temp:false,cycle:'',closed:false});
+ const blank=()=>({id:crypto.randomUUID(),text:'',flag:false,temp:false,cycle:'',closed:false,...(layout?{layout,parts:Object.fromEntries(careRowLayouts[layout].map(([key])=>[key,'']))}:{})});
  if(!rows.length)rows=[blank()];
  const save=()=>{writeNoteRows(spec,rows);dirty();};
  const resize=resizeCareNote;
@@ -158,7 +158,7 @@ function careNoteField(spec,label,placeholder){
   for(const n of rows){
    const line=document.createElement('div');line.className='care-note-row';
    const body=document.createElement('div');body.className='care-note-body';
-   const input=document.createElement('textarea');input.rows=1;input.value=n.text;input.placeholder=placeholder||'輸入一項交代';input.setAttribute('aria-label',label);body.append(input);
+   const grouped=!!(layout&&n.layout===layout&&n.parts),inputs=[];const input=document.createElement('textarea');input.rows=1;input.value=grouped?n.parts.item:n.text;input.placeholder=grouped?careRowLayouts[layout][0][1]:placeholder||'輸入一項交代';input.setAttribute('aria-label',grouped?careRowLayouts[layout][0][1]:label);inputs.push(input);if(grouped){const cells=crmEl('div','','care-paired-fields');for(const [key,caption] of careRowLayouts[layout]){const cell=crmEl('label','','care-paired-cell'),control=key==='item'?input:document.createElement('textarea');control.rows=1;control.value=n.parts[key];control.placeholder=caption;control.setAttribute('aria-label',caption);control.maxLength=4000;if(key!=='item')inputs.push(control);control.oninput=()=>{snapshot();n.parts[key]=control.value;n.text=careRowText(layout,n.parts);save();resize(control);};cell.append(crmEl('small',caption),control);cells.append(cell);}body.append(cells);}else{if(layout)body.append(crmEl('small','既有文字（保留原文，不自動配對）','muted'));body.append(input);}
    const state=document.createElement('small');state.className='care-note-state';body.append(state);
    const actions=document.createElement('div');actions.className='care-note-actions';
    const flagGroup=document.createElement('div');flagGroup.className='care-note-flag-group';
@@ -196,24 +196,24 @@ function careNoteField(spec,label,placeholder){
     if(!next)return;save();draw(next.id,0);
    };
    input.addEventListener('keydown',e=>{
-    if(e.key!=='Enter'||e.isComposing||composing||e.keyCode===229)return;
+    if(grouped||fixed||e.key!=='Enter'||e.isComposing||composing||e.keyCode===229)return;
     if(e.shiftKey){keepLineBreak=true;return;}
     if(e.ctrlKey||e.metaKey||e.altKey)return;
     e.preventDefault();split();
    });
    input.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key==='Shift')keepLineBreak=false;});
    input.addEventListener('beforeinput',e=>{
-    if(!['insertLineBreak','insertParagraph'].includes(e.inputType)||e.isComposing||composing)return;
+    if(grouped||fixed||!['insertLineBreak','insertParagraph'].includes(e.inputType)||e.isComposing||composing)return;
     if(keepLineBreak){keepLineBreak=false;return;}
     if(!e.cancelable)return;
     e.preventDefault();split();
    });
-   input.oninput=()=>{snapshot();n.text=input.value;save();resize(input);};
-   line.append(body,actions);list.append(line);paint();if(focus===n.id)focusInput=input;requestAnimationFrame(()=>resize(input));
+   if(!grouped)input.oninput=()=>{snapshot();n.text=input.value;save();resize(input);};
+   if(grouped)line.classList.add('care-paired-row');line.append(body,actions);list.append(line);paint();if(focus===n.id)focusInput=input;requestAnimationFrame(()=>inputs.forEach(resize));
   }
   if(focusInput){resize(focusInput);focusInput.focus({preventScroll:true});if(caret!==null){focusInput.setSelectionRange(caret,caret);requestAnimationFrame(()=>{if(focusInput.isConnected&&document.activeElement===focusInput)focusInput.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});});}}
  };
- const add=button('＋ 新增一項',()=>{const n=blank();rows.push(n);draw(n.id);},'care-note-add');add.title='Enter 拆成下一項・Shift + Enter 在同項換行';wrap.append(add);draw();return wrap;
+ if(!fixed){const add=button(layout?'＋ 新增一組':'＋ 新增一項',()=>{const n=blank();rows.push(n);draw(n.id);},'care-note-add');add.title=layout?'新增一組相互對應的資料':'Enter 拆成下一項・Shift + Enter 在同項換行';wrap.append(add);}draw();return wrap;
 }
 
 function check(label,checked,fn){const l=document.createElement('label');l.className='check';const i=document.createElement('input');i.type='checkbox';i.checked=checked;i.onchange=()=>fn(i.checked);l.append(i);labelText(l,label);return l;}
@@ -355,13 +355,13 @@ function careBlock(content,f,key,title,type,read,edit){
 
 
 const careEditLabels={
- dry:{item:'飼料品項',amount:'每次給多少',unit:'單位',location:'備品放哪裡',leftover:'剩食怎麼處理',note:'日常餵食細節'},
- wet:{item:'濕食品項',amount:'每次給多少',unit:'單位',water:'怎麼加水',location:'備品放哪裡',leftover:'剩食怎麼處理',note:'日常餵食細節'},
- snack:{item:'零食品項',amount:'每次給多少',unit:'單位',location:'備品放哪裡',note:'給零食的方式與習慣'},
+ dry:{bowl:'餐碗／碗架',item:'飼料品項、位置與份量',amount:'每次給多少',unit:'單位',location:'備品放哪裡',leftover:'剩食怎麼處理',note:'日常餵食細節'},
+ wet:{bowl:'餐碗／碗架',supplement:'保養品與添加方式',item:'濕食品項、位置與份量',amount:'每次給多少',unit:'單位',water:'怎麼加水',location:'備品放哪裡',leftover:'剩食怎麼處理',note:'日常餵食細節'},
+ snack:{item:'零食品項、位置與份量',amount:'每次給多少',unit:'單位',location:'備品放哪裡',note:'給零食的方式與習慣'},
  water:{place:'水碗／飲水機在哪裡',source:'用哪裡的水',care:'怎麼換水、補水',note:'日常飲水照護細節'},
  wash:{sponge:'菜瓜布',spongePlace:'菜瓜布樣式與位置',soap:'洗碗精',soapPlace:'洗碗精樣式與位置',note:'平常怎麼洗碗'},
  toilet:{place:'砂盆／尿墊在哪裡',spare:'備品放哪裡',waste:'垃圾怎麼處理',usual:'平常尿尿、便便狀況',note:'日常清潔細節'},
- play:{likes:'喜歡怎麼互動',toys:'玩具與位置',note:'陪伴方式與注意事項'},
+ play:{likes:'互動／玩具與對應位置',toys:'既有玩具位置（未配對）',note:'陪伴方式與注意事項'},
  walk:{time:'散步時間與路線',tools:'散步用品放哪裡',note:'散步方式與安全',returnNote:'返家清潔用品與做法'},
  health:{status:'目前健康狀態',note:'健康觀察與用藥方式'}
 };
@@ -375,29 +375,24 @@ function compactCareField(f,obj,key,label,options={}){
  else el.classList.add('care-edit-wide');
  return el;
 }
+function structuredCareField(f,o,key,label,options={}){const spec=noteSpecs(f).find(s=>s.obj===o&&s.key===key);return spec?careNoteField(spec,label,options.placeholder||'',options):field(o,key,label,{long:true,placeholder:options.placeholder||''});}
+function hasCareText(o,key){return typeof o[key]==='string'&&!!o[key].trim()||typeof o['careNoteRows_'+key]==='string'&&o['careNoteRows_'+key]!=='[]';}
 function renderFoodEditor(f,o,type,body){
  body.append(check('本次提供',o.enabled!==false,yes=>{snapshot();o.enabled=yes;dirty();render();}));
- const label=key=>key==='amount'?'份量／頻率':careLabel(type,key,key);
- const noteLabel=o.enabled===false?'不提供的原因／平常習慣':label('note');
- const details=()=>{
-  const g=grid();g.classList.add('care-edit-grid');
-  const add=(key,short,placeholder='',options=null)=>g.append(compactCareField(f,o,key,label(key),{short,placeholder,options,compact:short}));
-  add('item',true,type==='dry'?'例：飼料品牌／口味':type==='wet'?'例：罐頭、餐包':'例：肉泥、凍乾');
-  add('location',true,'例：廚房高櫃');
-  add('amount',true,'例：1/2、早晚不同');
-  add('unit',true,'例：碗、匙、顆');
-  if(type==='wet')add('water',true,'例：加 50 cc');
-  if(type!=='snack')add('leftover',type==='wet','',['清掉換新','留到下一趟整理','移出洗碗後放回','沿用並補新糧','集中處理，詳見補充']);
-  if(type==='dry'){
-   g.append(check('需要混糧',!!o.mix,yes=>{snapshot();o.mix=yes;dirty();render();}));
-   if(o.mix){g.append(compactCareField(f,o,'mixItem','另一款飼料',{short:true,placeholder:'品項'}),compactCareField(f,o,'mixAmount','混糧比例',{short:true,placeholder:'例：各一半'}));}
-  }
-  return g;
- };
- const note=field(o,'note',noteLabel,{long:true,placeholder:o.enabled===false?'例：吃得慢，家長在家才餵':'例：餵食順序、碗放哪裡、每隻的差異'});
- note.classList.add('care-edit-daily');
- if(o.enabled===false){body.append(note);const retained=section('查看／修改留存的餵食資料',false);retained.body.append(details());body.append(retained.e);}
- else body.append(details(),note);
+ const details=crmEl('div','','care-structured-stack'),add=(k,l,opts={})=>details.append(structuredCareField(f,o,k,l,opts));
+ if(type!=='snack')add('bowl','餐碗／碗架（數量、顏色、位置及對應毛寶）',{fixed:true,placeholder:'例：兩個碗，白色給甲、灰色給乙，放在廚房'});
+ add('item',type==='dry'?'乾糧品項、位置與份量':type==='wet'?'濕食品項、位置與份量':'零食品項、位置與份量',{layout:'food'});
+ if(hasCareText(o,'location')||hasCareText(o,'amount')||hasCareText(o,'unit')){
+  const old=section('既有獨立位置／份量（保留原資料，請核對）',true);
+  if(hasCareText(o,'location'))old.body.append(structuredCareField(f,o,'location','既有備品位置'));
+  if(hasCareText(o,'amount')||hasCareText(o,'unit'))old.body.append(quantity(o));
+  details.append(old.e);
+ }
+ if(type==='dry'&&o.mix){const old=section('既有混糧設定',true);old.body.append(check('需要混糧',!!o.mix,yes=>{snapshot();o.mix=yes;dirty();render();}),field(o,'mixItem','另一款飼料'),field(o,'mixAmount','混糧比例'));details.append(old.e);}
+ if(type==='wet'){add('water','加水方式／水量（共用）',{fixed:true,placeholder:'例：每碗加20cc，或不加水'});add('supplement','保養品與添加方式',{fixed:true,placeholder:'例：品項、對象、份量、時段'});}
+ if(type!=='snack')details.append(field(o,'leftover','剩食怎麼處理',{long:true,placeholder:'例：下次到府清掉換新'}));
+ const note=field(o,'note',o.enabled===false?'不提供的原因／平常習慣':'其他餵食交代／個別差異',{long:true});note.classList.add('care-edit-daily');
+ if(o.enabled===false){body.append(note);const retained=section('查看／修改留存餵食資料',false);retained.body.append(details);body.append(retained.e);}else body.append(details,note);
 }
 
 function renderEdit(content){const f=entry.f;content.append(profilePanel(f),standaloneBookingPanel(f));const linePlan=lineReservationPanel(f);if(linePlan)content.append(linePlan);if(f.importOriginal){const archive=section('舊版家訪原始紀錄（內部）',false);const pre=document.createElement('pre');pre.className='legacy-original';pre.textContent=f.importOriginal;archive.body.append(pre);content.append(archive.e);}
@@ -442,6 +437,8 @@ for(const type of ['health','dry','wet','snack','water','wash','play','toilet','
  careReadFields(f,o,careDefs(type),body);if(type==='health')careReadFields(f,f,[['hospital','習慣去的動物醫院']],body);if(type==='dry'&&o.mix){body.append(crmEl('p','需要混糧','care-read-value'));careReadFields(f,o,[['mixItem','另一款飼料'],['mixAmount','兩款比例／各自份量']],body);}if(type==='walk'&&o.parts?.length)body.append(crmEl('p','返家整理：'+o.parts.join('、'),'care-read-value'));
  },body=>{
  if(food){renderFoodEditor(f,o,type,body);return;}
+ if(type==='play'){body.append(structuredCareField(f,o,'likes','喜歡的互動／玩具與位置',{layout:'play'}));if(hasCareText(o,'toys')){const old=section('既有玩具位置（未配對，保留原文）',true);old.body.append(structuredCareField(f,o,'toys','既有位置'));body.append(old.e);}body.append(field(o,'note','陪伴方式、個別差異與注意事項',{long:true}));return;}
+ if(type==='water'){body.append(structuredCareField(f,o,'place','水碗／飲水機與位置',{layout:'water'}),structuredCareField(f,o,'source','水源與備水位置',{fixed:true}),structuredCareField(f,o,'care','換水／補水方式',{fixed:true}),field(o,'note','其他飲水交代',{long:true}));return;}
  const g=grid();g.classList.add('care-edit-grid');for(const[k,l]of careDefs(type)){if(['amount','unit'].includes(k)){if(k==='amount')g.append(quantity(o));continue;}if(k==='waste'&&!o.waste){const details=section('特殊垃圾處理',false);details.body.append(field(o,k,'垃圾怎麼處理'));g.append(details.e);continue;}
  const opts=k==='leftover'?['清掉換新','留到下一趟整理','移出洗碗後放回','沿用並補新糧','集中處理，詳見補充']:type==='health'&&k==='status'?['目前無需處置','需要處置','觀察即可','待家長提供']:type==='wash'&&['sponge','soap'].includes(k)?['有，寵物專用','有，使用方式待確認','與人共用','不使用','無','無寵物專用，使用方式待確認','待家長提供']:null;g.append(compactCareField(f,o,k,l,{long:['note','returnNote'].includes(k),options:opts,short:!['note','returnNote'].includes(k),compact:!!opts,placeholder:k==='note'?'記下平常怎麼照護、個別差異或注意事項':''}));}body.append(g);
  if(type==='health')body.append(field(f,'hospital','習慣去的動物醫院',{long:true}));
@@ -450,7 +447,9 @@ for(const type of ['health','dry','wet','snack','water','wash','play','toilet','
  });
 }
 const entryDefs=[['pickup','鑰匙取得'],['door','門鎖操作與防逃脫'],['return','鑰匙歸還'],['wifi','WiFi 名稱與密碼']];
-careBlock(content,f,'entry','進出、WiFi 與環境','entry',body=>{careReadFields(f,f.entry,entryDefs,body);careReadFields(f,f,[['environment','門窗與電器安排'],['extra','其他任務／本次特殊交代']],body);},body=>{const g=grid();for(const[k,l]of entryDefs)g.append(field(f.entry,k,l));g.append(field(f,'environment','門窗與電器安排',{long:true}),field(f,'extra','其他任務／本次特殊交代',{long:true}));body.append(g);});
+careBlock(content,f,'entry','進出與 WiFi','entry',body=>careReadFields(f,f.entry,entryDefs,body),body=>{const g=grid();for(const[k,l]of entryDefs)g.append(field(f.entry,k,l));body.append(g);});
+careBlock(content,f,'environment','環境與電器備註','entry',body=>careReadFields(f,f,[['environment','門窗、燈、冷氣、風扇及其他電器安排']],body),body=>body.append(field(f,'environment','門窗、燈、冷氣、風扇及其他電器安排',{long:true,placeholder:'例：冷氣定時、離開前關哪些燈、門窗維持原狀'})));
+careBlock(content,f,'extra','客製任務／本次特殊交代','entry',body=>careReadFields(f,f,[['extra','其他任務']],body),body=>body.append(field(f,'extra','其他任務',{long:true})));
 const review=document.createElement('div');review.className='panel';review.append(heading('填完後，快速確認'));review.append(button('檢查還有沒有需要補問的資料',()=>{review.querySelectorAll('.issue').forEach(e=>e.remove());const w=warnings(f);if(!w.length){const p=document.createElement('p');p.textContent='目前沒有偵測到關鍵缺漏，仍請依家訪確認內容為準。';review.append(p);}for(const text of w){const p=document.createElement('div');p.className='issue';p.textContent=text;review.append(p);}}));content.append(review);}
 function renderService(content){const f=entry.f;content.append(profilePanel(f),standaloneBookingPanel(f));const linePlan=lineReservationPanel(f);if(linePlan)content.append(linePlan);const p=document.createElement('div');p.className='panel';p.append(heading('本次照護'));const desc=document.createElement('p');desc.textContent=bookingLines(f.booking,f.groups).join('\n')||'尚無完整方案的本次預約；可在上方先記錄日期及已知需求。';desc.style.whiteSpace='pre-line';p.append(desc);const issues=warnings(f);if(issues.length){const pending=section('待確認事項（'+issues.length+'）',false);for(const t of issues){const el=document.createElement('div');el.className='issue';el.textContent=t;pending.body.append(el);}p.append(pending.e);}content.append(p);
 const run=f.runs.at(-1);content.append(button(run?'建立下一趟勾選':'建立本趟照護小卡',async()=>{const warn=warnings(f);if(f.importReview)warn.push('舊家訪尚未完成本期複核');if(warn.length&&!await confirmAction('還有資料待確認','目前有 '+warn.length+' 項待確認。仍可建立小卡，現場請勿自行推測缺漏指示。','仍建立小卡'))return;const d=day();snapshot();f.runs.push({id:crypto.randomUUID(),label:d.year+'/'+d.month+'/'+d.day+' 第 '+(f.runs.length+1)+' 趟',createdAt:new Date().toISOString(),source:sourceKey(f),tasks:tasks(f),checks:{}});dirty();render();},'primary'));

@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.75';
-import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines} from './workspace-model.mjs?v=2.0.1126.75';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.75';
+import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.76';
+import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines} from './workspace-model.mjs?v=2.0.1126.76';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.76';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -22,7 +22,7 @@ function careText(kind,o){
  switch(kind){
   case 'dry':case 'wet':case 'snack':{
    const portion=clean([o.amount,o.unit]).join('');
-   lines=[together(o.item,portion&&'份量：'+portion),o.water,location(o.location)];
+   lines=[o.bowl&&'餐碗／碗架：'+o.bowl,o.item,portion&&'既有份量：'+portion,location(o.location),o.water,o.supplement&&'保養品：'+o.supplement];
    if(o.leftover)lines.push(o.leftover==='移出洗碗後放回'?'如有剩食，先移出，清洗碗具後再放回':'如有剩食，'+o.leftover);
    if(detail)lines.push(kind==='snack'?mark(detail):detail);
    if(o.mix){const ratio=together(o.mixItem,o.mixAmount);lines.push(ratio?'混糧搭配為'+ratio:'需要混糧');}
@@ -36,7 +36,7 @@ function careText(kind,o){
    lines=[together(o.place,o.spare&&'備品在'+o.spare),o.waste&&!routineWaste(o.waste)&&'• 垃圾處理　'+o.waste,
     o.usual&&'平常如廁情形為'+o.usual,detail];break;
   case 'play':
-   lines=[together(o.likes,o.toys&&(/玩具|球|棒|繩|娃娃/.test(o.toys)?o.toys:'玩具安排為'+o.toys)),detail];break;
+   lines=[o.likes,o.toys&&'既有玩具位置：'+o.toys,detail];break;
   case 'walk':
    lines=[o.time,o.tools&&'• 散步用品　'+o.tools,mark(detail),
     together(o.parts?.length&&'返家後需整理'+o.parts.join('、'),o.returnNote)];break;
