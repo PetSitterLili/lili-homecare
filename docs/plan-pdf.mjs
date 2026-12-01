@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.83';
-import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.83';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.83';
+import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.84';
+import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.84';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.84';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -251,6 +251,7 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  const sections=brand.service.trim().split(/\n\s*\n/).map(part=>{const [title,...body]=part.split('\n');return body.length&&title.length<=24?[title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,''),body]:['服務約定',[part]];});
  rows(sections,2);
  }
+ row([['緊急就醫協助',["若孩子需要就醫，ㄌㄌ會儘速聯繫家長，依事前約定、授權及獸醫建議協助安排。寵物友善車輛及醫療費用實報實銷。","原定照護時間內不另收陪同費；超出部分每15分鐘 NT$200，不與一般加時費重複計收。無原定預約的緊急出勤，30分鐘 NT$400起，超出每15分鐘 NT$200，另依既有車程費率；不足15分鐘以15分鐘計。","計時包含送醫往返、候診、看診、安置及必要回報。臨時出勤視當日行程、進出授權及安全可行性安排，非全天候救援服務。"]]]);
  if(brand.promise){const promise=['給家長的安心承諾',[brand.promise]];const h=layout([promise]).h;if(h+126<=B-83)ensure(h+126);row([promise]);}
  serviceTheme=false;
  const contact=brand.contact?wrap(brand.contact,inner-220):[];
