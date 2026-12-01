@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.80';
-import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.80';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.80';
+import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.81';
+import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.81';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.81';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -22,7 +22,7 @@ function careText(kind,o){
  switch(kind){
   case 'dry':case 'wet':case 'snack':{
    const portion=clean([o.amount,o.unit]).join('');
-   lines=[o.bowl&&'餐碗／碗架：'+o.bowl,o.item,portion&&'每次份量：'+portion,location(o.location),o.water,o.supplement&&'保養品：'+o.supplement];
+   lines=[o.bowl&&'餐碗／碗架：'+o.bowl,together(o.item,portion&&'每次份量：'+portion),location(o.location),o.water,o.supplement&&'保養品：'+o.supplement];
    if(o.leftover)lines.push(o.leftover==='移出洗碗後放回'?'如有剩食，先移出，清洗碗具後再放回':'如有剩食，'+o.leftover);
    if(detail)lines.push({subheading:kind==='snack'?'注意事項':'餵食細節',body:detail});
    if(o.mix){const ratio=together(o.mixItem,o.mixAmount);lines.push(ratio?'混糧搭配為'+ratio:'需要混糧');}
@@ -33,7 +33,7 @@ function careText(kind,o){
    lines=[o.place,o.source?.trim()==='客廳水桶'&&o.care?.trim()==='換水'?'使用客廳水桶的水進行換水':(o.source&&o.care?.trim()==='換水'&&!/^(水源|備水|使用|取用|從|請|用|不|勿|先|以)/.test(o.source)?'使用'+o.source+'的水進行換水':together(source,o.care)),detail];break;
   }
   case 'toilet':
-   lines=[together(o.place,o.spare&&'備品在'+o.spare),o.waste&&!routineWaste(o.waste)&&'• 垃圾處理　'+o.waste,
+   lines=[o.place,o.spare&&'備品在'+o.spare,o.waste&&!routineWaste(o.waste)&&'• 垃圾處理　'+o.waste,
     o.usual&&'平常如廁情形為'+o.usual,detail];break;
   case 'play':
    lines=[o.likes,o.toys&&'玩具位置：'+o.toys,detail];break;
@@ -74,7 +74,7 @@ export function pdfBookingLines(f){
 export function serviceScope(f,{includeBooking=true,confirmedExtras=''}={}){
  const cat=!!f.groups.cat,dog=!!f.groups.dog,plans=new Set();if(includeBooking){for(const r of bookingSegments(f.booking))for(const v of r.visits)plans.add(v.service);for(const r of readLineReservations(f).filter(r=>r.state==='confirmed'))for(const d of r.days)for(const v of d.visits||[]){if(v.service)plans.add(v.service);if(!v.service&&/^本期預計穿插：/.test(v.note||'')){if(v.note.includes('生活照顧方案'))plans.add('生活照顧');if(v.note.includes('陪伴專案'))plans.add('陪伴專案');if(v.note.includes('照顧＋散步'))plans.add('照顧＋散步');}}}
  const result=[['日常餐食與飲水',['依約定準備餐食、補充飲水及清潔食水器皿，延續孩子熟悉的生活習慣。']],['生活環境與安全',['整理'+(cat&&dog?'貓砂與尿墊':dog?'尿墊及排泄物':'貓砂與排泄物')+'及照護相關區域，帶走本次服務產生的垃圾；依約定巡視活動空間與門窗安全。']],['健康與情緒觀察',['留意孩子的食慾、排泄、精神及情緒變化，發現異常時與家長聯繫。']]];
- if(plans.has('陪伴專案')&&cat&&!dog)result.push(['陪伴專案的照護內容',['包含生活照顧，並安排更多互動、安撫、遊戲、梳毛及依約定的眼鼻清潔。']]);if(dog&&(plans.has('照顧＋散步')||cat&&plans.size))result.push(['散步與返家整理',['依約定安排散步與返家清潔；犬喵同住家庭無散步需求時，可安排陪伴內容。']]);if(confirmedExtras.trim())result.push(['本期另行確認的照護內容',[confirmedExtras.trim()]]);return result;
+ if(plans.has('陪伴專案')&&cat&&!dog)result.push(['陪伴專案的照護內容',['包含生活照顧，並留出更多時間，依孩子當下的狀態與喜好安排互動、遊戲或安靜陪伴。']]);if(dog&&(plans.has('照顧＋散步')||cat&&plans.size))result.push(['散步與返家整理',['依約定安排散步與返家清潔；犬喵同住家庭無散步需求時，可安排陪伴內容。']]);if(confirmedExtras.trim())result.push(['本期另行確認的照護內容',[confirmedExtras.trim()]]);return result;
 }
 export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverUrl='',confirmedExtras=''}={}){
  f=activeFamily(f);
@@ -123,9 +123,9 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
   ctx.textAlign='right';text(String(pages.length).padStart(2,'0'),W-M,1103,13,true,plum);ctx.textAlign='left';
  }
  function ensure(height){if(y+height>B)page();}
- function section(title){
+ function section(title,firstHeight=110){
   if(cover)y+=7;
-  ensure(160);text(title,M,y+24,21,true,serviceTheme?goldInk:plum);y+=37;
+  const headingHeight=46;ensure(headingHeight+Math.min(firstHeight,firstHeight<=B-83-headingHeight?firstHeight:110));text(title,M,y+24,21,true,serviceTheme?goldInk:plum);y+=37;
   rule(M,y,inner,serviceTheme?palette.promise.rule:lineColor);
   if(!serviceTheme)rule(M,y,38,lineColor);
   y+=9;
@@ -137,20 +137,21 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
    const value=obj?(s.body??s.note):s;if(value)for(const para of String(value).split(/\r?\n/)){
     const emph=!obj&&/^(每次份量|餐碗／碗架|保養品|抵達時間|預計抵達|每日|方案待確認|📍)/.test(para);
     const size=obj&&s.note?12:14;const part=wrap(para,width,size,emph).map(t=>({t,size,bold:emph,color:obj&&s.note?'#82735D':emph?plum:serviceTheme?palette.promise.text:ink}));if(part.length)lines.push(...part);
-   }if(lines.length)lines[lines.length-1].gap=3;return lines.length?[lines]:[];
+   }if(lines.length)lines[lines.length-1].gap=serviceTheme?2:11;return lines.length?[lines]:[];
   });
  }
  function measured(items,weights){let x=M;return items.map(([title,body],i)=>{const width=inner*weights[i];const col={x,width,heads:wrap(title,width-28,16,true),groups:chunks(body,width-28)};x+=width;return col;});}
  const step=v=>(serviceTheme?19:21)+(serviceTheme?Math.min(2,v.gap||0):(v.gap||0));const depth=lines=>lines.reduce((n,v)=>n+step(v),0);
  const headSpace=()=>serviceTheme?26:35,headStep=()=>serviceTheme?20:22,footSpace=()=>serviceTheme?8:11;
  function heightOf(col){return headSpace()+footSpace()+col.heads.length*headStep()+Math.max(21,depth(col.groups.flat()));}
- function layout(items){const n=items.length,choices=n===3?[[1/3,1/3,1/3],[.42,.29,.29],[.29,.42,.29],[.29,.29,.42],[.40,.25,.35],[.35,.25,.40],[.25,.50,.25],[.25,.25,.50],[.50,.25,.25]]:n===2?[[.5,.5],[.34,.66],[.66,.34],[.42,.58],[.58,.42]]:[[1]];let best;
+ function layout(items,equal=false){const n=items.length,choices=equal?[Array(n).fill(1/n)]:n===3?[[1/3,1/3,1/3],[.42,.29,.29],[.29,.42,.29],[.29,.29,.42],[.40,.25,.35],[.35,.25,.40],[.25,.50,.25],[.25,.25,.50],[.50,.25,.25]]:n===2?[[.5,.5],[.34,.66],[.66,.34],[.42,.58],[.58,.42]]:[[1]];let best;
   for(const weights of choices){const cols=measured(items,weights),heights=cols.map(heightOf),h=Math.max(...heights);const score=h+heights.reduce((s,v,i)=>s+(h-v)*weights[i],0)*.42;if(!best||score<best.score)best={cols,h,score};}return best;
  }
+ function firstRowHeight(items,equal=false){if(!items.length)return 0;const best=layout(items,equal);if(items.length>1&&!equal){const single=items.reduce((s,item)=>s+layout([item]).h+9,0);if(best.h>B-83||best.score>single*.96){if(items.length===3){const a=layout(items.slice(0,2)).h+layout(items.slice(2)).h,b=layout(items.slice(0,1)).h+layout(items.slice(1)).h;return firstRowHeight(a<=b?items.slice(0,2):items.slice(0,1));}return firstRowHeight(items.slice(0,1));}}return best.h;}
  function rows(items,n=2){for(let i=0;i<items.length;i+=n)row(items.slice(i,i+n));}
- function row(items){
-  if(!items.length)return;const best=layout(items);
-  if(items.length>1){const single=items.reduce((s,item)=>s+layout([item]).h+9,0);
+ function row(items,equal=false){
+  if(!items.length)return;const best=layout(items,equal);
+  if(items.length>1&&!equal){const single=items.reduce((s,item)=>s+layout([item]).h+9,0);
    if(best.h>B-83||best.score>single*.96){if(items.length===3){const a=layout(items.slice(0,2)).h+layout(items.slice(2)).h,b=layout(items.slice(0,1)).h+layout(items.slice(1)).h;if(a<=b){row(items.slice(0,2));row(items.slice(2));}else{row(items.slice(0,1));row(items.slice(1));}}else items.forEach(item=>row([item]));return;}
   }
   const cols=best.cols;let continuation=false;
@@ -218,15 +219,12 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
   ['回家的方式與門鎖安全',clean([f.entry.pickup&&(/^(已取|已取得)$/.test(f.entry.pickup.trim())?'鑰匙已取得。':'取鑰匙：'+f.entry.pickup),f.entry.door,f.entry.return&&(/^(最後一趟放門內|最後一趟放回門內)$/.test(f.entry.return.trim())?'最後一趟將鑰匙放回門內。':'還鑰匙：'+f.entry.return)])],
   ['身體小狀況與特別照顧',[...care.filter(b=>b.id.endsWith('-health')).flatMap(b=>[...(mixed?[{subheading:speciesLabel(b.id.split('-')[0]).replace(/｜$/,'')}]:[]),...careText('health',f.groups[b.id.split('-')[0]].health)]),...Object.values(f.groups).flatMap(g=>g.pets.filter(p=>p.health?.trim()).flatMap(p=>[{subheading:p.name||'毛寶'},p.health])),...(f.hospital?[{subheading:'習慣去的動物醫院'},f.hospital]:[])]]
  ].filter(([,ls])=>ls.length);
- if(basics.length){section(includeBooking?'本期安排與照護重點':'居家安全與照護重點');row(basics);}if(includeBooking&&!readLineReservations(f).some(r=>r.state==='confirmed')){const q=quoteLines(f);if(q.length)row([['本次照護費用',q]]);const ot=overtimeText(f.booking);if(ot)row([['加時照護費用',[{note:ot}]]]);}
+ if(basics.length){section(includeBooking?'本期安排與照護重點':'居家安全與照護重點',firstRowHeight(basics,true));row(basics,true);}if(includeBooking&&!readLineReservations(f).some(r=>r.state==='confirmed')){const q=quoteLines(f);if(q.length)row([['本次照護費用',q]]);const ot=overtimeText(f.booking);if(ot)row([['加時照護費用',[{note:ot}]]]);}
  const pets=Object.entries(f.groups).flatMap(([kind,g])=>g.pets.map(p=>[speciesLabel(kind)+(p.name||'毛寶'),petStory(p)]));
- if(pets.length){section('毛孩的小個性與相處默契');for(const [title,story] of pets)petCard(title,story);}
+ if(pets.length){const [title,story]=pets[0];section('毛孩的小個性與相處默契',firstRowHeight([[title,[story.identity,...story.body].filter(Boolean)]]));for(const [title,story] of pets)petCard(title,story);}
  cover=false;
  const foods=care.filter(b=>/-(dry|wet|snack)$/.test(b.id));
- if(foods.length){section('每一餐的份量與愛吃的口味');
-  for(const kind of Object.keys(f.groups)){
-   rows(foods.filter(b=>b.id.startsWith(kind+'-')).map(b=>[speciesLabel(kind)+stripSpecies(b.title),careText(b.id.split('-')[1],f.groups[kind].food[b.id.split('-')[1]])]),3);
-  }
+ if(foods.length){const foodGroups=Object.keys(f.groups).map(kind=>foods.filter(b=>b.id.startsWith(kind+'-')).map(b=>[speciesLabel(kind)+stripSpecies(b.title),careText(b.id.split('-')[1],f.groups[kind].food[b.id.split('-')[1]])])).filter(g=>g.length);section('每一餐的份量與愛吃的口味',firstRowHeight(foodGroups[0].slice(0,3)));for(const group of foodGroups)rows(group,3);
  }
  const headings={water:'隨時隨地乾淨清爽的飲水',wash:'洗滌用品與位置',toilet:'如廁環境清潔與代謝觀察',play:'放鬆心情的玩耍與陪伴',walk:'散步與返家整理'};
  const other=[];
@@ -241,12 +239,12 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  }
  if(f.environment)other.push(['舒適空間控制與電器使用',[f.environment]]);
  if(f.extra&&!(f.extra.includes('垃圾')&&routineWaste(f.extra)))other.push(['爸爸媽媽交代的貼心任務',[f.extra]]);
- if(other.length){section('日常照護安排');rows(other);}
+ if(other.length){section('日常照護安排',firstRowHeight(other.slice(0,2)));rows(other);}
  serviceTheme=true;page();
  section('這份託付，ㄌㄌ會這樣照顧');
  const scope=serviceScope(f,{includeBooking,confirmedExtras});
  text('照護方案所涵蓋的服務',M+4,y+19,16,true,goldInk);y+=27;
- const scopeIntro=wrap('以下為依照約定提供的照護內容。個別需求與額外照護，以雙方確認的安排為準。',inner-8,13);scopeIntro.forEach((t,i)=>text(t,M+4,y+15+i*18,13,false,palette.promise.text));y+=scopeIntro.length*18+8;
+ const scopeIntro=wrap('以下為照護方案涵蓋的內容。較深入的個別照護以雙方約定為準，並尊重孩子當下的意願與身體界線，不勉強接觸或進行使孩子不適的操作。',inner-8,13);scopeIntro.forEach((t,i)=>text(t,M+4,y+15+i*18,13,false,palette.promise.text));y+=scopeIntro.length*18+8;
  rows(scope.slice(0,3),3);if(scope.length>3)rows(scope.slice(3),2);
  if(brand.service.trim()){
  const sections=brand.service.trim().split(/\n\s*\n/).map(part=>{const [title,...body]=part.split('\n');return body.length&&title.length<=24?[title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,''),body]:['服務約定',[part]];});
