@@ -1,4 +1,4 @@
-import {noteSpecs,noteRows,fields} from './workspace-model.mjs?v=2.0.1126.82';
+import {noteSpecs,noteRows,fields} from './workspace-model.mjs?v=2.0.1126.83';
 
 const own=(o,k)=>Object.hasOwn(o,k)?o[k]:null;
 const same=(a,b)=>a.value===b.value&&a.rows===b.rows;
