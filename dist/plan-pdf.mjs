@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.81';
-import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.81';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.81';
+import {quoteLines,overtimeText} from './quote.mjs?v=2.0.1126.82';
+import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.82';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.82';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -125,7 +125,7 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  function ensure(height){if(y+height>B)page();}
  function section(title,firstHeight=110){
   if(cover)y+=7;
-  const headingHeight=46;ensure(headingHeight+Math.min(firstHeight,firstHeight<=B-83-headingHeight?firstHeight:110));text(title,M,y+24,21,true,serviceTheme?goldInk:plum);y+=37;
+  const headingHeight=46;ensure(headingHeight+(firstHeight<=B-83-headingHeight?firstHeight:110));text(title,M,y+24,21,true,serviceTheme?goldInk:plum);y+=37;
   rule(M,y,inner,serviceTheme?palette.promise.rule:lineColor);
   if(!serviceTheme)rule(M,y,38,lineColor);
   y+=9;
@@ -142,8 +142,9 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  }
  function measured(items,weights){let x=M;return items.map(([title,body],i)=>{const width=inner*weights[i];const col={x,width,heads:wrap(title,width-28,16,true),groups:chunks(body,width-28)};x+=width;return col;});}
  const step=v=>(serviceTheme?19:21)+(serviceTheme?Math.min(2,v.gap||0):(v.gap||0));const depth=lines=>lines.reduce((n,v)=>n+step(v),0);
- const headSpace=()=>serviceTheme?26:35,headStep=()=>serviceTheme?20:22,footSpace=()=>serviceTheme?8:11;
- function heightOf(col){return headSpace()+footSpace()+col.heads.length*headStep()+Math.max(21,depth(col.groups.flat()));}
+ const bodyExtent=lines=>lines.length?depth(lines)-step(lines.at(-1))+(serviceTheme?19:15):15;
+ const headSpace=()=>serviceTheme?26:30,headStep=()=>serviceTheme?20:22,footSpace=()=>serviceTheme?8:7;
+ function heightOf(col){return headSpace()+footSpace()+col.heads.length*headStep()+Math.max(15,bodyExtent(col.groups.flat()));}
  function layout(items,equal=false){const n=items.length,choices=equal?[Array(n).fill(1/n)]:n===3?[[1/3,1/3,1/3],[.42,.29,.29],[.29,.42,.29],[.29,.29,.42],[.40,.25,.35],[.35,.25,.40],[.25,.50,.25],[.25,.25,.50],[.50,.25,.25]]:n===2?[[.5,.5],[.34,.66],[.66,.34],[.42,.58],[.58,.42]]:[[1]];let best;
   for(const weights of choices){const cols=measured(items,weights),heights=cols.map(heightOf),h=Math.max(...heights);const score=h+heights.reduce((s,v,i)=>s+(h-v)*weights[i],0)*.42;if(!best||score<best.score)best={cols,h,score};}return best;
  }
@@ -157,12 +158,12 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
   const cols=best.cols;let continuation=false;
   do{
    const header=headSpace()+Math.max(...cols.map(col=>col.heads.length))*headStep();
-   const full=header+footSpace()+Math.max(21,...cols.map(col=>depth(col.groups.flat())));
+   const full=header+footSpace()+Math.max(15,...cols.map(col=>bodyExtent(col.groups.flat())));
    if(full<=B-83)ensure(full);else ensure(header+50);
-   const capacity=Math.max(24,B-y-header-footSpace());
-   const portions=cols.map(col=>{const out=[];while(col.groups.length){const group=col.groups[0];if(depth(out)+depth(group)<=capacity){out.push(...col.groups.shift());continue;}if(out.length)break;if(depth(group)<=B-83-header-footSpace()&&y>83)return [];while(group.length&&depth(out)+step(group[0])<=capacity)out.push(group.shift());if(!group.length)col.groups.shift();break;}return out;});
+   const capacity=Math.max(15,B-y-header-footSpace());
+   const portions=cols.map(col=>{const out=[];while(col.groups.length){const group=col.groups[0];if(bodyExtent([...out,...group])<=capacity){out.push(...col.groups.shift());continue;}if(out.length)break;if(bodyExtent(group)<=B-83-header-footSpace()&&y>83)return [];while(group.length&&bodyExtent([...out,group[0]])<=capacity)out.push(group.shift());if(!group.length)col.groups.shift();break;}return out;});
    if(portions.every(a=>!a.length)&&cols.some(c=>c.groups.length)){page();continue;}
-   const height=header+footSpace()+Math.max(21,...portions.map(depth));
+   const height=header+footSpace()+Math.max(15,...portions.map(bodyExtent));
    box(M,y,inner,height,serviceTheme?palette.promise.surface:palette.care.surface,9);
    cols.forEach((col,k)=>{if(k)rule(col.x,y+10,1);if(k){ctx.fillStyle=serviceTheme?palette.promise.rule:lineColor;ctx.fillRect(col.x,y+10,1,height-20);}if(continuation&&!portions[k].length)return;
     col.heads.forEach((t,j)=>text(t+(continuation&&j===col.heads.length-1?'（續）':''),col.x+14,y+23+j*headStep(),16,true,serviceTheme?goldInk:plum));
