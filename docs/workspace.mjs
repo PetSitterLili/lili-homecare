@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback} from './picker-feedback.mjs?v=2.0.1126.92';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.92';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.92';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.92';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.92';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.93';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.93';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.93';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.93';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.93';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,careRowLayouts,careRowText,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.92';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.92';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.92';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.92';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.92';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,careRowLayouts,careRowText,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.93';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.93';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.93';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.93';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.93';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -822,9 +822,12 @@ function batchKmDialog(){
 }
 
 function wireMenu(){
- const feedbackSelect=$('pickerFeedbackMode');
- feedbackSelect.value=pickerFeedback.mode;
- feedbackSelect.addEventListener('change',()=>{pickerFeedback.setMode(feedbackSelect.value);pickerFeedback.unlock();});
+ const feedbackSelect=$('pickerFeedbackMode'),volumeSlider=$('pickerFeedbackVolume'),volumeLabel=$('pickerFeedbackVolumeValue');
+ volumeSlider.min=String(feedbackVolume.min);volumeSlider.max=String(feedbackVolume.max);volumeSlider.step=String(feedbackVolume.step);
+ const syncFeedbackVolume=()=>{volumeSlider.value=String(pickerFeedback.volume);volumeLabel.textContent=pickerFeedback.volume+'%';volumeSlider.setAttribute('aria-valuetext',pickerFeedback.volume+'%');volumeSlider.disabled=!['both','sound'].includes(pickerFeedback.mode);};
+ feedbackSelect.value=pickerFeedback.mode;syncFeedbackVolume();
+ volumeSlider.addEventListener('input',()=>{pickerFeedback.setVolume(volumeSlider.value);syncFeedbackVolume();});
+ feedbackSelect.addEventListener('change',()=>{pickerFeedback.setMode(feedbackSelect.value);syncFeedbackVolume();pickerFeedback.unlock();});
  $('pickerFeedbackPreview').onclick=()=>{pickerFeedback.unlock();pickerFeedback.tick();};
  $('clearCareFlags').onclick=()=>cleanupCareData('flags');$('relocateHospital').onclick=()=>cleanupCareData('hospital');$('tidySupplies').onclick=()=>cleanupCareData('supplies');$('dedupeSupplies').onclick=()=>cleanupCareData('dedupe');
  $('lineBookingImport').onclick=()=>$('lineBookingFile').click();$('lineBookingFile').onchange=e=>{if(e.target.files[0])importLineBookings(e.target.files[0]);};

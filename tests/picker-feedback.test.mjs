@@ -31,3 +31,14 @@ tr.arm();tr.reset(15);tr.scroll(15);assert.equal(hits,3);tr.scroll(16);assert.eq
  assert.deepEqual(freqs,[1450,2510,4070]);assert.equal(glides.length,0);
  assert(Math.abs(peaks.reduce((a,b)=>a+b,0)-.096)<1e-10);
  assert(Math.abs(Math.max(...stops)-.027)<1e-10);assert.equal(stops.length,3);
+
+// Per-device volume: .92 is the floor, five times its gain is the ceiling.
+const volumeStore={};const volStorage={getItem:k=>volumeStore[k],setItem:(k,v)=>volumeStore[k]=v};let vt=0;
+const adjustable=createPickerFeedback({storage:volStorage,AudioContext:MetalAudio,now:()=>vt});
+assert.equal(adjustable.volume,100);assert.equal(adjustable.setVolume(20),100);
+assert.equal(adjustable.setVolume(247),250);assert.equal(createPickerFeedback({storage:volStorage}).volume,250);
+assert.equal(adjustable.setVolume(999),500);assert.equal(adjustable.volume,500);adjustable.unlock();
+peaks.length=0;assert(adjustable.tick());assert(Math.abs(peaks.reduce((a,b)=>a+b,0)-.480)<1e-10);
+vt+=50;adjustable.setVolume(200);peaks.length=0;assert(adjustable.tick());assert(Math.abs(peaks.reduce((a,b)=>a+b,0)-.192)<1e-10);
+assert.equal(adjustable.setVolume('invalid'),100);adjustable.setMode('off');vt+=50;peaks.length=0;assert(!adjustable.tick());assert.equal(peaks.length,0);adjustable.setMode('sound');assert.equal(adjustable.volume,100);
+assert.equal(fallback.setVolume(300),300);

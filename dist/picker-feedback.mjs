@@ -1,8 +1,13 @@
 // Device-local, optional feedback. No family data or network requests.
 export const feedbackModes=['both','haptic','sound','off'];
+export const feedbackVolume={min:100,max:500,step:10};
 export function createPickerFeedback({storage,nav,AudioContext,now=()=>performance.now()}={}){
  const key='lili-picker-feedback-v1';
- let mode='both',audio=null,last=-Infinity;
+ const volumeKey='lili-picker-feedback-volume-v1';
+ let mode='both',volume=feedbackVolume.min,audio=null,last=-Infinity;
+ const normalizeVolume=value=>{const n=Number(value);return Number.isFinite(n)?Math.max(feedbackVolume.min,Math.min(feedbackVolume.max,Math.round(n/feedbackVolume.step)*feedbackVolume.step)):feedbackVolume.min;};
+ try{volume=normalizeVolume(storage?.getItem(volumeKey)??feedbackVolume.min);}catch{}
+ const setVolume=value=>{volume=normalizeVolume(value);try{storage?.setItem(volumeKey,String(volume));}catch{}return volume;};
  try{const saved=storage?.getItem(key);if(feedbackModes.includes(saved))mode=saved;}catch{}
  const setMode=value=>{if(!feedbackModes.includes(value))return;mode=value;try{storage?.setItem(key,value);}catch{}};
  const wantsSound=()=>mode==='both'||mode==='sound';
@@ -17,19 +22,19 @@ export function createPickerFeedback({storage,nav,AudioContext,now=()=>performan
   if(wantsSound()&&audio?.state==='running'){
    try{
     // Fixed inharmonic partials and a sharp, damped attack simulate a metal detent.
-    // Combined peak gain budget: 0.096 (100% above the previous 0.048).
+    // Combined peak gain budget: 0.096 at 100%; capped at 0.480 at 500%.
     const start=audio.currentTime;
     for(const [frequency,peak,decay] of [[1450,.0528,.025],[2510,.0288,.017],[4070,.0144,.011]]){
      const o=audio.createOscillator(),g=audio.createGain();
      o.type='sine';o.frequency.setValueAtTime(frequency,start);
-     g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(peak,start+.0008);g.gain.exponentialRampToValueAtTime(.0001,start+decay);
+     g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(peak*volume/100,start+.0008);g.gain.exponentialRampToValueAtTime(.0001,start+decay);
      o.connect(g);g.connect(audio.destination);o.onended=()=>{o.disconnect();g.disconnect();};o.start(start);o.stop(start+decay+.002);
     }
    }catch{}
   }
   return true;
  }
- return {get mode(){return mode;},setMode,unlock,tick};
+ return {get mode(){return mode;},get volume(){return volume;},setVolume,setMode,unlock,tick};
 }
 // Scroll position is independent from the existing debounced value commit.
 export function createWheelTracker({tick,now=()=>performance.now(),initial=0}){
