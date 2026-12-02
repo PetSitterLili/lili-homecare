@@ -16,10 +16,15 @@ export function createPickerFeedback({storage,nav,AudioContext,now=()=>performan
   if(mode==='both'||mode==='haptic'){try{nav?.vibrate?.(7);}catch{}}
   if(wantsSound()&&audio?.state==='running'){
    try{
-    const start=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
-    o.type='sine';o.frequency.setValueAtTime(920,start);o.frequency.exponentialRampToValueAtTime(480,start+.019);
-    g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(.025,start+.002);g.gain.exponentialRampToValueAtTime(.0001,start+.022);
-    o.connect(g);g.connect(audio.destination);o.onended=()=>{o.disconnect();g.disconnect();};o.start(start);o.stop(start+.025);
+    // Fixed inharmonic partials and a sharp, damped attack simulate a metal detent.
+    // Combined peak gain budget: 0.030 (20% above the previous 0.025).
+    const start=audio.currentTime;
+    for(const [frequency,peak,decay] of [[1450,.0165,.016],[2510,.009,.011],[4070,.0045,.007]]){
+     const o=audio.createOscillator(),g=audio.createGain();
+     o.type='sine';o.frequency.setValueAtTime(frequency,start);
+     g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(peak,start+.0008);g.gain.exponentialRampToValueAtTime(.0001,start+decay);
+     o.connect(g);g.connect(audio.destination);o.onended=()=>{o.disconnect();g.disconnect();};o.start(start);o.stop(start+decay+.002);
+    }
    }catch{}
   }
   return true;
