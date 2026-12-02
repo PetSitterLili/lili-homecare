@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {createPickerFeedback,createWheelTracker} from '../docs/picker-feedback.mjs';
+let t=0, vibrations=[], stored={}, sounds=0,resumes=0;
+const storage={getItem:k=>stored[k],setItem:(k,v)=>stored[k]=v};
+const param={setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}};
+class Audio{constructor(){this.state='suspended';this.currentTime=0;this.destination={};}resume(){resumes++;this.state='running';return Promise.resolve();}createOscillator(){return {frequency:param,connect(){},disconnect(){},start(){sounds++;},stop(){}};}createGain(){return {gain:param,connect(){},disconnect(){}};}}
+const f=createPickerFeedback({storage,nav:{vibrate:n=>vibrations.push(n)},AudioContext:Audio,now:()=>t});
+assert.equal(f.mode,'both');assert.equal(sounds,0);f.unlock();assert.equal(resumes,1);
+assert(f.tick());assert.deepEqual(vibrations,[7]);assert.equal(sounds,1);
+t=20;assert(!f.tick());assert.equal(sounds,1);t=50;assert(f.tick());assert.equal(sounds,2);
+f.setMode('off');t=100;assert(!f.tick());assert.equal(vibrations.length,2);
+assert.equal(createPickerFeedback({storage}).mode,'off');
+f.setMode('haptic');assert(f.tick());assert.equal(vibrations.length,3);assert.equal(sounds,2);
+t=150;f.setMode('sound');assert(f.tick());assert.equal(vibrations.length,3);assert.equal(sounds,3);
+f.setMode('bad');assert.equal(f.mode,'sound');
+const fallback=createPickerFeedback({storage:{getItem(){throw Error('denied');}},now:()=>0});assert(fallback.tick());fallback.unlock();
+let hits=0;const tr=createWheelTracker({tick:()=>hits++,now:()=>t,initial:4});
+tr.scroll(5);assert.equal(hits,0);tr.reset(7);tr.scroll(7);assert.equal(hits,0);
+tr.arm();tr.scroll(7);assert.equal(hits,0);tr.scroll(8);assert.equal(hits,1);tr.scroll(8);assert.equal(hits,1);
+t+=300;tr.scroll(9);assert.equal(hits,2);t+=501;tr.scroll(10);assert.equal(hits,2);
+tr.choose(11);assert.equal(hits,3);tr.scroll(11);tr.choose(11);assert.equal(hits,3);
+tr.arm();tr.reset(15);tr.scroll(15);assert.equal(hits,3);tr.scroll(16);assert.equal(hits,3);

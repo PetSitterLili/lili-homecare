@@ -302,3 +302,5 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 .care-note-expired .care-note-input-shell{background:#f4f2f1}
 .care-note-input-shell .care-note-menu{max-width:min(75vw,240px)}
 .care-paired-cell:last-child{grid-column:1/-1}
+
+.picker-feedback-settings{display:grid;gap:7px;padding:11px;border:1px solid #e8e3ec;border-radius:10px;background:#faf9fc}.picker-feedback-settings label{font-size:14px;color:#66596f}.picker-feedback-settings select,.picker-feedback-settings button{width:100%;min-height:40px}.picker-feedback-settings small{font-size:12px;line-height:1.5}
