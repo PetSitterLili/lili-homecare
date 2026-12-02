@@ -17,9 +17,9 @@ export function createPickerFeedback({storage,nav,AudioContext,now=()=>performan
   if(wantsSound()&&audio?.state==='running'){
    try{
     // Fixed inharmonic partials and a sharp, damped attack simulate a metal detent.
-    // Combined peak gain budget: 0.048 (60% above the previous 0.030).
+    // Combined peak gain budget: 0.096 (100% above the previous 0.048).
     const start=audio.currentTime;
-    for(const [frequency,peak,decay] of [[1450,.0264,.025],[2510,.0144,.017],[4070,.0072,.011]]){
+    for(const [frequency,peak,decay] of [[1450,.0528,.025],[2510,.0288,.017],[4070,.0144,.011]]){
      const o=audio.createOscillator(),g=audio.createGain();
      o.type='sine';o.frequency.setValueAtTime(frequency,start);
      g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(peak,start+.0008);g.gain.exponentialRampToValueAtTime(.0001,start+decay);
