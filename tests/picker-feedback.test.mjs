@@ -29,5 +29,5 @@ tr.arm();tr.reset(15);tr.scroll(15);assert.equal(hits,3);tr.scroll(16);assert.eq
  }
  const metal=createPickerFeedback({AudioContext:MetalAudio,now:()=>0});metal.unlock();assert(metal.tick());
  assert.deepEqual(freqs,[1450,2510,4070]);assert.equal(glides.length,0);
- assert(Math.abs(peaks.reduce((a,b)=>a+b,0)-.03)<1e-10);
- assert(Math.abs(Math.max(...stops)-.018)<1e-10);assert.equal(stops.length,3);
+ assert(Math.abs(peaks.reduce((a,b)=>a+b,0)-.048)<1e-10);
+ assert(Math.abs(Math.max(...stops)-.027)<1e-10);assert.equal(stops.length,3);
