@@ -32,11 +32,22 @@ export function addonQuote(input={},r=defaultRates){
  if(minutes===0&&timeFee>0)return {error:'未延長工時時，延長時間費應為0。'};
  const active=rows.length>0;
  if(!active&&(adjust>0||minutes>0||timeFee>0))return {error:'請先選擇特寵或植物加購。'};
- const pending=active&&(minutes===null||(minutes>0&&(timeFee===null||timeFee===0)));
+ const pending=active&&(minutes===null||(minutes>0&&timeFee===null));
  const subtotal=rows.reduce((n,x)=>n+x.total,0)+adjust;
  return {active,rows,subtotal,adjust,minutes:active?minutes:null,timeFee:active&&minutes>0?timeFee:null,total:active?subtotal+(minutes>0&&timeFee!==null?timeFee:0):0,pending};
 }
-function addonDetails(a){return a.rows.map(x=>x.label+(x.n>1?' × '+x.n:'')+' '+money(x.total)).concat(a.adjust?['加購難度調整 '+money(a.adjust)]:[],a.minutes>0&&a.timeFee>0?['延長 '+a.minutes+' 分鐘 '+money(a.timeFee)]:[]).join('、');}
+export function addonTimeDefaults(raw={}){
+ const count=k=>Number(raw[k]||0);
+ return count('cage')===1&&['tank','refill','plant'].every(k=>count(k)===0)?{minutes:20,timeFee:0}:null;
+}
+function addonCustomerNote(a){
+ if(!a.active)return '';
+ const pets=a.rows.some(x=>x.key!=='plant'),plants=a.rows.some(x=>x.key==='plant');
+ return '以及本次'+(pets?'特寵日常照護':'')+(pets&&plants?'、':'')+(plants?'植物照護':'')+'費用';
+}
+function addonCareNote(a){
+ return a.active&&!a.pending&&a.minutes>0&&a.rows.some(x=>x.key!=='plant')?'考量到家中小朋友的照護需求，這次也有客製安排照護時間，讓各項工作能夠從容完成，也保有餘裕好好觀察孩子們的狀態，依照他們各自的習慣與步調相處～🤍':'';
+}
 function addonTimeLabel(o,a){return a.active&&a.minutes===null?'原方案 '+o.min+' 分鐘（整體時間待確認）':o.min+' 分鐘';}
 export function inquiryQuote(input,r=defaultRates){
  const c=Number(input.c),d=Number(input.d),walk=input.walk||'unknown',med=input.med||'unknown';
@@ -64,7 +75,7 @@ export function inquiryQuote(input,r=defaultRates){
   add('陪伴專案',catPlanNames['陪伴專案'],'包含完整的生活照顧內容，並增加陪伴與互動時間，依毛寶的意願安排陪玩、摸摸、梳毛及眼鼻分泌物清潔等。簡易點藥及其他個別健康照護依事先約定確認，相關加購費用另行確認。');
  }
  if(!result.options.length)result.warnings.push(d>=3?'目前三位犬寶（含）以上的家庭暫不承接，謝謝您的理解。':!d&&c>=7?'七位喵寶以上屬多貓客製方案，需先了解實際照護工作量、動線與所需時間，再個別提供報價唷。':'此家庭規模須個別評估承接與報價。');
- if(extra.active)result.warnings.push('特寵與植物僅限搭配貓犬照護加購。'+(extra.pending?'整體所需時間或延長費用尚待確認，以上為已知項目試算，並非完整報價。':'實際照護範圍及時間須經家訪確認。')+' 不含脫皮監測等高技術觀察。');
+ if(extra.active&&extra.pending)result.warnings.push('部分加購工時或費用尚待確認，以上為已知項目試算，並非完整報價。');
  if(med==='yes')result.warnings.push('有醫囑／餵藥需求，請提供對象、藥品、份量、頻率及操作方式，確認能否承接及是否需調整時間與報價。');
  if(med==='unknown')result.warnings.push('如有餵藥或特殊健康照護需求，請事先告知。');
  if(kmRaw&&tv===null)result.warnings.push('單程 超過 30 公里，車程費用另行評估。');
@@ -72,10 +83,11 @@ export function inquiryQuote(input,r=defaultRates){
  const kids=[c?c+' 位喵寶小朋友':'',d?d+' 位犬寶小朋友':''].filter(Boolean).join('、');
  const lines=['爸爸／媽媽您好呀～ 🐾','目前家中有 '+kids+'，'+(visible.length>1?'可以先參考我幫您整理的以下兩個方案唷！':visible.length===1?'先提供我幫您整理的照護方案：':'這個家庭的照護需求需要先進一步確認唷。')];
  for(const [i,o] of visible.entries()){
-  lines.push('',(visible.length>1?['① ','② '][i]||'':'') +o.title+'｜'+addonTimeLabel(o,extra)+(o.unit!==null?'・'+money(o.unit)+'／趟'+(extra.active?' 起（初估）':''):''),'照護內容：'+o.detail);
-  if(extra.active&&o.unit!==null)lines.push('已計入：'+addonDetails(extra)+'；'+(extra.pending?'必要延長時間與費用待確認。':'工時及範圍待家訪確認。'));if(o.total!==null)lines.push('預估 '+trips+' 趟共 '+money(o.total));
+  lines.push('',(visible.length>1?['① ','② '][i]||'':'') +o.title+'｜'+addonTimeLabel(o,extra)+(o.unit!==null?'・'+money(o.unit)+'／趟'+(extra.pending?'（已知費用初估）':''):''),'照護內容：'+o.detail);
+  if(o.total!==null)lines.push('預估 '+trips+' 趟共 '+money(o.total));
  }
- if(visible.length)lines.push('',result.travelKnown?'以上費用都已經幫您包含車程費用囉！':kmRaw?'這個距離需要再評估一下，確認後會提供含車程費用的完整報價唷。':'再麻煩您提供服務地址或所在區域，我會確認距離後，將車程費用一併納入報價唷！');
+ if(visible.length)lines.push('',result.travelKnown?'以上'+(extra.pending?'已知':'')+'費用都已經幫您包含車程費用'+addonCustomerNote(extra)+'囉！':kmRaw?'這個距離需要再評估一下，確認後會提供含車程費用的完整報價唷。':'再麻煩您提供服務地址或所在區域，我會確認距離後，將車程費用一併納入報價唷！');
+ if(result.travelKnown&&addonCareNote(extra))lines.push('',addonCareNote(extra));
  if(result.warnings.length)lines.push('',...result.warnings);
  lines.push('','以上是常態檔期的初步線上報價。實際照護時間、家中動線與照護流程等細節，我們會在免費家訪時再一起確認，讓照護安排更符合孩子們的需求。','如果詢問的日期落在特殊節慶或假期，也會再幫您確認該檔期的費用唷！🤍');
  result.message=lines.join('\n');return result;
@@ -140,16 +152,22 @@ export function quickPeriodQuote(input,r=defaultRates){
  const lines=['爸爸／媽媽您好呀～ 🐾','目前依家中 '+kids+'的照護需求及現行價目表，幫您整理這次的初步報價唷！','','照護日期：'+result.dateLabel,'共 '+trips+' 趟到府照護。'];
  for(const [i,o] of visible.entries()){
   lines.push('',(visible.length>1?['① ','② '][i]||'':'') +o.title+'｜'+addonTimeLabel(o,result.addons),'照護內容：'+o.detail);
-  if(o.unit!==null){
-   lines.push('一般費用：'+money(o.unit)+' × '+trips+' 趟 = '+money(o.normalTotal));if(result.addons.active)lines.push('每趟已計入：'+addonDetails(result.addons)+'；'+(result.addons.pending?'必要延長時間與費用待確認。':'工時及範圍待家訪確認。'));
-   for(const h of result.holidays)lines.push(h.name+'（'+h.spans.map(short).join('、')+'）：'+h.n+' 趟 × '+money(h.fee)+' = '+money(h.total)+(result.excluded?'（本次免收）':''));
-   if(!result.holidays.length)lines.push('這段日期依目前價目表無特殊檔期加成。');
-   lines.push((result.addons.active?'已知項目預估合計（家訪後定案）：':'本次預估合計：')+money(o.total));
-  }
+  if(o.unit!==null)lines.push('每趟 '+money(o.unit)+(result.holidays.length&&!result.excluded?'（常態費用）':'')+(result.addons.pending?'（已知費用初估）':''));
  }
  if(visible.length){
-  if(result.travelKnown)lines.push('','以上費用已包含車程費用'+(result.holidayTotal?'與上述特殊檔期加成':result.excluded?'，本次不另收上述檔期加成':'')+'囉！');
-  else{lines.push('','目前已依您提供的日期核算出勤趟數'+(result.holidays.length?'及適用的特殊檔期':'')+'，'+(String(input.km??'').trim()?'這個距離需另行評估':'再麻煩您提供服務地址或所在區域')+'，待車程費用確認後，就能提供完整金額唷！');}
+  if(result.travelKnown){
+   lines.push('','以上'+(result.addons.pending?'已知':'')+'費用已包含車程費用'+addonCustomerNote(result.addons)+'囉！');
+   if(addonCareNote(result.addons))lines.push('',addonCareNote(result.addons));
+   if(result.holidays.length){
+    lines.push('','本次特殊檔期：');
+    for(const h of result.holidays)lines.push(h.name+'（'+h.spans.map(short).join('、')+'）：'+h.n+' 趟 × '+money(h.fee)+' = '+money(h.total)+(result.excluded?'（本次免收）':''));
+   }
+   if(visible.some(o=>o.total!==null)){
+    lines.push('','本次 '+trips+' 趟照護費用參考'+(result.addons.pending?'（已知項目初估）':'')+'：');
+    for(const o of visible)if(o.total!==null)lines.push('・'+(visible.length>1?'全採':'')+o.title+'：'+money(o.total));
+    if(visible.length>1&&Number(input.c)>0&&Number(input.d)===0)lines.push('','🌟 兩種方案也可以穿插搭配，依照孩子們的需求彈性安排唷！');
+   }
+  }else{lines.push('','目前已依您提供的日期核算出勤趟數'+(result.holidays.length?'及適用的特殊檔期':'')+'，'+(String(input.km??'').trim()?'這個距離需另行評估':'再麻煩您提供服務地址或所在區域')+'，待車程費用確認後，再提供'+(result.addons.pending?'已知項目試算':'完整金額')+'唷！');}
  }else lines.push('','此需求需先個別確認，暫不提供標準總額。');
  if(result.warnings.length)lines.push('',...result.warnings);
  lines.push('','以上為依目前日期及現行費率的初步報價，實際照護細節、時間及是否能承接，會在確認需求與免費家訪後再一起定案唷！🤍');
