@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.95';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.95';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.95';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.95';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.95';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.96';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.96';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.96';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.96';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.96';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,careRowLayouts,careRowText,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.95';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.95';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.95';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.95';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.95';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,careRowLayouts,careRowText,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.96';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.96';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.96';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.96';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.96';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -251,7 +251,7 @@ async function resolveConflict(){
  Object.assign(r,{f,syncError:'',remote:{id:r.remote.id,base:latest.base,version:latest.version},rev:rev+1,syncedRev:rev+1});blocked.delete(r.id);await persist(r);render();schedule();
  }catch(e){toast(e.message);}
 }
-function render(){const key=currentViewKey(),same=renderedViewKey===key,position=captureView();if(!same)rememberView(renderedViewKey,position);try{renderContent();}finally{renderedViewKey=key;if(same)restoreView(position);else if(viewPositions.has(key))restoreView(viewPositions.get(key));else if(window.matchMedia('(max-width:620px)').matches)window.scrollTo({left:0,top:0,behavior:'instant'});}}
+function render(){const key=currentViewKey(),same=renderedViewKey===key,position=captureView();if(!same)rememberView(renderedViewKey,position);try{renderContent();}finally{renderedViewKey=key;if(same)restoreView(position);else if(viewPositions.has(key))restoreView(viewPositions.get(key));else if(window.matchMedia('(max-width:620px), (min-width:621px) and (max-width:1366px) and (min-height:650px) and (orientation:portrait) and (pointer:coarse)').matches)window.scrollTo({left:0,top:0,behavior:'instant'});}}
 function renderContent(){document.body.dataset.screen=entry?'family':'directory';if(!entry){list();$('main').dataset.risk='normal';const empty=crmEl('div','','empty');empty.append(crmEl('h1','先認識這個家，再安心接手。'),crmEl('p','從家庭列表選擇家庭，或新增家庭。'),button('試填範例家庭',()=>newRecord(true)));$('main').replaceChildren(empty);status();return;}list();frame();const content=$('content');if(view==='edit')renderEdit(content);if(view==='service')renderService(content);if(view==='photos')renderPhotos(content);if(view==='plan')renderPlan(content);}
 
 function riskMenu(record,detail=false){
