@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.94';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.94';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.94';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.94';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.94';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.95';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.95';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.95';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.95';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.95';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,careRowLayouts,careRowText,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.94';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.94';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.94';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.94';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.94';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,careRowLayouts,careRowText,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.95';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.95';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.95';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.95';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.95';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -1109,7 +1109,7 @@ function quickInquiry(f=null){
   if(!q.options.length&&Number(cats.value)>=7&&Number(dogs.value)===0)cards.append(crmEl('p','七喵以上需個別報價。原多貓價目只供內部參考，不自動承諾分鐘或金額。','issue'));
   for(const o of q.options){
    const card=crmEl('div','','booking-visit');card.append(crmEl('strong',(o.recommended?'推薦｜':o.reference?'參考｜':'')+o.title),crmEl('strong',(q.addons.active&&q.addons.minutes===null?'原方案 '+o.min+' 分鐘（待評估）':o.min+' 分鐘')+' · '+money((o.unit??o.fee)+(q.uniformSurcharge??0))+'／趟'+(q.addons.pending?' 起':'')+(q.trips&&q.uniformSurcharge===null?'（常態）':''),'quick-price'),crmEl('p',o.detail),crmEl('small','計價依據：'+rateBasis(Number(cats.value),Number(dogs.value)),'muted'));
-   if(q.addons.active)card.append(crmEl('p','基本方案 '+money(o.baseFee)+'＋加購 '+money(q.addons.subtotal)+(q.addons.timeFee>0?'＋延長 '+money(q.addons.timeFee):'')+'／趟'+(q.addons.pending?'｜延長時間或費用待確認':''),'muted'));if(o.unit!==null)card.append(crmEl('small','已含車程費用'+(q.uniformSurcharge>0?'及本期檔期加成':'')));else card.append(crmEl('small','內部基礎費率；尚未計入車程費用，不直接對外報價'));
+   if(q.addons.active)card.append(crmEl('p','基本方案 '+money(o.baseFee)+'＋加購 '+money(q.addons.subtotal)+(q.addons.timeFee>0?'＋延長 '+money(q.addons.timeFee):'')+'／趟'+(q.addons.pending?'｜延長時間或費用待確認':''),'muted'));if(o.unit!==null)card.append(crmEl('small',(q.travel===0?'本次無需車程費用':'已含車程費用')+(q.uniformSurcharge>0?'；已含本期檔期加成':'')));else card.append(crmEl('small','內部基礎費率；尚未計入車程費用，不直接對外報價'));
    if(q.trips&&!o.reference){
     const breakdown=crmEl('div','','crm-result quick-breakdown');
     const n=o.selectedTrips??q.trips,base=o.unit??o.fee;
@@ -1126,7 +1126,7 @@ function quickInquiry(f=null){
    cards.append(card);
   }
   if(q.mixed){const combined=crmEl('div','','booking-visit');combined.append(heading('混搭報價合計'));if(q.uniformSurcharge===null)combined.append(crmEl('p','全期檔期加成 '+money(q.holidayTotal)+'（不需先分配日期）'));combined.append(crmEl('strong',(q.combinedTotal===null?'未含車程費用小計 ':q.addons.pending?'已知項目預估合計 ':'本次預估合計 ')+money(q.combinedTotal??q.combinedBase+q.holidayTotal),'quick-total'));cards.append(combined);}
-  if(q.travelKnown)cards.append(crmEl('p','每趟車程費用 '+money(q.travel),'muted'));
+  if(q.travelKnown)cards.append(crmEl('p',q.travel===0?'服務距離已確認，無需車程費用':'每趟車程費用 '+money(q.travel),'muted'));
   for(const msg of q.warnings)cards.append(crmEl('p',msg,'issue'));
   cards.append(crmEl('p',q.trips?'已依所選日期與現行檔期規則試算；不代表已成立預約。':'常態檔期參考；特殊檔期及正式預約仍須另行確認。','muted'));
   if(legacyOut){const a=legacyQuoteReference(Number(cats.value),Number(dogs.value),legacyService.value,legacyMinutes.value,currentRates());if(a){const total=q.travelKnown?a.estimate+q.travel:null;legacyOut.textContent=['時間最接近的現行方案：'+a.nearest.title+'｜'+a.nearest.min+' 分鐘／'+money(a.nearest.fee+(q.travelKnown?q.travel:0))+(q.travelKnown?'（含車程費用）':'（照護費參考）'),'依原規格試算：以 '+a.basis.title+' '+a.basis.min+' 分鐘的費率為基準',legacyMinutes.value+' 分鐘 ÷ 60 × '+money(a.hourly)+'／小時（時薪顯示四捨五入）','比例試算照護費 '+money(a.estimate)+(total!==null?'；含車程費用 '+money(total)+'／趟':''),'非正式報價，須由保姆確認最低服務時間、照護內容與承接意願。'].join('\n');}else legacyOut.textContent=legacyMinutes.value?'此規格需個別評估，無可用的標準比例參考。':'輸入分鐘數，即可比較最接近的現行方案。';}preview.value=q.message;output.hidden=!studio.hidden;copy.disabled=false;
