@@ -145,7 +145,7 @@ export function quickPeriodQuote(input,r=defaultRates){
  result.dateLabel=dates.join('、');
  const bands=[];const normalTrips=trips-result.holidays.reduce((n,h)=>n+h.n,0);
  if(normalTrips)bands.push({label:'常態',fee:0,n:normalTrips});
- for(const h of result.holidays)bands.push({label:h.name,fee:excluded?0:h.fee,n:h.n});
+ for(const h of result.holidays)bands.push({label:h.name+'（'+h.spans.map(short).join('、')+'）',name:h.name,fee:excluded?0:h.fee,n:h.n});
  result.bands=bands;
  const uniform=bands.every(x=>x.fee===bands[0].fee);
  result.uniformSurcharge=uniform?bands[0].fee:null;
@@ -173,7 +173,7 @@ export function quickPeriodQuote(input,r=defaultRates){
   if(o.unit===null)continue;
   if(uniform){
    const fee=result.uniformSurcharge,unit=o.unit+fee;
-   lines.push('每趟 '+money(o.unit)+(fee?'（常態費用）＋ '+money(fee)+'（特殊檔期加成）＝ '+money(unit)+'／趟':'（含車程費用）')+pending);
+   lines.push('每趟 '+money(o.unit)+(fee?'（常態費用）＋ '+money(fee)+'（'+[...new Set(bands.map(b=>b.name).filter(Boolean))].join('、')+'加成）＝ '+money(unit)+'／趟':'（含車程費用）')+pending);
    if(mix)lines.push('方案小計：'+money(unit)+' × '+n+' 趟 = '+money(unit*n));
    else lines.push('本期 '+n+' 趟合計：'+money(unit)+' × '+n+' = '+money(o.total));
   }else{
@@ -189,7 +189,7 @@ export function quickPeriodQuote(input,r=defaultRates){
  if(visible.length){
   if(result.travelKnown){
    if(mix){
-    if(!uniform){lines.push('','本期檔期加成（依全部出勤日期計算）：');for(const h of result.holidays)lines.push(h.name+'：'+h.n+' 趟 × '+money(excluded?0:h.fee)+' = '+money(excluded?0:h.total));}
+    if(!uniform){lines.push('','本期檔期加成（依全部出勤日期計算）：');for(const h of result.holidays)lines.push(h.name+'（'+h.spans.map(short).join('、')+'）：'+h.n+' 趟 × '+money(excluded?0:h.fee)+' = '+money(excluded?0:h.total));}
     lines.push('','本次 '+trips+' 趟'+(result.addons.pending?'已知費用初估':'照護費用合計')+'：'+money(result.combinedTotal));
     if(visible.length>1)lines.push('兩種方案的實際日期可後續再安排。');
    }
