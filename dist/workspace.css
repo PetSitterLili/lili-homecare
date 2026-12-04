@@ -329,3 +329,7 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
  #familyDirectory{padding:20px 16px}
  #main{padding:24px clamp(18px,3vw,36px)}
 }
+
+/* Food groups: four inputs remain paired; row actions belong to the whole group. */
+.care-food-row .care-paired-cell:last-child{grid-column:auto}
+.care-food-row .care-note-actions{display:flex;justify-content:flex-end;margin-top:5px;align-items:center}

@@ -1,0 +1,22 @@
+import test from 'node:test';
+import * as model from '../docs/workspace-model.mjs';
+test('explicit legacy food migration',()=>{let passed=0;
+const {planFoodLegacyMove:plan,applyFoodLegacyMove:apply,noteRows,careRowText,writeNoteRows}=model;
+const p='cat-wet',check=(ok,msg)=>{if(!ok)throw Error(msg);passed++;};
+const row=(id,parts,extra={})=>({id,text:careRowText('food',parts),layout:'food',parts,flag:false,temp:false,cycle:'',closed:false,...extra});
+const parts=(item='',location='',amount='',unit='')=>({item,location,amount,unit});
+const setup=(o,rs)=>{writeNoteRows({obj:o,key:'item'},rs);return o;};
+let o={amount:'一顆罐罐加水',unit:'每位'};let before=JSON.stringify(o),r=plan(o,p,null,'new-1');
+check(JSON.stringify(o)===before,'preview read only');check(r.moves.length===2&&r.row.parts.amount===o.amount&&r.row.parts.unit===o.unit,'empty new group');apply(o,p,null,'new-1');check(o.amount===''&&o.unit===''&&noteRows({obj:o,key:'item',prefix:p})[0].parts.unit==='每位','move clears source only after staging');
+o={item:'罐頭',amount:'1',unit:'罐'};r=apply(o,p,'legacy-'+p+'-item','new-2');check(r.row.parts.item==='罐頭'&&r.row.id==='legacy-'+p+'-item','legacy item retained');
+o=setup({location:'櫃子',amount:'1',unit:'罐'},[row('a',parts('A','','2','')),row('b',parts('B'))]);r=apply(o,p,'a','new-3');check(r.moves.length===2&&r.blocked.length===1&&o.amount==='1'&&r.row.parts.amount==='2'&&r.nextRows[1].parts.item==='B','conflict stays, other fields move');
+o=setup({amount:'1'},[row('a',parts('A','','1'))]);r=apply(o,p,'a','new-4');check(r.moves.length===1&&o.amount==='','identical source removed');
+o=setup({amount:'1'},[row('a',parts('A'),{flag:true})]);before=JSON.stringify(o);r=apply(o,p,'a','new-5');check(!r.moves.length&&JSON.stringify(o)===before,'flagged target protected');
+o={location:'舊位置',amount:'2'};writeNoteRows({obj:o,key:'location'},[{id:'loc',text:'舊位置',flag:true,temp:false,cycle:'',closed:false}]);r=apply(o,p,null,'new-6');check(r.moves.length===1&&o.location==='舊位置'&&o.careNoteRows_location.includes('loc'),'flagged location retained');
+o={location:'櫃子'};writeNoteRows({obj:o,key:'location'},[{id:'loc',text:'櫃子',flag:false,temp:false,cycle:'',closed:false}]);r=apply(o,p,null,'new-7');check(o.location===''&&!('careNoteRows_location' in o)&&r.row.parts.location==='櫃子','ordinary location transferred');
+o={item:'A',amount:'2',careNoteRows_item:'invalid'};before=JSON.stringify(o);r=apply(o,p,null,'new-8');check(!r.moves.length&&JSON.stringify(o)===before,'invalid metadata protected');
+o=setup({amount:'1'},[row('a',parts('A'),{temp:true})]);check(!plan(o,p,'a','new-9').moves.length,'temporary target protected');
+o={amount:'2'};check(!plan(o,p,'missing','new-10').moves.length,'stale target protected');
+o={amount:'2'};apply(o,p,null,'new-11');check(!plan(o,p,null,'new-12').moves.length,'repeat no duplicate');
+
+});
