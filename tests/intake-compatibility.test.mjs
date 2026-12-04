@@ -8,7 +8,7 @@ const p=model.parseNewClientForm(fixture);
 check(p.recognized===9,'nine questions');check(p.pets.length===3&&p.pets.map(x=>x.name).join(',')==='小甲,小乙,小丙','parenthesized names');
 check(p.pets.every(x=>x.type==='cat'&&x.age==='2歲'&&x.neuter==='已結紮'),'type age neuter');
 check(p.pets.map(x=>x.sex).join(',')==='女生,男生,男生','sex');
-check(p.pets[2].identity===''&&p.pets[2].intro.includes('同胎'),'unknown breed preserved');
+check(p.pets[2].identity==='尾巴一顆球'&&p.pets[2].intro.includes('同胎'),'explicit appearance, no inferred breed');
 check(p.service==='喵寶生活照護','explicit numeric service');
 check(model.parseNewClientForm(fixture.replace('預約服務：1.','預約服務：')).service==='','unselected menu not guessed');
 check(p.visits.includes('中午')&&p.visits.includes('安排:早')&&!p.visits.includes('偏好:早/中/晚'),'keep conflicting time answers remove template');
