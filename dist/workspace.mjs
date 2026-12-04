@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.97';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.97';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.97';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.97';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.97';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.98';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.98';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.98';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.98';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.98';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,careRowLayouts,careRowText,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.97';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.97';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.97';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.97';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.97';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,careRowLayouts,careRowText,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.98';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.98';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.98';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.98';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.98';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -381,6 +381,19 @@ function compactCareField(f,obj,key,label,options={}){
 }
 function structuredCareField(f,o,key,label,options={}){const spec=noteSpecs(f).find(s=>s.obj===o&&s.key===key);return spec?careNoteField(spec,label,options.placeholder||'',options):field(o,key,label,{long:true,placeholder:options.placeholder||''});}
 function hasCareText(o,key){return typeof o[key]==='string'&&!!o[key].trim()||typeof o['careNoteRows_'+key]==='string'&&o['careNoteRows_'+key]!=='[]';}
+const leftoverOptions=['清掉換新','留到下一趟整理','移出洗碗後放回','沿用並補新糧','集中處理，詳見補充'];
+function leftoverEditor(o){
+ const wrap=crmEl('div','','field'),head=crmEl('div','','fieldhead'),label=crmEl('span','剩食怎麼處理'),select=crmEl('select'),custom=crmEl('textarea');
+ select.setAttribute('aria-label','剩食怎麼處理');custom.setAttribute('aria-label','自訂剩食處理方式');custom.placeholder='輸入個別剩食處理方式';custom.rows=2;
+ for(const [value,text] of [['','尚未確認'],...leftoverOptions.map((v,i)=>[String(i),v]),['custom','自訂處理方式']]){const op=crmEl('option',text);op.value=value;select.append(op);}
+ const read=()=>typeof o.leftover==='string'?o.leftover:'';
+ const save=value=>{if(value===read())return;snapshot();o.leftover=value;dirty();};
+ const refresh=()=>{const value=read(),i=leftoverOptions.indexOf(value);select.value=!value?'':i>=0?String(i):'custom';custom.hidden=select.value!=='custom';custom.value=value;};
+ select.onchange=()=>{if(select.value==='custom'){custom.hidden=false;custom.value=read();custom.focus();return;}save(select.value===''?'':leftoverOptions[Number(select.value)]);refresh();};
+ custom.oninput=()=>save(custom.value);
+ head.append(label,button('清除',async()=>{if(!read())return;if(await confirmAction('清除此欄？','只清除「剩食怎麼處理」，其他資料不變。','確認清除')){save('');refresh();}},'clear'));
+ wrap.append(head,select,custom);refresh();return wrap;
+}
 function renderFoodEditor(f,o,type,body){
  body.append(check('本次提供',o.enabled!==false,yes=>{snapshot();o.enabled=yes;dirty();render();}));
  const details=crmEl('div','','care-structured-stack'),add=(k,l,opts={})=>details.append(structuredCareField(f,o,k,l,opts));
@@ -394,7 +407,7 @@ function renderFoodEditor(f,o,type,body){
  }
  if(type==='dry'&&o.mix){const old=section('既有混糧設定',true);old.body.append(check('需要混糧',!!o.mix,yes=>{snapshot();o.mix=yes;dirty();render();}),field(o,'mixItem','另一款飼料'),field(o,'mixAmount','混糧比例'));details.append(old.e);}
  if(type==='wet'){add('water','加水方式／水量（共用）',{fixed:true,placeholder:'例：每碗加20cc，或不加水'});add('supplement','保養品與添加方式',{fixed:true,placeholder:'例：品項、對象、份量、時段'});}
- if(type!=='snack')details.append(field(o,'leftover','剩食怎麼處理',{long:true,placeholder:'例：下次到府清掉換新'}));
+ if(type!=='snack')details.append(leftoverEditor(o));
  const note=field(o,'note',o.enabled===false?'不提供的原因／平常習慣':'其他餵食交代／個別差異',{long:true});note.classList.add('care-edit-daily');
  if(o.enabled===false){body.append(note);const retained=section('查看／修改留存餵食資料',false);retained.body.append(details);body.append(retained.e);}else body.append(details,note);
 }

@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.97';
-import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.97';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.97';
+import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.98';
+import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.98';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.98';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -13,6 +13,17 @@ function together(...parts){
  return clean(parts).map(s=>s.trim()).join('\n');
 }
 const routineWaste=value=>/^(?:每趟|每次|每次到府)?(?:由)?(?:ㄌㄌ|保姆)(?:會)?(?:將垃圾|把垃圾)?帶走(?:垃圾)?[。！.]?$/.test(value?.trim());
+// Avoid adding a second subject to self-contained directions; never rewrite saved data.
+export function leftoverText(value){
+ const raw=typeof value==='string'?value.trim():'';
+ if(!raw)return '';
+ if(raw==='移出洗碗後放回')return '如有剩食，先移出，清洗碗具後再放回';
+ if(/[\r\n]/.test(raw))return raw;
+ const direct=raw.match(/^剩食[，、：:\s]*(?=(?:請|先|直接|移|倒|清|留|沿用|放|集中|收|丟|不要|不需))(.+)$/);
+ if(direct)return '如有剩食，'+direct[1];
+ if(/剩食/.test(raw))return raw;
+ return '如有剩食，'+raw;
+}
 function careText(kind,o){
  if(o.enabled===false)return ['本次不提供'];
  const detail=clean([o.note])[0];
@@ -23,7 +34,7 @@ function careText(kind,o){
   case 'dry':case 'wet':case 'snack':{
    const portion=clean([o.amount,o.unit]).join('');
    lines=[o.bowl&&o.bowl.replace(/^餐碗[／/]碗架(?:數量、辨識與位置)?\s*[：:]\s*/,''),together(o.item,portion&&'每次份量：'+portion),location(o.location),o.water,o.supplement&&'保養品：'+o.supplement];
-   if(o.leftover)lines.push(o.leftover==='移出洗碗後放回'?'如有剩食，先移出，清洗碗具後再放回':'如有剩食，'+o.leftover);
+   if(o.leftover)lines.push(leftoverText(o.leftover));
    if(detail)lines.push({subheading:kind==='snack'?'注意事項':'餵食細節',body:detail});
    if(o.mix){const ratio=together(o.mixItem,o.mixAmount);lines.push(ratio?'混糧搭配為'+ratio:'需要混糧');}
    break;
