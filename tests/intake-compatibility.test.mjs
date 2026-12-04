@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as model from '../docs/workspace-model.mjs';
+test('numbered parenthesized intake and legacy companionship',()=>{
+const fixture="預約照護表（請複製填寫後回傳）\n1️⃣ 服務日期：2027/2/4-8\n2️⃣ 每日服務次數： 每天一次 中午（早也可）\n每天1次（偏好：早/中/晚） / 早晚各1次\n到府採彈性時段安排：早\n早07:00～10:00 / 晚16:00～21:00\n早晚兩次將間隔至少7小時，避免過於接近～\n(*) 服務前一天或當天會提前告知預計抵達時間\n3️⃣ 服務地點：https://maps.app.goo.gl/Example123?g_st=ic\n請提供地址或Google地標連結\n（車程加成請參照價目表）\n4️⃣ 毛孩基本資料：\n1. 小甲（2歲 已結紮 布偶貓 女生 大剌剌 喜歡摸摸）\n2. 小乙（2歲 男生 已結紮 米克斯 尾巴ㄑ字型 比較容易緊張 會躲）\n3. 小丙（2歲 男生 已結紮 和小乙同胎 尾巴一顆球）\n名字、品種花色、年齡、性別、結紮狀況、健康狀況及個性\n(*) 請註明有無慢性病狀況\n5️⃣ 預約服務：1.\n① 喵寶生活照護\n② 喵寶陪伴專案（含生活照顧）\n③ 犬寶生活照顧\n④ 犬寶散步放風（含生活照顧）\n⑤ 加購餵藥（依情況報價）\n(*) 不同日期可穿插搭配不同服務方案喲！\n6️⃣ 毛孩活動空間：整棟跑\n請簡述或提供環境照片\n7️⃣ 免費家訪安排：12/8 12/9 12/11 上午9:30-12:00\n服務前安排10～30分鐘家訪，認識毛孩並交接照護細節\n請提供2～3個方便時段，例如10/10 15:00、10/11白天皆可\n8️⃣ 家長稱呼與手機：測試家長 0900000000\n9️⃣ 從哪裡認識ㄌㄌ？或推薦人是誰呢？💞 推薦人：測試推薦";
+const check=(ok,label)=>assert.ok(ok,label);
+const p=model.parseNewClientForm(fixture);
+check(p.recognized===9,'nine questions');check(p.pets.length===3&&p.pets.map(x=>x.name).join(',')==='小甲,小乙,小丙','parenthesized names');
+check(p.pets.every(x=>x.type==='cat'&&x.age==='2歲'&&x.neuter==='已結紮'),'type age neuter');
+check(p.pets.map(x=>x.sex).join(',')==='女生,男生,男生','sex');
+check(p.pets[2].identity===''&&p.pets[2].intro.includes('同胎'),'unknown breed preserved');
+check(p.service==='喵寶生活照護','explicit numeric service');
+check(model.parseNewClientForm(fixture.replace('預約服務：1.','預約服務：')).service==='','unselected menu not guessed');
+check(p.visits.includes('中午')&&p.visits.includes('安排:早')&&!p.visits.includes('偏好:早/中/晚'),'keep conflicting time answers remove template');
+check(p.dates==='2027/2/4-8'&&p.homeVisit.includes('12/11')&&!p.homeVisit.includes('10/10'),'date and home visit');
+check(p.map.includes('Example123')&&p.original===fixture,'map and original');
+const f=model.fresh();f.booking.services=['陪伴專案'];
+const play=f.groups.cat.play;
+check(!model.hasCompanionshipDetails(f,play),'missing play warns');
+play.likes='都在電視櫃內的一盒玩具';play.note='喜歡摸摸梳毛';check(model.hasCompanionshipDetails(f,play),'legacy combined location');
+check(!model.warnings(f).some(w=>w.includes('請補問安撫方式')),'legacy warning gone');
+play.likes='喜歡摸摸';play.note='';check(!model.hasCompanionshipDetails(f,play),'missing toys still warns');
+play.toys='無玩具';check(model.hasCompanionshipDetails(f,play),'explicit no toy');
+play.toys='';play.likes='';play.note='不使用玩具，安靜陪伴';check(model.hasCompanionshipDetails(f,play),'no toy note');
+const spec=model.noteSpecs(f).find(s=>s.obj===play&&s.key==='likes');play.note='';const parts={item:'逗貓棒',location:'櫃子'};const row={id:'t',text:model.careRowText('play',parts),layout:'play',parts,flag:false,temp:false,cycle:'',closed:false};
+model.writeNoteRows(spec,[row]);check(model.hasCompanionshipDetails(f,play),'structured play');model.writeNoteRows(spec,[{...row,closed:true}]);check(!model.hasCompanionshipDetails(f,play),'closed not counted');
+});
