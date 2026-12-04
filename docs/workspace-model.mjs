@@ -164,7 +164,7 @@ export function changeFamilyMemo(f,action,{id,text,now=new Date().toISOString()}
 export function normalize(raw){if(raw?.schema!==2||typeof raw.id!=='string'||typeof raw.name!=='string'||!raw.groups||!Array.isArray(raw.photos)||!Array.isArray(raw.runs)||raw.photos.length>1000||raw.runs.length>1000)throw Error('家庭資料格式不正確');const f=fresh();f.id=raw.id;if(raw.archived===true)f.archived=true;f.name=raw.name;if(raw.pendingAction===true)f.pendingAction=true;if(raw.familyMemos!==undefined)f.familyMemos=readFamilyMemos(raw);if(raw.profile)f.profile=readProfile(raw.profile);const safeObj=o=>{const result={};for(const[k,v]of Object.entries(o||{})){if(['__proto__','constructor','prototype'].includes(k))continue;if(typeof v==='string'||typeof v==='boolean'||v===null||Array.isArray(v)&&v.every(x=>typeof x==='string'))result[k]=v;}return result;};f.clientRisk={status:['normal','watch','blacklist'].includes(raw.clientRisk?.status)?raw.clientRisk.status:'normal',note:typeof raw.clientRisk?.note==='string'?raw.clientRisk.note:''};f.contact=safeObj(raw.contact);f.booking=safeObj(raw.booking);f.booking.services=Array.isArray(f.booking.services)?f.booking.services:[];f.media={status:['yes','no','pending'].includes(raw.media?.status)?raw.media.status:'pending',note:typeof raw.media?.note==='string'?raw.media.note:''};for(const k of ['decisionEditedAt','legacyConsentFixedAt'])if(typeof raw.media?.[k]==='string')f.media[k]=raw.media[k];if(typeof raw.media?.careNoteRows_note==='string')f.media.careNoteRows_note=raw.media.careNoteRows_note;f.entry=safeObj(raw.entry);f.hospital=typeof raw.hospital==='string'?raw.hospital:'';f.environment=String(raw.environment||'');f.extra=String(raw.extra||'');for(const k of ['careNoteRows_hospital','careNoteRows_environment','careNoteRows_extra'])if(typeof raw[k]==='string')f[k]=raw[k];f.updatedAt=typeof raw.updatedAt==='string'?raw.updatedAt:null;f.groups={};for(const kind of ['cat','dog'])if(raw.groups[kind]){const g=blanks(),src=raw.groups[kind];for(const type of Object.keys(g)){if(type==='pets'){g.pets=(Array.isArray(src.pets)?src.pets:[]).slice(0,100).map(safeObj);}else if(type==='food'){for(const t of ['dry','wet','snack'])g.food[t]=safeObj(src.food?.[t]);}else g[type]=safeObj(src[type]);}f.groups[kind]=g;}if(!Object.keys(f.groups).length)throw Error('缺少貓狗資料');f.photos=raw.photos.map(p=>{if(typeof p.id!=='string'||typeof p.name!=='string'||typeof p.caption!=='string'||!['image/jpeg','image/png','image/webp'].includes(p.mime)||typeof p.thumb!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(p.thumb)||!Number.isFinite(p.size)||p.size<0)throw Error('照片格式不正確');return {id:p.id,name:p.name,caption:p.caption,mime:p.mime,thumb:p.thumb,size:p.size,...(typeof p.driveId==='string'?{driveId:p.driveId}:{})};});if(typeof raw.pdfCoverPhotoId==='string'&&f.photos.some(p=>p.id===raw.pdfCoverPhotoId))f.pdfCoverPhotoId=raw.pdfCoverPhotoId;f.runs=raw.runs.map(r=>({id:String(r.id||''),label:String(r.label||''),source:String(r.source||''),tasks:(Array.isArray(r.tasks)?r.tasks:[]).map(t=>({id:String(t.id||''),title:String(t.title||''),detail:String(t.detail||'')})),checks:safeObj(r.checks),createdAt:String(r.createdAt||'')}));if(raw.lineReservations!==undefined){if(!Array.isArray(raw.lineReservations)||raw.lineReservations.length>500||raw.lineReservations.some(r=>!validReservation(r)||!['confirmed','adopted'].includes(r.state)))throw Error('LINE預約資料格式不正確');f.lineReservations=structuredClone(raw.lineReservations);}if(Array.isArray(raw.carePatchReceipts))f.carePatchReceipts=[...new Set(raw.carePatchReceipts.filter(s=>typeof s==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(s)))];if(raw.legacy)f.legacy=raw.legacy;if(raw.importReview===true)f.importReview=true;for(const k of ['importSource','importOriginal','importReviewedAt'])if(typeof raw[k]==='string')f[k]=raw[k];return f;}
 export function migrate(old,oldText){const f=fresh();f.id=old.id;f.name=old.name;f.updatedAt=old.updatedAt;f.photos=old.photos||[];f.legacy=old;f.extra='舊版資料完整保留，請確認後逐步整理到新欄位。\n\n'+oldText;return f;}
 
-import {catPlanNames,displayQuoteLabel,mixedPlan,mixedCare,mixedService} from './quote.mjs?v=2.0.1126.100';
+import {catPlanNames,displayQuoteLabel,mixedPlan,mixedCare,mixedService} from './quote.mjs?v=2.0.1126.101';
 // Legacy service keys remain valid in stored families and visit cards.
 export function serviceName(service,groups){
  if(groups.cat&&groups.dog&&mixedService(service))return mixedPlan;
@@ -323,6 +323,26 @@ function safeNavigationMap(raw){const url=safeProfileUrl(raw,'map');if(!url)retu
  return {original:'',destination:''};
 }
 export function routeTarget(f){const p=readProfile(f.profile),address=String(f.contact?.address||'').trim(),map=safeNavigationMap(p.mapUrl||safeProfileUrl(address,'map')),explicit=navCoord(p.routeDestination),plain=safeNavigationAddress(address),destination=explicit||map.destination||plain;return {destination,original:map.original,source:explicit||navCoord(map.destination)?'coordinate':destination?'address':map.original?'link':'none',blocked:!destination&&!map.original&&!!(address||p.mapUrl||p.routeDestination)};}
+
+// Extract clearly behavioral phrases without inventing a trait from the remaining text.
+export function intakePersonality(chunk,name=''){
+ const text=String(chunk||'').trim();
+ const labeled=text.match(/(?:個性|性格)\s*[:：]?\s*([^\n]+)/);
+ const trimWrapper=v=>{v=v.trim();return /^[^()]+\s*\([^()]*\)$/.test(text)?v.replace(/\)$/, '').trim():v;};
+ if(labeled)return trimWrapper(labeled[1]);
+ const behavior=/(?:大[剌喇]剌|大喇喇|大辣辣|大方|膽小|膽大|容易生氣|親人|怕生|活潑|好動|文靜|溫馴|溫和|黏人|慢熟|緊張|害羞|警戒|會躲|愛躲|躲起來|喜歡|不愛|愛撒嬌|怕陌生人|怕人|怕吵|怕聲音|怕抱|怕摸|不給抱|不給摸|會咬人|會抓人|會哈氣|會攻擊|有攻擊傾向|有攻擊性|不理人|獨立|貪玩|好奇|撒嬌)/;
+ const nonBehavior=/^(?:年齡|品種|花色|性別|結紮|健康|慢性病|病史|疾病|用藥|投藥|餵藥|過敏|體重|尾巴|耳朵|眼睛|毛色|鼻子|腳掌|身上|和.+同胎|與.+同胎|同胎|同窩)/;
+ const healthOnly=/(?:異食癖|慢性病|癲癇|糖尿病|腎病|腎衰|血檢|嘔吐|腹瀉|食慾不振|服藥|投藥|餵藥|藥物|過敏)/;
+ const body=name&&text.startsWith(name)?text.slice(name.length):text;
+ const result=[];
+ for(const bit of body.split(/[\s、,，;；。]+/)){
+  const part=bit.replace(/^[()]+|[()]+$/g,'').trim();
+  if(!part||nonBehavior.test(part)||healthOnly.test(part)||!behavior.test(part))continue;
+  // Keep qualifiers and negation from the supplied wording, not just the matching keyword.
+  result.push(part);
+ }
+ return result.join(' ');
+}
 export function parseNewClientForm(raw){
  const original=String(raw||'');
  let s=original.replace(/\[([1-9]\uFE0F?\u20E3)\]\(https?:\/\/[^)\s]+\)/g,'\n$1').replace(/\[([^\]]+)\]\(https?:\/\/[^)\s]+\)/g,'$1').replace(/([1-9])\uFE0F?\u20E3/g,'\n$1. ').normalize('NFKC').replace(/[\uFE0F\u20E3]/g,'').replace(/\r/g,'');
@@ -361,8 +381,7 @@ export function parseNewClientForm(raw){
   if(!name){const paren=chunk.match(/^([^\s、,()]+)\s*\((?=[^)]*(?:\d+(?:\.\d+)?\s*(?:歲|個月|月齡)|結紮|絕育|男生|女生|品種|性別))/);if(paren&&isName(paren[1]))name=paren[1];}
   if(!name&&identity){const prefix=cleanName(chunk.slice(0,chunk.indexOf(identity)).replace(/^(?:貓|狗|犬)\s+/,'').trim());if(isName(prefix)&&!/\s/.test(prefix))name=prefix;}
   if(!name){const a=chunk.match(/^([^\s、,]+)\s+(?=\d+(?:\.\d+)?歲)/);if(a&&isName(a[1]))name=a[1];}
-  const age=[...chunk.matchAll(ageRx)][0]?.[0]||'',neuter=neuterOf(chunk),sex=sexOf(chunk),health=healthOf(chunk);let personality=(chunk.match(/(?:個性|性格)\s*[:：]?\s*([^\n]+)/)||[])[1]||'';
-  if(!personality){const p=chunk.match(/(?:很膽小|膽小|很容易生氣|容易生氣|親人|怕生|活潑|好動|文靜|溫馴|黏人|慢熟)[^\n]*/);if(p)personality=p[0];}
+  const age=[...chunk.matchAll(ageRx)][0]?.[0]||'',neuter=neuterOf(chunk),sex=sexOf(chunk),health=healthOf(chunk);const personality=intakePersonality(chunk,name);
   if(!name&&!identity&&!age&&!neuter&&!sex&&!health&&!personality&&pets.length){shared.push(chunk);continue;}
   pets.push({type:typeOf(chunk),name:cleanPetName(name),age,neuter,sex,identity,personality,health,intro:chunk});
  }
