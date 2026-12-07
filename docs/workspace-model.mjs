@@ -164,7 +164,7 @@ export function changeFamilyMemo(f,action,{id,text,now=new Date().toISOString()}
 export function normalize(raw){if(raw?.schema!==2||typeof raw.id!=='string'||typeof raw.name!=='string'||!raw.groups||!Array.isArray(raw.photos)||!Array.isArray(raw.runs)||raw.photos.length>1000||raw.runs.length>1000)throw Error('家庭資料格式不正確');const f=fresh();f.id=raw.id;if(raw.archived===true)f.archived=true;f.name=raw.name;if(raw.pendingAction===true)f.pendingAction=true;if(raw.familyMemos!==undefined)f.familyMemos=readFamilyMemos(raw);if(raw.profile)f.profile=readProfile(raw.profile);const safeObj=o=>{const result={};for(const[k,v]of Object.entries(o||{})){if(['__proto__','constructor','prototype'].includes(k))continue;if(typeof v==='string'||typeof v==='boolean'||v===null||Array.isArray(v)&&v.every(x=>typeof x==='string'))result[k]=v;}return result;};f.clientRisk={status:['normal','watch','blacklist'].includes(raw.clientRisk?.status)?raw.clientRisk.status:'normal',note:typeof raw.clientRisk?.note==='string'?raw.clientRisk.note:''};f.contact=safeObj(raw.contact);f.booking=safeObj(raw.booking);f.booking.services=Array.isArray(f.booking.services)?f.booking.services:[];f.media={status:['yes','no','pending'].includes(raw.media?.status)?raw.media.status:'pending',note:typeof raw.media?.note==='string'?raw.media.note:''};for(const k of ['decisionEditedAt','legacyConsentFixedAt'])if(typeof raw.media?.[k]==='string')f.media[k]=raw.media[k];if(typeof raw.media?.careNoteRows_note==='string')f.media.careNoteRows_note=raw.media.careNoteRows_note;f.entry=safeObj(raw.entry);f.hospital=typeof raw.hospital==='string'?raw.hospital:'';f.environment=String(raw.environment||'');f.extra=String(raw.extra||'');for(const k of ['careNoteRows_hospital','careNoteRows_environment','careNoteRows_extra'])if(typeof raw[k]==='string')f[k]=raw[k];f.updatedAt=typeof raw.updatedAt==='string'?raw.updatedAt:null;f.groups={};for(const kind of ['cat','dog'])if(raw.groups[kind]){const g=blanks(),src=raw.groups[kind];for(const type of Object.keys(g)){if(type==='pets'){g.pets=(Array.isArray(src.pets)?src.pets:[]).slice(0,100).map(safeObj);}else if(type==='food'){for(const t of ['dry','wet','snack'])g.food[t]=safeObj(src.food?.[t]);}else g[type]=safeObj(src[type]);}f.groups[kind]=g;}if(!Object.keys(f.groups).length)throw Error('缺少貓狗資料');f.photos=raw.photos.map(p=>{if(typeof p.id!=='string'||typeof p.name!=='string'||typeof p.caption!=='string'||!['image/jpeg','image/png','image/webp'].includes(p.mime)||typeof p.thumb!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(p.thumb)||!Number.isFinite(p.size)||p.size<0)throw Error('照片格式不正確');return {id:p.id,name:p.name,caption:p.caption,mime:p.mime,thumb:p.thumb,size:p.size,...(typeof p.driveId==='string'?{driveId:p.driveId}:{})};});if(typeof raw.pdfCoverPhotoId==='string'&&f.photos.some(p=>p.id===raw.pdfCoverPhotoId))f.pdfCoverPhotoId=raw.pdfCoverPhotoId;f.runs=raw.runs.map(r=>({id:String(r.id||''),label:String(r.label||''),source:String(r.source||''),tasks:(Array.isArray(r.tasks)?r.tasks:[]).map(t=>({id:String(t.id||''),title:String(t.title||''),detail:String(t.detail||'')})),checks:safeObj(r.checks),createdAt:String(r.createdAt||'')}));if(raw.lineReservations!==undefined){if(!Array.isArray(raw.lineReservations)||raw.lineReservations.length>500||raw.lineReservations.some(r=>!validReservation(r)||!['confirmed','adopted'].includes(r.state)))throw Error('LINE預約資料格式不正確');f.lineReservations=structuredClone(raw.lineReservations);}if(Array.isArray(raw.carePatchReceipts))f.carePatchReceipts=[...new Set(raw.carePatchReceipts.filter(s=>typeof s==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(s)))];if(raw.legacy)f.legacy=raw.legacy;if(raw.importReview===true)f.importReview=true;for(const k of ['importSource','importOriginal','importReviewedAt'])if(typeof raw[k]==='string')f[k]=raw[k];return f;}
 export function migrate(old,oldText){const f=fresh();f.id=old.id;f.name=old.name;f.updatedAt=old.updatedAt;f.photos=old.photos||[];f.legacy=old;f.extra='舊版資料完整保留，請確認後逐步整理到新欄位。\n\n'+oldText;return f;}
 
-import {catPlanNames,displayQuoteLabel,mixedPlan,mixedCare,mixedService} from './quote.mjs?v=2.0.1126.102';
+import {catPlanNames,displayQuoteLabel,mixedPlan,mixedCare,mixedService} from './quote.mjs?v=2.0.1126.103';
 // Legacy service keys remain valid in stored families and visit cards.
 export function serviceName(service,groups){
  if(groups.cat&&groups.dog&&mixedService(service))return mixedPlan;
@@ -374,15 +374,30 @@ export function parseNewClientForm(raw){
  const firstAnswer=svc.split('\n')[0]?.trim()||'';
  const picked=hasMenu?firstAnswer.match(/^([1-5])\s*[.、:)]?$/):null;
  const selectedService=hasMenu?(picked?serviceChoices[Number(picked[1])-1]:''):svc;
- const breed=/米克斯|英短|美短|布偶|暹羅|波斯|虎斑(?:貓)?|三花(?:貓)?|橘貓|黑貓|白貓|賓士(?:貓)?|柴犬|貴賓|柯基|法鬥|馬爾濟斯/,ageRx=/\d+(?:\.\d+)?\s*(?:歲多|歲半|歲|個月|月齡)/g;
+ const breed=/米克斯|英短|美短|布偶|暹羅|波斯|虎斑(?:貓)?|三花(?:貓)?|橘貓|黑貓|白貓|賓士(?:貓)?|柴犬|貴賓|柯基|法鬥|馬爾濟斯/,ageRx=/(?:\d+(?:\.\d+)?|[零〇一二兩三四五六七八九十百]+)\s*(?:歲多|歲半|歲|個月|月齡)/g;
  const cleanName=x=>cleanPetName(String(x||'').replace(/^(?:名字|姓名|毛寶名|毛孩名)\s*[:：]\s*/,''));
  const isName=x=>!!x&&x.length<=24&&!/^(?:貓|狗|犬|喵寶|犬寶|毛寶|毛孩|男|女|公|母|健康|未知)$/.test(x)&&!breed.test(x)&&!/\d+(?:歲|個月)|結紮|性格|個性|健康|[()（）]/.test(x);
  const typeOf=x=>/犬|狗/.test(x)&&!/貓/.test(x)?'dog':/貓|喵|三花|虎斑|賓士/.test(x)||/喵寶/.test(selectedService)?'cat':/犬寶/.test(selectedService)?'dog':(!selectedService&&/喵寶/.test(svc)&&!/犬寶/.test(svc))?'cat':'';
  const sexOf=x=>(x.match(/(?:^|[\s、,;(])(?:性別\s*[:：]?\s*)?(男生|女生|男|女|公(?:貓|犬|狗)?|母(?:貓|犬|狗)?)(?=[\s、,;)]|$)/)||[])[1]||'';
  const neuterOf=x=>(x.match(/尚未結紮|未結紮|已結紮|已絕育|未絕育/)||[])[0]||'';
- const healthOf=x=>(x.match(/(?:健康狀況|健康)\s*[:：]\s*([^\n、,;]+)/)||[])[1]||(x.match(/身體健康|身體狀況良好|(?:\d+個月前)?血檢(?:均|皆|都)?正常|有點胖|目前健康|無慢性病/)||[])[0]||'';
+ const healthOf=x=>(x.match(/(?:^|\n)\s*(?:健康狀況|健康)\s*[:：]\s*([^\n]+)/)||[])[1]||(x.match(/(?:^|\n)\s*((?:健康良好|健康正常|身體健康|身體狀況良好|目前健康|無慢性病)[^\n]*)/)||[])[1]||(x.match(/(?:健康狀況|健康)\s*[:：]\s*([^\n、,;]+)/)||[])[1]||(x.match(/身體健康|身體狀況良好|(?:\d+個月前)?血檢(?:均|皆|都)?正常|有點胖|目前健康|無慢性病/)||[])[0]||'';
  const pets=[],shared=[],warnings=[],lines=petText.split('\n').map(x=>x.trim()).filter(Boolean);
- const numbered=petText.match(/(?:^|\s)\d{1,2}[.、)]\s*/g)||[],chunks=numbered.length>=2?petText.split(/(?:^|\s)\d{1,2}[.、)]\s*/).map(x=>x.trim()).filter(Boolean):lines;
+ // Old forms often put a single pet's name, age and notes on separate lines.
+ // A standalone name followed by an age line establishes a group; ambiguous text stays in the original.
+ const ageLine=/^(?:(?:年齡|年紀)\s*[:：]?\s*)?(?:\d+(?:\.\d+)?|[零〇一二兩三四五六七八九十百]+)\s*(?:歲多|歲半|歲|個月|月齡)\s*$/;
+ const standaloneName=x=>{const n=cleanName(x);return isName(n)&&/^[\p{L}\p{N}·・_-]{1,24}$/u.test(n)&&!/^(?:注意|補充|共同|全部|兩隻|一隻|年齡|年紀|健康|身體|個性|性格|性別|品種|花色|結紮|未結紮|已結紮|沒有|無|需要|每日|每天|喜歡|不喜歡|親人|怕生|慢熟|尾巴|耳朵|眼睛|餵藥|用藥)/.test(n)&&!ageLine.test(n)&&!/\d/.test(n);};
+ const numbered=petText.match(/(?:^|\n)\s*\d{1,2}[.、)]\s*/g)||[];
+ let chunks=[];
+ if(numbered.length){chunks=petText.split(/(?:^|\n)\s*\d{1,2}[.、)]\s*/).map(x=>x.trim()).filter(Boolean);}
+ else{
+  for(let i=0;i<lines.length;){
+   if(standaloneName(lines[i])&&ageLine.test(lines[i+1]||'')){
+    let j=i+2;
+    while(j<lines.length&&!(standaloneName(lines[j])&&ageLine.test(lines[j+1]||''))&&!/^(?:注意|補充|共同|全部|兩隻|一隻)/.test(lines[j]))j++;
+    chunks.push(lines.slice(i,j).join('\n'));i=j;
+   }else{chunks.push(lines[i]);i++;}
+  }
+ }
  for(const chunk of chunks){
   if(/^[（(]/.test(chunk)||/^(?:注意|補充|開門|兩隻|一隻)/.test(chunk)){shared.push(chunk);continue;}
   const first=cleanName(chunk.split(/[、,，;]/)[0]),names=first.split(/\s*(?:以及|及|與|和|&|\/)\s*/).map(cleanName);
@@ -393,9 +408,10 @@ export function parseNewClientForm(raw){
   }
   const identity=(chunk.match(/(?:品種(?:花色)?|花色)\s*[:：]\s*([^\s、,;]+)/)||[])[1]||(chunk.match(breed)||[])[0]||'';
   let name=(chunk.match(/(?:名字|姓名|毛寶名|毛孩名)\s*[:：]\s*([^\s、,;]+)/)||[])[1]||'';
-  if(!name){const paren=chunk.match(/^([^\s、,()]+)\s*\((?=[^)]*(?:\d+(?:\.\d+)?\s*(?:歲|個月|月齡)|結紮|絕育|男生|女生|品種|性別))/);if(paren&&isName(paren[1]))name=paren[1];}
+  if(!name){const paren=chunk.match(/^([^\s、,()]+)\s*\((?=[^)]*(?:(?:\d+(?:\.\d+)?|[零〇一二兩三四五六七八九十百]+)\s*(?:歲|個月|月齡)|結紮|絕育|男生|女生|品種|性別))/);if(paren&&isName(paren[1]))name=paren[1];}
+  if(!name){const ls=chunk.split('\n');if(ls.length>=2&&standaloneName(ls[0])&&ageLine.test(ls[1]))name=cleanName(ls[0]);}
   if(!name&&identity){const prefix=cleanName(chunk.slice(0,chunk.indexOf(identity)).replace(/^(?:貓|狗|犬)\s+/,'').trim());if(isName(prefix)&&!/\s/.test(prefix))name=prefix;}
-  if(!name){const a=chunk.match(/^([^\s、,]+)\s+(?=\d+(?:\.\d+)?歲)/);if(a&&isName(a[1]))name=a[1];}
+  if(!name){const a=chunk.match(/^([^\s、,]+)\s+(?=(?:\d+(?:\.\d+)?|[零〇一二兩三四五六七八九十百]+)歲)/);if(a&&isName(a[1]))name=a[1];}
   const age=[...chunk.matchAll(ageRx)][0]?.[0]||'',neuter=neuterOf(chunk),sex=sexOf(chunk),health=healthOf(chunk);const personality=intakePersonality(chunk,name);
   if(!name&&!identity&&!age&&!neuter&&!sex&&!health&&!personality&&pets.length){shared.push(chunk);continue;}
   pets.push({type:typeOf(chunk),name:cleanPetName(name),age,neuter,sex,identity:intakeIdentity(chunk,identity,name),personality,health,intro:chunk});

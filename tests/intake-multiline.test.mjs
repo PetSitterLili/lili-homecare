@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as model from '../docs/workspace-model.mjs';
+test('old multiline intake with Chinese ages',()=>{
+const form=x=>'4️⃣毛孩名字、年紀、健康狀況和大約個性：\n'+x+'\n5️⃣ 預約服務：喵寶生活照護';
+const fixture=form('小墨\n四歲\n健康良好，需每日清潔眼屎\n個性溫和親人');
+const p=model.parseNewClientForm(fixture);
+assert.equal(p.recognized,2);
+assert.equal(p.pets.length,1);
+assert.equal(p.pets[0].name,'小墨');
+assert.equal(p.pets[0].age,'四歲');
+assert.equal(p.pets[0].health,'健康良好,需每日清潔眼屎');
+assert.equal(p.pets[0].personality,'溫和親人');
+assert.equal(p.pets[0].type,'cat');
+assert.equal(p.pets[0].identity,'');
+assert.equal(p.pets[0].sex,'');
+assert.equal(p.pets[0].neuter,'');
+assert.equal(p.original,fixture);
+assert.ok(p.pets[0].intro.includes('清潔眼屎'));
+assert.equal(model.familyNameFromPets(p.pets),'小墨家');
+const multiple=model.parseNewClientForm(form('小墨\n四歲\n個性親人\n小白\n兩歲\n個性慢熟'));
+assert.equal(multiple.pets.length,2);
+assert.equal(multiple.pets.map(x=>x.name).join(','),'小墨,小白');
+assert.equal(multiple.pets.map(x=>x.age).join(','),'四歲,兩歲');
+assert.equal(multiple.pets.map(x=>x.personality).join(','),'親人,慢熟');
+const singleNumbered=model.parseNewClientForm(form('1. 小墨\n四歲\n個性親人'));
+assert.equal(singleNumbered.pets.length,1);
+assert.equal(singleNumbered.pets[0].name,'小墨');
+assert.equal(model.parseNewClientForm(form('小墨（四歲 女生 個性溫和）')).pets[0].name,'小墨');
+assert.equal(model.parseNewClientForm(form('小墨 四歲')).pets[0].name,'小墨');
+assert.equal(model.parseNewClientForm(form('小墨\n4歲\n健康狀況：良好，需每日擦拭眼周')).pets[0].health,'良好,需每日擦拭眼周');
+assert.ok(model.parseNewClientForm(form('健康良好\n四歲')).pets.every(x=>x.name!=='健康良好'));
+assert.equal(model.parseNewClientForm(form('小墨\n四歲\n補充：兩隻共用水碗')).petNotes,'補充:兩隻共用水碗');
+
+});
