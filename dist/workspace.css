@@ -333,3 +333,5 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 /* Food groups: four inputs remain paired; row actions belong to the whole group. */
 .care-food-row .care-paired-cell:last-child{grid-column:auto}
 .care-food-row .care-note-actions{display:flex;justify-content:flex-end;margin-top:5px;align-items:center}
+
+.care-move-grip{touch-action:none;user-select:none;cursor:grab;padding:4px 6px;min-width:28px;color:#80748d;background:transparent;border:0;font-size:19px;line-height:1.1}.care-move-grip.dragging{cursor:grabbing;background:#e8e1ed;border-radius:5px}.care-drop-target{outline:2px solid #9d8bae;outline-offset:2px}

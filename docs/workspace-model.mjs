@@ -7,7 +7,7 @@ dry:[['bowl','餐碗／碗架數量、辨識與位置'],['item','飼料品項'],
 wet:[['bowl','餐碗／碗架數量、辨識與位置'],['item','罐頭／餐包／鮮食品項'],['amount','份量'],['unit','單位'],['water','加水方式'],['supplement','保養品與添加方式'],['location','備品位置'],['leftover','剩食處理'],['note','特殊交代／個別差異']],
 snack:[['item','可給的零食'],['amount','份量'],['unit','單位'],['location','備品位置'],['note','禁忌／特殊交代']],
 water:[['place','水碗／飲水機數量與位置'],['source','水源與備水位置'],['care','換水／補水方式'],['note','特殊交代']],
-wash:[['sponge','菜瓜布'],['spongePlace','辨識與位置'],['soap','寵物洗碗精'],['soapPlace','辨識與位置'],['note','洗滌位置／特殊交代']],
+wash:[['sponge','原有菜瓜布狀態'],['spongePlace','原有菜瓜布辨識與位置'],['spongePresence','菜瓜布有無'],['spongeFeature','菜瓜布特徵'],['spongeLocation','菜瓜布位置'],['spongeRemark','菜瓜布備註'],['soap','原有洗碗精狀態'],['soapPlace','原有洗碗精辨識與位置'],['soapPresence','洗碗精有無'],['soapFeature','洗碗精特徵'],['soapLocation','洗碗精位置'],['soapRemark','洗碗精備註'],['note','洗滌位置／特殊交代']],
 toilet:[['place','砂盆／尿墊數量與位置'],['spare','備品位置'],['waste','廢棄物處理'],['usual','平常如廁狀況'],['note','特殊交代']],
 play:[['likes','安撫方式／互動喜好'],['toys','玩具與位置'],['note','個別差異／注意事項']],
 walk:[['time','時間／路線'],['tools','牽繩、胸背與便袋位置'],['note','安全與雨天交代'],['returnNote','返家用品位置／特殊交代']],
@@ -34,7 +34,7 @@ export function petHealthVisibleFields(f,p){const status=currentHealthStatus(f,p
 const healthBoilerplate=s=>/^(?:目前(?:是|為)?|平時(?:是|為)?)?健康寶寶[。！!\s]*$/.test(s.trim());
 // Suppress only an exact redundant healthy declaration in the presentation, never the stored text.
 export function healthNoteText(value,healthy=false,seen=new Set()){return String(value||'').split(/\n/).filter(line=>{const t=line.trim();if(!t||seen.has(t)||(healthy&&healthBoilerplate(t)))return false;seen.add(t);return true;}) .join('\n');}
-export function currentHealthStatus(f,p){return currentHealthOptions.includes(p.currentHealthStatus)&&(!p.currentHealthCycle||p.currentHealthCycle===noteCycle(f))?p.currentHealthStatus:'';}
+export function currentHealthStatus(f,p){return currentHealthOptions.includes(p.currentHealthStatus)&&(!p.currentHealthCycle||sameNoteCycle(p.currentHealthCycle,noteCycle(f)))?p.currentHealthStatus:'';}
 export function setCurrentHealthStatus(f,p,value){p.currentHealthStatus=currentHealthOptions.includes(value)?value:'';p.currentHealthCycle=value?noteCycle(f):'';}
 export function petHealthLines(f,p){
  const out=[],healthy=p.longHealthStatus==='健康寶寶',seen=new Set();
@@ -66,7 +66,7 @@ export function noteSpecs(f){
    if(type==='walk'&&kind!=='dog')continue;
    const o=g.food[type]||g[type];
    for(const [k,l] of fields[type]){
-    if(['amount','unit','status','leftover'].includes(k)||(type==='wash'&&['sponge','soap'].includes(k)))continue;
+    if(['amount','unit','status','leftover'].includes(k)||(type==='wash'&&['sponge','soap','spongePresence','soapPresence'].includes(k)))continue;
     add(o,k,sp+'｜'+titles[type]+'・'+l,type==='health'&&k==='note',kind+'-'+type);
    }
   }
@@ -118,8 +118,33 @@ export function applyFoodLegacyMove(o,prefix,targetId,newId){
 }
 export function noteCycle(f){
  const rs=[...bookingSegments(f.booking),...readLineReservations(f).filter(r=>r.state==='confirmed').flatMap(r=>mergeDisplayPeriods(r.days.map(d=>({a:d.date,b:d.date,visits:d.visits}))))];
- return rs.length?JSON.stringify(rs.map(r=>[r.a,r.b]).sort((a,b)=>a.join().localeCompare(b.join()))):f.booking.dates?.trim()?'legacy:'+f.booking.dates.trim():'';
+ return rs.length?canonicalNoteCycle(JSON.stringify(rs.map(r=>[r.a,r.b]))):f.booking.dates?.trim()?'legacy:'+f.booking.dates.trim():'';
 }
+// A note's lifetime depends on covered service dates, not the number of time/plan groups.
+export function canonicalNoteCycle(value){
+ try{const ranges=JSON.parse(value);if(!Array.isArray(ranges)||!ranges.length||!ranges.every(r=>Array.isArray(r)&&r.length===2&&validServiceDate(r[0])&&validServiceDate(r[1])&&r[0]<=r[1]))return value;
+ const out=[];for(const [a,b] of ranges.sort((x,y)=>x[0].localeCompare(y[0]))){const last=out.at(-1);if(last&&Date.parse(a)-Date.parse(last[1])<=86400000){if(b>last[1])last[1]=b;}else out.push([a,b]);}return JSON.stringify(out);
+ }catch{return value;}
+}
+export function sameNoteCycle(a,b){return canonicalNoteCycle(a)===canonicalNoteCycle(b);}
+// Old combined fields stay intact; only explicit legacy statuses map to presence.
+export function washPresence(o,k){const v=o[k+'Presence'];if(v==='有'||v==='無')return v;if(v==='')return '';const old=o[k];if(['有，寵物專用','有，使用方式待確認','與人共用','有'].includes(old))return '有';if(old==='無')return '無';return '';}
+export function washLegacyRemark(o,k){const v=o[k];return ({'有，使用方式待確認':'使用方式待確認','與人共用':'與人共用','不使用':'不使用','無寵物專用，使用方式待確認':'無寵物專用，使用方式待確認','待家長提供':'待家長提供'})[v]||(!['','有','無','有，寵物專用',undefined].includes(v)?v:'');}
+export function moveCareSpecs(f){return noteSpecs(f).filter(s=>/^(cat|dog)-/.test(s.prefix)||s.obj===f&&['hospital','environment','extra'].includes(s.key));}
+export function careMoveRef(s){return s.prefix+'|'+s.key;}
+function uniqueMoveSpec(f,ref){const a=moveCareSpecs(f).filter(s=>careMoveRef(s)===ref);if(a.length!==1)throw Error('找不到唯一的照護欄位');return a[0];}
+function checkedMoveRows(s){const rows=noteRows(s),raw=s.obj[noteMeta(s.key)];if(raw!==undefined){let original;try{original=JSON.parse(raw);}catch{throw Error('原有備註格式異常，請保留原文');}if(!Array.isArray(original)||original.length!==rows.length||original.some((r,i)=>!r||r.id!==rows[i].id||r.text!==rows[i].text||r.flag!==rows[i].flag||r.temp!==rows[i].temp||r.cycle!==rows[i].cycle||(r.layout&&!careRowParts(r)))||rows.filter(r=>r.text.trim()).map(r=>r.text).join('\n')!==String(s.obj[s.key]||''))throw Error('原有備註及留存資料不一致，未移動');}if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('備註識別碼重複，未移動');return rows;}
+export function planCareMove(f,{source,rowId,target,copyText,newId,bindCurrent=false}){
+ const dest=uniqueMoveSpec(f,target),destRows=checkedMoveRows(dest);if(Object.values(f.groups).some(g=>Object.values(g.food).some(o=>o===dest.obj&&o.enabled===false)||g.wash===dest.obj&&(['sponge','soap'].some(k=>dest.key.startsWith(k)&&washPresence(g.wash,k)==='無'))))throw Error('目標目前設定不提供，請先確認有無再搬移');let from,sourceRows,row;
+ if(source){if(source===target)throw Error('請選擇另一個欄位');from=uniqueMoveSpec(f,source);sourceRows=checkedMoveRows(from);row=sourceRows.find(r=>r.id===rowId);if(!row||!row.text.trim())throw Error('原有備註已變動');}
+ else {if(typeof copyText!=='string'||!copyText.trim()||copyText.length>4000||!newId)throw Error('請選擇一段原文');row={id:newId,text:copyText,flag:false,temp:false,cycle:'',closed:false};}
+ if(destRows.some(r=>r.id===row.id))throw Error('目標已有相同識別碼，原有內容保留');
+ const next={...row};
+ if(dest.periodOnly&&!next.temp){if(!bindCurrent)throw Error('移到本次照護須明確確認有效期限');if(next.closed)throw Error('已結束的歷史不能改為本期指示');next.temp=true;next.cycle=noteCycle(f);}
+ if(dest.periodOnly&&next.temp&&!noteActive(f,next))throw Error('上期或已結束事項請先在原欄確認，不能直接帶入本期');
+ return {from,sourceRows,dest,destRows,row:next,sourceRow:row};
+}
+export function applyCareMove(f,options){const p=planCareMove(f,options);writeNoteRows(p.dest,[...p.destRows,p.row]);if(p.from)writeNoteRows(p.from,p.sourceRows.filter(r=>r.id!==p.sourceRow.id));return p.row;}
 export function noteRows(spec){
  const {obj,key,flag,prefix,periodOnly}=spec,raw=obj[noteMeta(key)];
  if(typeof raw==='string'){
@@ -132,7 +157,7 @@ export function writeNoteRows(spec,rows){
  // Keep a readable full-text fallback, including historical text, in the original field.
  spec.obj[spec.key]=rows.filter(r=>r.text.trim()).map(r=>r.text).join('\n');
 }
-export function noteActive(f,r){return !r.closed&&(!r.temp||!r.cycle||r.cycle===noteCycle(f));}
+export function noteActive(f,r){return !r.closed&&(!r.temp||!r.cycle||sameNoteCycle(r.cycle,noteCycle(f)));}
 export function bindPendingNotes(f){
  const cycle=noteCycle(f);if(!cycle)return;
  for(const g of Object.values(f.groups))for(const p of g.pets)if(p.currentHealthStatus&&!p.currentHealthCycle)p.currentHealthCycle=cycle;
@@ -196,7 +221,7 @@ export function changeFamilyMemo(f,action,{id,text,now=new Date().toISOString()}
 export function normalize(raw){if(raw?.schema!==2||typeof raw.id!=='string'||typeof raw.name!=='string'||!raw.groups||!Array.isArray(raw.photos)||!Array.isArray(raw.runs)||raw.photos.length>1000||raw.runs.length>1000)throw Error('家庭資料格式不正確');const f=fresh();f.id=raw.id;if(raw.archived===true)f.archived=true;f.name=raw.name;if(raw.pendingAction===true)f.pendingAction=true;if(raw.familyMemos!==undefined)f.familyMemos=readFamilyMemos(raw);if(raw.profile)f.profile=readProfile(raw.profile);const safeObj=o=>{const result={};for(const[k,v]of Object.entries(o||{})){if(['__proto__','constructor','prototype'].includes(k))continue;if(typeof v==='string'||typeof v==='boolean'||v===null||Array.isArray(v)&&v.every(x=>typeof x==='string'))result[k]=v;}return result;};f.clientRisk={status:['normal','watch','blacklist'].includes(raw.clientRisk?.status)?raw.clientRisk.status:'normal',note:typeof raw.clientRisk?.note==='string'?raw.clientRisk.note:''};f.contact=safeObj(raw.contact);f.booking=safeObj(raw.booking);f.booking.services=Array.isArray(f.booking.services)?f.booking.services:[];f.media={status:['yes','no','pending'].includes(raw.media?.status)?raw.media.status:'pending',note:typeof raw.media?.note==='string'?raw.media.note:''};for(const k of ['decisionEditedAt','legacyConsentFixedAt'])if(typeof raw.media?.[k]==='string')f.media[k]=raw.media[k];if(typeof raw.media?.careNoteRows_note==='string')f.media.careNoteRows_note=raw.media.careNoteRows_note;f.entry=safeObj(raw.entry);f.hospital=typeof raw.hospital==='string'?raw.hospital:'';f.environment=String(raw.environment||'');f.extra=String(raw.extra||'');for(const k of ['careNoteRows_hospital','careNoteRows_environment','careNoteRows_extra'])if(typeof raw[k]==='string')f[k]=raw[k];f.updatedAt=typeof raw.updatedAt==='string'?raw.updatedAt:null;f.groups={};for(const kind of ['cat','dog'])if(raw.groups[kind]){const g=blanks(),src=raw.groups[kind];for(const type of Object.keys(g)){if(type==='pets'){g.pets=(Array.isArray(src.pets)?src.pets:[]).slice(0,100).map(safeObj);}else if(type==='food'){for(const t of ['dry','wet','snack'])g.food[t]=safeObj(src.food?.[t]);}else g[type]=safeObj(src[type]);}f.groups[kind]=g;}if(!Object.keys(f.groups).length)throw Error('缺少貓狗資料');f.photos=raw.photos.map(p=>{if(typeof p.id!=='string'||typeof p.name!=='string'||typeof p.caption!=='string'||!['image/jpeg','image/png','image/webp'].includes(p.mime)||typeof p.thumb!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(p.thumb)||!Number.isFinite(p.size)||p.size<0)throw Error('照片格式不正確');return {id:p.id,name:p.name,caption:p.caption,mime:p.mime,thumb:p.thumb,size:p.size,...(typeof p.driveId==='string'?{driveId:p.driveId}:{})};});if(typeof raw.pdfCoverPhotoId==='string'&&f.photos.some(p=>p.id===raw.pdfCoverPhotoId))f.pdfCoverPhotoId=raw.pdfCoverPhotoId;f.runs=raw.runs.map(r=>({id:String(r.id||''),label:String(r.label||''),source:String(r.source||''),tasks:(Array.isArray(r.tasks)?r.tasks:[]).map(t=>({id:String(t.id||''),title:String(t.title||''),detail:String(t.detail||'')})),checks:safeObj(r.checks),createdAt:String(r.createdAt||'')}));if(raw.lineReservations!==undefined){if(!Array.isArray(raw.lineReservations)||raw.lineReservations.length>500||raw.lineReservations.some(r=>!validReservation(r)||!['confirmed','adopted'].includes(r.state)))throw Error('LINE預約資料格式不正確');f.lineReservations=structuredClone(raw.lineReservations);}if(Array.isArray(raw.carePatchReceipts))f.carePatchReceipts=[...new Set(raw.carePatchReceipts.filter(s=>typeof s==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(s)))];if(raw.legacy)f.legacy=raw.legacy;if(raw.importReview===true)f.importReview=true;for(const k of ['importSource','importOriginal','importReviewedAt'])if(typeof raw[k]==='string')f[k]=raw[k];return f;}
 export function migrate(old,oldText){const f=fresh();f.id=old.id;f.name=old.name;f.updatedAt=old.updatedAt;f.photos=old.photos||[];f.legacy=old;f.extra='舊版資料完整保留，請確認後逐步整理到新欄位。\n\n'+oldText;return f;}
 
-import {catPlanNames,displayQuoteLabel,mixedPlan,mixedCare,mixedService} from './quote.mjs?v=2.0.1126.107';
+import {catPlanNames,displayQuoteLabel,mixedPlan,mixedCare,mixedService} from './quote.mjs?v=2.0.1126.108';
 // Legacy service keys remain valid in stored families and visit cards.
 export function serviceName(service,groups){
  if(groups.cat&&groups.dog&&mixedService(service))return mixedPlan;
@@ -323,6 +348,13 @@ export function replaceBookingDates(rs,indices,dates,visits){
  const next=selectedBookingSegments(dates,visits);
  if(next.some(n=>remaining.some(r=>n.a<=r.b&&n.b>=r.a)))throw Error('選取日期已有其他預約，請先編輯既有方案，避免重複計價');
  return [...remaining,...next].sort((a,b)=>a.a.localeCompare(b.a));
+}
+export function changeBookingPeriods(rs,indices,dates,periods){
+ const group=bookingDateGroups(rs).find(g=>JSON.stringify(g.indices)===JSON.stringify(indices));
+ if(!group||!dates.length||dates.some(d=>!group.dates.includes(d))||periods.length!==group.visits.length||periods.some(p=>!reservationPeriods.includes(p)))throw Error('日期或時段已變更，請重新開啟');
+ const visits=group.visits.map((v,i)=>{if(v.period===periods[i])return {...v};const next={...v,period:periods[i]};if(next.period)delete next.arrivalMode;return next;});
+ const rest=group.dates.filter(d=>!dates.includes(d));
+ return (rest.length?replaceBookingDates(rs,indices,rest,group.visits):rs.filter((_,i)=>!indices.includes(i))).concat(selectedBookingSegments(dates,visits)).sort((a,b)=>a.a.localeCompare(b.a));
 }
 export function bookingDateLabel(dates){
  return selectedBookingSegments(dates,[]).map(r=>r.a.replace(/-/g,'/')+(r.a===r.b?'':'～'+r.b.replace(/-/g,'/'))).join('、');

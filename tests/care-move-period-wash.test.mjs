@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh,normalize,noteSpecs,noteRows,writeNoteRows,careMoveRef,planCareMove,applyCareMove,bookingSegments,bookingDateGroups,changeBookingPeriods,noteCycle,noteActive,bindPendingNotes,setCurrentHealthStatus,currentHealthStatus,tasks,washPresence,activeFamily} from '../docs/workspace-model.mjs';
+import {buildPDF} from '../docs/plan-pdf.mjs';
+const f0=()=>{const f=fresh();f.name='虛構家庭';f.groups.cat.pets=[{id:'p1',name:'姆姆'}];return f;};
+test('split only selected days while keeping service, exact time, date coverage and note lifetime',()=>{
+ const f=f0(),v={service:'生活照顧',minutes:'30',start:'',end:'',period:'彈性',note:'原備註'};
+ f.booking.segments=[JSON.stringify({a:'2026-12-24',b:'2026-12-27',visits:[v]})];
+ const p=f.groups.cat.pets[0];setCurrentHealthStatus(f,p,'需要處置');const spec=noteSpecs(f).find(s=>s.key==='currentTreatment');
+ writeNoteRows(spec,[{id:'t',text:'照護提醒',flag:true,temp:true,cycle:noteCycle(f),closed:false}]);
+ const before=noteCycle(f);let rs=changeBookingPeriods(bookingSegments(f.booking),[0],['2026-12-24'],['晚上']);
+ f.booking.segments=rs.map(r=>JSON.stringify(r));rs=changeBookingPeriods(rs,[1],['2026-12-25','2026-12-26','2026-12-27'],['下午']);f.booking.segments=rs.map(r=>JSON.stringify(r));
+ assert.deepEqual(rs.map(r=>[r.a,r.b,r.visits[0].period]),[['2026-12-24','2026-12-24','晚上'],['2026-12-25','2026-12-27','下午']]);
+ assert.ok(rs.every(r=>r.visits[0].minutes==='30'&&r.visits[0].note==='原備註'));assert.equal(noteCycle(f),before);assert.equal(currentHealthStatus(f,p),'需要處置');assert.equal(tasks(f).length,1);
+ assert.ok(noteActive(f,{temp:true,cycle:'[["2026-12-24","2026-12-24"],["2026-12-25","2026-12-27"]]'}));
+ assert.throws(()=>changeBookingPeriods(rs,[0],['2026-12-25'],['晚上']));
+ f.booking.segments=[JSON.stringify({a:'2026-12-25',b:'2026-12-27',visits:[v]})];assert.equal(tasks(f).length,0);assert.equal(currentHealthStatus(f,p),'');
+});
+test('append move preserves text, flags, lifetime, history; invalid destinations never delete source',()=>{
+ const f=f0(),p=f.groups.cat.pets[0],g=f.groups.cat;f.booking.dates='2026/12/24';f.importOriginal='不可刪除的原文';
+ const source=noteSpecs(f).find(s=>s.obj===g.health&&s.key==='note'),dest=noteSpecs(f).find(s=>s.obj===p&&s.key==='longHealthNote');
+ const row={id:'r',text:'眼周平時提醒',flag:true,temp:true,cycle:noteCycle(f),closed:false,ownerFlag:true};
+ writeNoteRows(source,[row,{...row,id:'h',text:'過去紀錄',closed:true}]);writeNoteRows(dest,[{id:'x',text:'原有備註',flag:false,temp:false,cycle:'',closed:false}]);
+ const args={source:careMoveRef(source),rowId:'r',target:careMoveRef(dest)};
+ const before=JSON.stringify(f);assert.deepEqual(planCareMove(f,args).row,row);assert.equal(JSON.stringify(f),before);
+ applyCareMove(f,args);assert.equal(g.health.note,'過去紀錄');assert.deepEqual(noteRows(dest),[{id:'x',text:'原有備註',flag:false,temp:false,cycle:'',closed:false},row]);assert.equal(noteRows(source)[0].closed,true);
+ const current=noteSpecs(f).find(s=>s.key==='currentTreatment');const args2={source:careMoveRef(dest),rowId:'x',target:careMoveRef(current)};
+ assert.throws(()=>applyCareMove(f,args2),/有效期限/);assert.ok(p.longHealthNote.includes('原有備註'));applyCareMove(f,{...args2,bindCurrent:true});assert.ok(noteRows(current)[0].temp);assert.equal(noteRows(current)[0].cycle,noteCycle(f));
+ applyCareMove(f,{copyText:'原文的一段',newId:'c',target:careMoveRef(dest)});assert.equal(f.importOriginal,'不可刪除的原文');assert.ok(p.longHealthNote.includes('原文的一段'));
+ const old=noteSpecs(f).find(s=>s.obj===g.health&&s.key==='note');assert.throws(()=>applyCareMove(f,{source:careMoveRef(old),rowId:'h',target:careMoveRef(current)}));assert.equal(g.health.note,'過去紀錄');
+ g.wash.soapPresence='無';const soap=noteSpecs(f).find(s=>s.key==='soapLocation');assert.throws(()=>applyCareMove(f,{source:careMoveRef(dest),rowId:'r',target:careMoveRef(soap)}));assert.ok(p.longHealthNote.includes('眼周平時提醒'));
+ assert.equal(normalize(f).groups.cat.pets[0].longHealthNote,p.longHealthNote);
+});
+test('washing supplies explicit yes/no, independent feature/location, legacy preserved, no redundant yes',async()=>{
+ const f=f0(),w=f.groups.cat.wash;Object.assign(w,{spongePresence:'有',spongeFeature:'黃色花形',spongeLocation:'流理台掛著',spongeRemark:'與人共用',soapPresence:'無',soapFeature:'保留的舊品牌',soapLocation:'保留的舊位置'});
+ assert.equal(washPresence(w,'sponge'),'有');assert.equal(washPresence(w,'soap'),'無');assert.equal(washPresence({soap:'與人共用'},'soap'),'有');assert.equal(washPresence({},'soap'),'');assert.equal(washPresence({soap:'不使用'},'soap'),'');
+ globalThis.Image=class{width=360;height=341;async decode(){}};globalThis.document={fonts:{load:async()=>[],ready:Promise.resolve()},createElement(){const ctx={font:'',scale(){},fillRect(){},beginPath(){},roundRect(){},fill(){},drawImage(){},measureText(s){return {width:[...s].length*7};},fillText(){}};return {getContext:()=>ctx,toDataURL:()=> 'data:image/jpeg;base64,AA=='};}};
+ const before=JSON.stringify(f),d=(await buildPDF(f)).drawnText.join('');for(const x of ['菜瓜布：黃色花形','📍菜瓜布位置：流理台掛著','與人共用','沒有寵物洗碗精。'])assert.ok(d.includes(x),x);for(const x of ['有寵物菜瓜布','保留的舊品牌','保留的舊位置'])assert.ok(!d.includes(x),x);assert.equal(JSON.stringify(f),before);
+ w.soapPresence='有';const d2=(await buildPDF(f)).drawnText.join('');assert.ok(d2.includes('保留的舊品牌'));assert.ok(d2.includes('📍洗碗精位置：保留的舊位置'));
+});

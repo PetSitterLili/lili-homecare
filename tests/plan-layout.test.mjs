@@ -33,8 +33,8 @@ test('cover keeps the entire consent note, food follows complete consent text, p
   assert(visible.join('').includes('三分之一杯'));
   assert.equal(visible.join('').includes('先戴胸背，再開門。'),status==='no');
   assert(!/待確認事項|請補問|尚未填完整/.test(visible.join('')));
-  assert(visible.join('').includes('有寵物菜瓜布。📍菜瓜布位置：紫色魚形'));
-  assert(visible.join('').includes('洗碗精與家人共用。📍洗碗精位置：透明瓶'));
+  assert(visible.join('').includes('菜瓜布：紫色魚形'));
+  assert(visible.join('').includes('洗碗精：透明瓶與人共用'));
   assert(!visible.join('').includes('PRIVATE'));assert(images.every(s=>/assets\/(cat|ig|line)\.png$/.test(s)));
  }
 });

@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.107';
-import {withoutLegacyLabel,activeFamily,petHealthLines,healthNoteText,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.107';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.107';
+import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.108';
+import {withoutLegacyLabel,activeFamily,petHealthLines,healthNoteText,washPresence,washLegacyRemark,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.108';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.108';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -64,12 +64,14 @@ function careText(kind,o){
 function washLines(wash){
  if(wash.enabled===false)return ['本次不提供'];
  const output=[];
- for(const [key,detailKey,name] of [['sponge','spongePlace','菜瓜布'],['soap','soapPlace','洗碗精']]){
-  const status=clean([wash[key]])[0]?.trim(),detail=clean([wash[detailKey]])[0]?.trim();
-  if(!status&&!detail)continue;
-  const wording={'有，寵物專用':key==='sponge'?'有寵物菜瓜布':'有寵物專用'+name,'有，使用方式待確認':'備有'+name+'（是否專用待確認）','與人共用':name+'與家人共用','不使用':'不使用'+name,'無':'沒有'+name,'無寵物專用，使用方式待確認':'未提供寵物專用'+name+'（清潔方式待確認）','待家長提供':name+'待家長提供'};
-  const description=wording[status]||(status?name+'（'+status+'）':name);
-  output.push(sentence(description));if(detail)output.push(pdfLocation(detail,name+'位置'));
+ for(const [key,name] of [['sponge','菜瓜布'],['soap','洗碗精']]){
+  const status=washPresence(wash,key),feature=clean([wash[key+'Feature']])[0],location=clean([wash[key+'Location']])[0],remark=clean([wash[key+'Remark']])[0],old=clean([wash[key+'Place']])[0],oldRemark=washLegacyRemark(wash,key);
+  if(status==='無'){output.push('沒有寵物'+name+'。');continue;}
+  if(!status&&!feature&&!location&&!remark&&!old&&!oldRemark)continue;
+  const legacy=old&&old!==feature&&old!==location?old:'';
+  // Explicit new location only; the old mixed field is not automatically a location.
+  const details=[feature&&name+'：'+feature,location&&pdfLocation(location,name+'位置'),remark,legacy&&name+'：'+legacy,oldRemark&&oldRemark!==remark?oldRemark:''].filter(Boolean);
+  if(details.length)output.push(...details);else if(status==='有')output.push('有寵物'+name+'。');
  }
  if(clean([wash.note]).length)output.push(sentence(wash.note));
  return output;
