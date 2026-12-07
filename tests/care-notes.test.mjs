@@ -8,7 +8,7 @@ g.health={status:'需要處置',note:'點藥'};
 g.food.dry={item:'乾糧',note:'一般備註'};
 f.environment='關窗\n關電器';f.extra='一般補充';
 const lookup=(obj,key)=>noteSpecs(f).find(s=>s.obj===obj&&s.key===key);
-assert(tasks(f).map(x=>x.detail).join('|')==='觀察傷口|點藥|關窗\n關電器','legacy defaults and no routine');
+assert.equal(tasks(f).length,0,'legacy notes not automatically flagged');
 let s=lookup(f,'environment');let old=noteRows(s);assert(old.length===1&&old[0].text==='關窗\n關電器','legacy unsplit');
 const seg=(a,b)=>JSON.stringify({a,b,visits:[{service:'生活照顧',minutes:'30',start:'09:00',end:'10:00',note:''}]});
 f.booking.segments=[seg('2026-12-01','2026-12-02')];

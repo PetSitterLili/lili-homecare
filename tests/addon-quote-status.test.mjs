@@ -5,7 +5,7 @@ const full=quickPeriodQuote(sample,defaultRates);
 assert.equal(full.addons.pending,false);
 assert.deepEqual(full.options.map(o=>[o.min,o.unit,o.total]),[[50,900,4500],[80,1150,5750]]);
 assert(!full.message.includes('待確認')&&!full.message.includes('無特殊檔期')&&!full.message.includes('脫皮')&&!full.message.includes('僅限搭配'));
-assert(full.message.includes('每趟 NT$900')&&full.message.includes('每趟 NT$1,150')&&full.message.includes('全採生活照顧方案：NT$4,500')&&full.message.includes('全採陪伴專案：NT$5,750')&&full.message.includes('穿插搭配'));
+assert(full.message.includes('每趟 NT$900')&&full.message.includes('每趟 NT$1,150')&&full.message.includes('本期 5 趟合計：NT$900 × 5 = NT$4,500')&&full.message.includes('本期 5 趟合計：NT$1,150 × 5 = NT$5,750')&&full.message.includes('穿插搭配'));
 assert.deepEqual(addonTimeDefaults({cage:1}),{minutes:20,timeFee:0});
 assert.equal(addonTimeDefaults({cage:2}),null);assert.equal(addonTimeDefaults({cage:1,plant:1}),null);assert.equal(addonTimeDefaults({refill:1}),null);
 const pending=quickPeriodQuote({...sample,addons:{cage:1,minutes:20,timeFee:''}},defaultRates);
@@ -18,7 +18,7 @@ assert(!quickPeriodQuote({...sample,addons:{cage:1,minutes:0}},defaultRates).add
 const holiday=quickPeriodQuote({...sample,periods:[{a:'2027-02-03',b:'2027-02-04',n:1}]},defaultRates);
 assert.equal(holiday.holidayTotal,500);assert.equal(holiday.options[0].total,2300);assert(holiday.message.includes('2027 春節'));
 const exempt=quickPeriodQuote({...sample,periods:[{a:'2027-02-03',b:'2027-02-04',n:1}],excludeHoliday:true},defaultRates);
-assert.equal(exempt.options[0].total,1800);assert(exempt.message.includes('本次免收'));
+assert.equal(exempt.options[0].total,1800);assert(exempt.message.includes('本次不另收特殊檔期加成'));
 const noKm=quickPeriodQuote({...sample,km:''},defaultRates);assert(!noKm.message.includes('NT$'));
 const normal=quickPeriodQuote({...sample,addons:{}},defaultRates);assert.equal(normal.options[0].unit,650);assert(!normal.message.includes('特寵'));
 const dog=quickPeriodQuote({...sample,c:0,d:1,walk:'no',addons:{}},defaultRates);assert(!dog.message.includes('穿插搭配'));
