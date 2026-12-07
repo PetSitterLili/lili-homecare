@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.106';
-import {withoutLegacyLabel,activeFamily,petHealthLines,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.106';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.106';
+import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.107';
+import {withoutLegacyLabel,activeFamily,petHealthLines,healthNoteText,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.107';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.107';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -56,7 +56,7 @@ function careText(kind,o){
   case 'walk':
    lines=[o.time,pdfLocation(o.tools,'散步用品位置'),mark(detail),
     together(o.parts?.length&&'返家後需整理'+o.parts.join('、'),o.returnNote)];break;
-  case 'health':lines=[{subheading:'尚未分類的共用健康紀錄（待確認）',body:together(o.status,detail)}];break;
+  case 'health':lines=[{subheading:'原有照護備註（待確認）',body:together(o.status,detail)}];break;
   case 'wash':return washLines(o);
  }
  return lines.filter(s=>typeof s==='object'?s&&s.body:typeof s==='string'&&s.trim()).map(s=>typeof s==='object'?s:withoutLegacyLabel(s.trim()));
@@ -248,7 +248,17 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  const basics=[
   ['陪伴毛孩的時間與細節',includeBooking?[...pdfBookingLines(f),...(hasArrivalWindow(f)?[{note:'關於抵達與照護時間：預計抵達時段為保姆到府的時間範圍，並非照護服務的起訖時間。每趟服務將自實際抵達後開始計算，並完整提供約定的照護時間。'}]:[])]:[]],
   ['回家的方式與門鎖安全',clean([f.entry.pickup&&(/^(已取|已取得)$/.test(f.entry.pickup.trim())?'鑰匙已取得。':'取鑰匙：'+f.entry.pickup),f.entry.door,f.entry.return&&(/^(最後一趟放門內|最後一趟放回門內)$/.test(f.entry.return.trim())?'最後一趟將鑰匙放回門內。':'還鑰匙：'+f.entry.return)])],
-  ['身體小狀況與特別照顧',[...care.filter(b=>b.id.endsWith('-health')).flatMap(b=>[...(mixed?[{subheading:speciesLabel(b.id.split('-')[0]).replace(/｜$/,'')}]:[]),...careText('health',f.groups[b.id.split('-')[0]].health)]),...Object.values(f.groups).flatMap(g=>g.pets.flatMap(p=>petHealthLines(f,p).map(([label,body])=>({subheading:(p.name||'毛寶')+'｜'+label,body})))),...(f.hospital?[{subheading:'習慣去的動物醫院'},f.hospital]:[])]]
+  ['健康與照護提醒',[...Object.entries(f.groups).flatMap(([kind,g])=>{
+    const oldNotes=[];
+    const petLines=g.pets.flatMap(p=>{const items=petHealthLines(f,p);const current=items.filter(([label])=>label!=='原有照護備註（待確認）');for(const [label,body] of items)if(label==='原有照護備註（待確認）')oldNotes.push((g.pets.length>1?(p.name||'毛寶')+'：':'')+body);if(!current.length)return [];return [{subheading:speciesLabel(kind)+(p.name||'毛寶'),body:current.map(([label,body])=>label&&label!=='平時'?label+'：'+body:body).join('\n')}];});
+    const healthy=g.pets.length===1&&g.pets[0].longHealthStatus==='健康寶寶',seen=new Set(g.pets.length===1?[...String(g.pets[0].longHealthNote||'').split('\n'),...String(g.pets[0].health||'').split('\n')].map(t=>t.trim()):[]);
+    const legacy=healthNoteText(g.health.note,healthy,seen);
+    const status=['需要處置','觀察即可','待家長提供'].includes(g.health.status)&&!legacy?'原有照護需求待確認。':'';
+    if(legacy)oldNotes.push((g.pets.length>1?'共用：':'')+legacy);
+    if(status)oldNotes.push(status);
+    if(oldNotes.length)petLines.push({subheading:speciesLabel(kind)+'原有照護備註（待確認）',body:oldNotes.join('\n')});
+    return petLines;
+   }),...(f.hospital?[{subheading:'習慣去的動物醫院',body:f.hospital}]:[])]]
  ].filter(([,ls])=>ls.length);
  if(basics.length){section(includeBooking?'本期安排與照護重點':'居家安全與照護重點',firstRowHeight(basics,true));row(basics,true);}if(includeBooking&&!readLineReservations(f).some(r=>r.state==='confirmed')){const q=quoteLines(f);if(q.length)row([['本次照護費用',q]]);const ot=overtimeText(f.booking);if(ot)row([['加時照護費用',[{note:ot}]]]);}
  const pets=Object.entries(f.groups).flatMap(([kind,g])=>g.pets.map(p=>[speciesLabel(kind)+(p.name||'毛寶'),petStory(p)]));
@@ -276,7 +286,7 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  section('這份託付，ㄌㄌ會這樣照顧');
  const scope=serviceScope(f,{includeBooking,confirmedExtras});
  text('照護方案所涵蓋的服務',M+4,y+19,16,true,goldInk);y+=27;
- const scopeIntro=wrap('以下為照護方案涵蓋的內容。較深入的個別照護以雙方約定為準，並尊重孩子當下的意願與身體界線，不勉強接觸或進行使孩子不適的操作。',inner-8,13);scopeIntro.forEach((t,i)=>text(t,M+4,y+15+i*18,13,false,palette.promise.text));y+=scopeIntro.length*18+8;
+ const scopeIntro=wrap('較深入的個別照護以雙方約定為準，並尊重孩子當下的意願與身體界線，不勉強接觸或進行使孩子不適的操作。',inner-8,13);scopeIntro.forEach((t,i)=>text(t,M+4,y+15+i*18,13,false,palette.promise.text));y+=scopeIntro.length*18+8;
  rows(scope.slice(0,3),3);if(scope.length>3)rows(scope.slice(3),2);
  if(brand.service.trim()){
  const sections=brand.service.trim().split(/\n\s*\n/).map(part=>{const [title,...body]=part.split('\n');return body.length&&title.length<=24?[title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,''),body]:['服務約定',[part]];});
