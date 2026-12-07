@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.103';
-import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.103';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.103';
+import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.104';
+import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.104';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.104';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -154,8 +154,8 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
   return body.flatMap(s=>{if(!s)return [];const obj=typeof s==='object';const lines=[];
    if(obj&&s.subheading)lines.push(...wrap(s.subheading,width,14,true).map(t=>({t,size:14,bold:true,color:serviceTheme?goldInk:plum})));
    const value=obj?(s.body??s.note):s;if(value)for(const para of String(value).split(/\r?\n/)){
-    const emph=!obj&&/^(每次份量|保養品|抵達時間|預計抵達|每日|方案待確認|📍)/.test(para);
-    const size=obj&&s.note?12:14;const part=wrap(para,width,size,emph).map(t=>({t,size,bold:emph,color:obj&&s.note?'#82735D':emph?plum:serviceTheme?palette.promise.text:ink}));if(part.length)lines.push(...part);
+    // A string is body copy, regardless of its wording. Only explicit subheading metadata creates emphasis.
+    const size=obj&&s.note?12:14;const part=wrap(para,width,size,false).map(t=>({t,size,bold:false,color:obj&&s.note?'#82735D':serviceTheme?palette.promise.text:ink}));if(part.length)lines.push(...part);
    }if(lines.length)lines[lines.length-1].gap=serviceTheme?2:11;return lines.length?[lines]:[];
   });
  }
