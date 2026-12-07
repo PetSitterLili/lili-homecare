@@ -209,3 +209,53 @@ export function quickPeriodQuote(input,r=defaultRates){
  result.message=lines.join('\n');
  return result;
 }
+
+
+// Payment request is a separate, explicit selection from the temporary comparison quote.
+export function collectionBankValid(bank,account){
+ return /^\d{3}[^\r\n]{1,60}$/.test(String(bank||'').trim())&&/^\d{5,20}$/.test(String(account||'').trim());
+}
+function collectionDates(periods,includeYear=new Set(periods.flatMap(p=>[p.a.slice(0,4),p.b.slice(0,4)])).size>1){
+ const short=d=>(includeYear?d.slice(0,4)+'/':'')+Number(d.slice(5,7))+'/'+Number(d.slice(8,10));
+ return periods.map(p=>p.a===p.b?short(p.a):short(p.a)+'～'+short(p.b)).join('、');
+}
+export function collectionMessage(q,{service='',bank='',account='',recipient='媽媽',confirmedMedical=false}={}){
+ const fail=error=>({error,message:'',total:null,ready:false});
+ if(!q||q.error)return fail(q?.error||'請先完成費用試算。');
+ if(!q.trips||!q.periods?.length)return fail('請先選照護日期及每日趟數。');
+ if(!q.travelKnown)return fail('請先確認單程公里（無車程費用也需填寫已確認的距離）。');
+ if(q.addons?.pending)return fail('加購工時或費用未確認，不能產生收款訊息。');
+ if(q.warnings?.some(t=>t.includes('有醫囑／餵藥需求'))&&!confirmedMedical)return fail('請先確認醫囑照護及最終費用。');
+ const available=q.options.filter(o=>!o.reference&&o.unit!==null);
+ const opts=q.mixed?available:available.length===1?available:available.filter(o=>o.service===service);
+ if(!opts.length)return fail('請先選定要收款的方案，不可將比較方案一起收款。');
+ const $=n=>'$'+n.toLocaleString('en-US'),calc=(unit,n)=>$(unit)+' * '+n+' = '+$(unit*n);
+ const who=['媽媽','爸爸'].includes(recipient)?recipient:'媽媽';
+ const lines=['這邊一起幫'+who+'整理費用部分',''];
+ const dateText=collectionDates(q.periods),sameDaily=q.periods.every(p=>p.visits.length===q.periods[0].visits.length);
+ const daily=q.periods[0].visits.length;
+ const allSingle=q.periods.every(p=>p.a===p.b);
+ const dateLabel=dateText+(sameDaily?(allSingle?(q.periods.length>1?'各':''):'每日')+(daily===1?'一次':daily+'次'):'');
+ const showBands=q.uniformSurcharge===null;
+ let total=0,lineCount=0;
+ if(q.mixed||!sameDaily)lines.push('照護日期：'+(sameDaily?dateLabel:q.periods.map(p=>collectionDates([p],new Set(q.periods.flatMap(x=>[x.a.slice(0,4),x.b.slice(0,4)])).size>1)+'（每日'+p.visits.length+'次）').join('、')),'');
+ for(const o of opts){
+  const n=o.selectedTrips??q.trips;
+  const title=o.min+'分鐘'+o.title;
+  if(!Number.isSafeInteger(n)||n<1||!Number.isSafeInteger(o.unit)||o.unit<0)return fail('費用或趟數有誤。');
+  lines.push((!q.mixed&&sameDaily?dateLabel+' '+title:title+'（'+n+'趟）'));
+  if(showBands&&!q.mixed){for(const band of q.bands){const unit=o.unit+band.fee;lines.push(band.label+'：'+calc(unit,band.n));total+=unit*band.n;lineCount++;}}
+  else{const unit=o.unit+(q.uniformSurcharge??0);lines.push(calc(unit,n));total+=unit*n;lineCount++;}
+  lines.push('');
+ }
+ if(q.mixed&&showBands&&q.holidayTotal>0){
+  for(const h of q.holidays){if(q.excluded)continue;lines.push(h.name+'加成：'+calc(h.fee,h.n));total+=h.fee*h.n;lineCount++;}
+  lines.push('');
+ }
+ const expected=q.mixed?q.combinedTotal:opts[0].total;
+ if(!Number.isSafeInteger(total)||total!==expected)return fail('收款合計與試算不一致，請重新核對。');
+ if(lineCount>1)lines.push('本次合計 '+$(total),'');
+ const ready=collectionBankValid(bank,account);
+ if(ready)lines.push('再麻煩'+who+'於服務前幫我完成款項至',bank.trim(),account.trim(),'','謝謝泥');
+ return {error:ready?'':'請先在本機設定收款帳號。',message:lines.join('\n').trim(),total,ready};
+}
