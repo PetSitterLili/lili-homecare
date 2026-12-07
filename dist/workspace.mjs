@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.108';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.108';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.108';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.108';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.108';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.109';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.109';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.109';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.109';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.109';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.108';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.108';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.108';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.108';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.108';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.109';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.109';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.109';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.109';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.109';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -148,7 +148,7 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('.care-note-flag-gr
 document.addEventListener('toggle',e=>{if(e.target instanceof HTMLDetailsElement&&e.target.open)requestAnimationFrame(()=>e.target.querySelectorAll('.care-note-body textarea').forEach(resizeCareNote));},true);
 window.addEventListener('resize',()=>document.querySelectorAll('.care-note-body textarea').forEach(resizeCareNote));
 function careNoteField(spec,label,placeholder,{layout='',fixed=false}={}){
- const f=entry.f,wrap=document.createElement('div');wrap.className='field care-note-field';
+ const f=entry.f,wrap=document.createElement('div');wrap.className='field care-note-field';wrap.dataset.careMoveTarget=careMoveRef(spec);
  const head=document.createElement('div');head.className='fieldhead';const title=document.createElement('span');labelText(title,label);head.append(title);wrap.append(head);
  const list=document.createElement('div');list.className='care-note-list';wrap.append(list);
  let rows=noteRows(spec);
@@ -181,16 +181,7 @@ function careNoteField(spec,label,placeholder,{layout='',fixed=false}={}){
    const stop=()=>clearTimeout(timer);for(const event of ['pointerup','pointercancel','pointerleave'])flag.addEventListener(event,stop);
    flag.addEventListener('contextmenu',e=>e.preventDefault());flag.addEventListener('click',e=>{if(longPress){longPress=false;e.preventDefault();e.stopImmediatePropagation();}},true);
    flagGroup.append(flag,arrow,menu);
-   if(moveCareSpecs(f).some(x=>x.obj===spec.obj&&x.key===spec.key)){
-    const grip=button('⠿',()=>{} ,'care-move-grip');grip.setAttribute('aria-label','搬移這項備註');grip.title='點選搬移，或長按拖曳到照護區塊';let started=null,held=false,timer=null,ignoreClick=false;
-    const launch=target=>{if(entry?.f!==f)return;if(!n.text.trim())return toast('先填寫內容，再搬移');careMoveDialog(f,{source:careMoveRef(spec),rowId:n.id},target);};
-    grip.onclick=()=>{if(ignoreClick){ignoreClick=false;return;}launch('');};
-    grip.addEventListener('pointerdown',e=>{if(e.button!==0)return;started={x:e.clientX,y:e.clientY,id:e.pointerId};held=false;ignoreClick=false;grip.setPointerCapture(e.pointerId);timer=setTimeout(()=>{held=true;grip.classList.add('dragging');},350);});
-    grip.addEventListener('pointermove',e=>{if(!started||!held)return;const panel=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-care-block]');document.querySelectorAll('.care-drop-target').forEach(x=>x.classList.remove('care-drop-target'));if(panel)panel.classList.add('care-drop-target');if(e.clientY<70)window.scrollBy(0,-18);else if(e.clientY>innerHeight-70)window.scrollBy(0,18);});
-    function clearGrip(){clearTimeout(timer);grip.classList.remove('dragging');document.querySelectorAll('.care-drop-target').forEach(x=>x.classList.remove('care-drop-target'));started=null;}
-    grip.addEventListener('pointerup',e=>{const target=held?document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-care-block]')?.dataset.careBlock:'';if(held){ignoreClick=true;clearGrip();launch(target||'');}else clearGrip();});
-    grip.addEventListener('pointercancel',clearGrip);grip.addEventListener('contextmenu',e=>e.preventDefault());actions.append(grip);
-   }
+   if(moveCareSpecs(f).some(x=>x.obj===spec.obj&&x.key===spec.key))actions.append(careMoveGrip(f,spec,n));
    actions.append(flagGroup);
    const remove=button('×',async()=>{if(n.text.trim()&&!await confirmAction('刪除此項備註？','只移除這一項，不影響其他交代。','確認刪除'))return;snapshot();rows=rows.filter(r=>r.id!==n.id);if(!rows.length)rows=[blank()];save();draw();},'care-note-remove');remove.setAttribute('aria-label','刪除此項備註');actions.append(remove);
    function paint(){
@@ -351,7 +342,7 @@ function careReadFields(f,obj,defs,root,{inactive=false}={}){
   if(spec&&!rows.length)continue;
   if(!spec&&(typeof obj[key]!=='string'||!obj[key].trim()))continue;
   const block=crmEl('div','','care-read-field');block.append(crmEl('small',label,'care-read-label'));
-  if(spec){for(const r of rows){const active=noteActive(f,r),p=crmEl('p',withoutLegacyLabel(r.text),'care-read-value');if(!active||inactive)p.classList.add('care-read-inactive');const flags=[];if(r.closed)flags.push('歷史紀錄');else if(!active)flags.push('上期事項・待確認');else if(inactive)flags.push('留存資訊・非本期指令');else{if(r.flag)flags.push('⚑ 小卡');if(r.temp)flags.push('僅限本期');}if(flags.length)block.append(crmEl('small',flags.join('・'),'care-read-state'));block.append(p);}}
+  if(spec){block.dataset.careMoveTarget=careMoveRef(spec);const movable=moveCareSpecs(f).some(x=>x.obj===spec.obj&&x.key===spec.key);for(const r of rows){const active=noteActive(f,r),p=crmEl('p',withoutLegacyLabel(r.text),'care-read-value');if(!active||inactive)p.classList.add('care-read-inactive');const flags=[];if(r.closed)flags.push('歷史紀錄');else if(!active)flags.push('上期事項・待確認');else if(inactive)flags.push('留存資訊・非本期指令');else{if(r.flag)flags.push('⚑ 小卡');if(r.temp)flags.push('僅限本期');}if(flags.length)block.append(crmEl('small',flags.join('・'),'care-read-state'));if(movable&&view==='edit'){const row=crmEl('div','','care-move-read-row');row.append(p,careMoveGrip(f,spec,r));block.append(row);}else block.append(p);}}
   else{const val=key==='status'&&obj===f.media?mediaLabel(f):withoutLegacyLabel(obj[key]);block.append(crmEl('p',val,'care-read-value'));}
   root.append(block);
  }
@@ -405,18 +396,72 @@ function leftoverEditor(o){
  head.append(label,button('清除',async()=>{if(!read())return;if(await confirmAction('清除此欄？','只清除「剩食怎麼處理」，其他資料不變。','確認清除')){save('');refresh();}},'clear'));
  wrap.append(head,select,custom);refresh();return wrap;
 }
-function careMoveDialog(f,source,targetBlock=''){
+// A touch/mouse gesture has a visible payload and exact drop fields. Tapping remains a separate fallback.
+function careMoveGrip(f,spec,row){
+ const grip=button('⠿',()=>{},'care-move-grip');
+ grip.setAttribute('aria-label','搬移這項備註');grip.title='按住拖曳到目標欄位；點一下可選欄位';
+ const source={source:careMoveRef(spec),rowId:row.id};
+ let gesture=null,ignoreClick=false;
+ grip.onclick=()=>{if(ignoreClick){ignoreClick=false;return;}if(entry?.f!==f||!row.text.trim())return toast('先填寫內容，再搬移');careMoveDialog(f,source);};
+ function hit(x,y){const el=document.elementFromPoint(x,y)?.closest('[data-care-move-target]');return el&&gesture?.allowed.has(el.dataset.careMoveTarget)?el:null;}
+ function highlight(){const g=gesture;if(!g?.dragging)return;const zoom=Number(getComputedStyle(document.body).zoom)||1;g.ghost.style.left=(Math.min(innerWidth-12,Math.max(12,g.x))/zoom)+'px';g.ghost.style.top=(Math.max(12,g.y-26)/zoom)+'px';const target=hit(g.x,g.y);if(g.target!==target){g.target?.classList.remove('care-drop-target');g.target=target;target?.classList.add('care-drop-target');}g.ghost.dataset.over=target?'yes':'no';}
+ function tick(){const g=gesture;if(!g?.dragging)return;if(!grip.isConnected||entry?.f!==f){finish(false);return;}const edge=84,dy=g.y<edge?-Math.ceil((edge-g.y)/4):g.y>innerHeight-edge?Math.ceil((g.y-innerHeight+edge)/4):0;if(dy)window.scrollBy({top:dy,behavior:'instant'});highlight();g.raf=requestAnimationFrame(tick);}
+ function start(){
+  const g=gesture;if(!g||g.dragging||!row.text.trim()||entry?.f!==f)return;
+  g.allowed=new Map();
+  for(const s of moveCareSpecs(f)){
+   const ref=careMoveRef(s);if(ref===source.source)continue;
+   // Legacy buckets remain sources, not new drag destinations.
+   if(s.key==='health'||s.prefix.endsWith('-health')||['spongePlace','soapPlace'].includes(s.key))continue;
+   try{planCareMove(f,{...source,target:ref,bindCurrent:true});g.allowed.set(ref,s);}catch{}
+  }
+  if(!g.allowed.size)return;
+  g.dragging=true;grip.classList.add('dragging');document.body.classList.add('care-dragging');
+  // Add only missing fields, within their real panels. Do not open collapsed historical sections.
+  const anchor=grip.getBoundingClientRect().top;
+  const panels=[...document.querySelectorAll('[data-care-block]')].filter(p=>p.getClientRects().length);
+  for(const panel of panels){
+   const key=panel.dataset.careBlock;
+   const targets=[...g.allowed].filter(([ref,s])=>{
+    if(key.endsWith('-waste'))return s.prefix===key.replace(/-waste$/,'-toilet')&&s.key==='waste';
+    if(key.endsWith('-toilet')&&s.key==='waste')return false;
+    return s.prefix===key||s.obj===f&&s.key===key;
+   });
+   const missing=targets.filter(([ref])=>![...panel.querySelectorAll('[data-care-move-target]')].some(e=>e.dataset.careMoveTarget===ref&&e.getClientRects().length));
+   if(missing.length){const box=crmEl('div','','care-drop-fields');for(const [ref,s] of missing){const chip=crmEl('div',s.title.split('｜').at(-1).replace(/^.*?・/,''),'care-drop-field');chip.dataset.careMoveTarget=ref;box.append(chip);}panel.querySelector('.care-reading-body')?.append(box);g.extra.push(box);}
+  }
+  const delta=grip.getBoundingClientRect().top-anchor;if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});
+  for(const el of document.querySelectorAll('[data-care-move-target]'))if(g.allowed.has(el.dataset.careMoveTarget))el.classList.add('care-drop-eligible');
+  const ghost=crmEl('div',row.text.length>65?row.text.slice(0,65)+'…':row.text,'care-drag-ghost');ghost.setAttribute('aria-hidden','true');document.body.append(ghost);g.ghost=ghost;highlight();g.raf=requestAnimationFrame(tick);
+ }
+ function finish(drop){
+  const g=gesture;if(!g)return;clearTimeout(g.timer);cancelAnimationFrame(g.raf);
+  const ref=drop&&g.dragging?hit(g.x,g.y)?.dataset.careMoveTarget:null;
+  const dragged=g.dragging;gesture=null;
+  if(dragged){ignoreClick=true;grip.classList.remove('dragging');g.ghost?.remove();document.body.classList.remove('care-dragging');document.querySelectorAll('.care-drop-target,.care-drop-eligible').forEach(el=>el.classList.remove('care-drop-target','care-drop-eligible'));g.extra.forEach(el=>el.remove());}
+  try{if(grip.hasPointerCapture(g.id))grip.releasePointerCapture(g.id);}catch{}
+  if(drop&&dragged){if(ref&&entry?.f===f)careMoveDialog(f,source,ref);else toast('未放到目標欄位，原資料保留');}
+ }
+ grip.addEventListener('pointerdown',e=>{if(e.button!==0||gesture||entry?.f!==f||!row.text.trim())return;ignoreClick=false;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,dragging:false,extra:[]};try{grip.setPointerCapture(e.pointerId);}catch{}gesture.timer=setTimeout(start,260);});
+ grip.addEventListener('pointermove',e=>{const g=gesture;if(!g||g.id!==e.pointerId)return;g.x=e.clientX;g.y=e.clientY;if(!g.dragging&&Math.hypot(g.x-g.sx,g.y-g.sy)>7)start();if(g.dragging){e.preventDefault();highlight();}});
+ grip.addEventListener('pointerup',e=>{if(gesture?.id===e.pointerId){gesture.x=e.clientX;gesture.y=e.clientY;finish(true);}});
+ grip.addEventListener('pointercancel',()=>{ignoreClick=true;finish(false);});
+ grip.addEventListener('lostpointercapture',()=>{if(gesture)finish(false);});
+ grip.addEventListener('contextmenu',e=>e.preventDefault());
+ return grip;
+}
+function careMoveDialog(f,source,targetRef=''){
  const owner=entry,revision=owner?.rev;if(owner?.f!==f)return;
  const body=crmEl('div','','care-structured-stack'),dlg=crmDialog(source.source?'搬移照護備註':'複製原有備註',body),select=crmEl('select'),preview=crmEl('div'),choices=moveCareSpecs(f).filter(s=>careMoveRef(s)!==source.source),newId=crypto.randomUUID();
  select.setAttribute('aria-label','搬移到哪個照護欄位');const placeholder=crmEl('option','請選擇目標欄位');placeholder.value='';select.append(placeholder);
  for(const s of choices){const op=crmEl('option',s.title);op.value=careMoveRef(s);select.append(op);}
- const hits=choices.filter(s=>s.prefix===targetBlock||(targetBlock==='hospital'&&s.key==='hospital')||(targetBlock==='environment'&&s.key==='environment')||(targetBlock==='extra'&&s.key==='extra'));if(hits.length===1)select.value=careMoveRef(hits[0]);else if(hits.length){for(const s of hits){const op=[...select.options].find(x=>x.value===careMoveRef(s));if(op)select.insertBefore(op,select.options[1]);}}
+ const direct=choices.find(s=>careMoveRef(s)===targetRef);if(direct)select.value=targetRef;
  const bind=crmCheck(body,'確認這筆資料僅限本期（保留原旗標）',false);let busy=false;
  const args=()=>({...source,target:select.value,newId,bindCurrent:bind.checked});
- function show(){preview.replaceChildren();save.disabled=true;if(!select.value)return;try{const p=planCareMove(f,args());preview.append(crmEl('small','原有內容不覆蓋；將新增一項','muted'));for(const r of p.destRows.filter(r=>r.text.trim()))preview.append(crmEl('p',r.text,'care-read-value'));preview.append(crmEl('small','將移入／複製','care-read-label'),crmEl('p',p.row.text,'care-read-value'),crmEl('small',(p.row.flag?'已插旗・':'')+(p.row.closed?'已結束・保留歷史':p.row.temp?'僅限本期':'原有效期限保留'),'muted'));save.disabled=busy;}catch(e){preview.append(crmEl('p',e.message,'issue'));}}
+ function show(){preview.replaceChildren();save.disabled=true;const dest=choices.find(s=>careMoveRef(s)===select.value);const from=source.source&&moveCareSpecs(f).find(s=>careMoveRef(s)===source.source);const row=from&&noteRows(from).find(r=>r.id===source.rowId);bind.parentElement.hidden=!dest?.periodOnly||!!row?.temp;if(bind.parentElement.hidden)bind.checked=false;if(!select.value)return;try{const p=planCareMove(f,args());preview.append(crmEl('small','原有內容不覆蓋；將新增一項','muted'));for(const r of p.destRows.filter(r=>r.text.trim()))preview.append(crmEl('p',r.text,'care-read-value'));preview.append(crmEl('small','將移入／複製','care-read-label'),crmEl('p',p.row.text,'care-read-value'),crmEl('small',(p.row.flag?'已插旗・':'')+(p.row.closed?'已結束・保留歷史':p.row.temp?'僅限本期':'原有效期限保留'),'muted'));save.disabled=busy;}catch(e){preview.append(crmEl('p',e.message,'issue'));}}
  const save=button('確認並保存',async()=>{if(busy)return;if(owner!==entry||owner.f!==f||owner.rev!==revision)return toast('家庭已變動，請重新選擇');if(importingLegacy||draining||syncBusy||connecting||brandSyncActive||photoBusy)return toast('請先完成目前同步，再搬移');busy=true;importingLegacy=true;clearTimeout(syncTimer);const buttons=[...dlg.querySelectorAll('button')];buttons.forEach(x=>x.disabled=true);select.disabled=true;bind.disabled=true;
  try{await localChain;if(owner!==entry||owner.f!==f||owner.rev!==revision||pending.get(owner.id)||failures.has(owner.id)||blocked.has(owner.id))throw Error('家庭資料已變動或有儲存問題，原文保留');const previous=structuredClone(owner),next=structuredClone(owner);applyCareMove(next.f,args());next.f.updatedAt=new Date().toISOString();next.rev=(next.rev||0)+1;if(!await db.replaceUnchanged(previous,next))throw Error('另一個視窗已修改家庭，沒有搬移任何資料');snapshot();Object.assign(owner,next);pdf=null;dlg.close();render();toast(source.source?'已搬移並保存，原有目標資料未覆蓋':'已複製並保存，原始家訪保留');}catch(e){toast(e.message);}finally{busy=false;importingLegacy=false;schedule();if(dlg.open){buttons.forEach(x=>x.disabled=false);select.disabled=false;bind.disabled=false;show();}}},'primary');
- body.prepend(crmEl('p','選擇目標欄位，預覽後再確認。原有內容、旗標與歷史不會覆蓋。','muted'),select);body.append(preview,save);select.onchange=()=>{bind.checked=false;show();};bind.onchange=show;dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault();});show();dlg.showModal();
+ body.prepend(crmEl('p',direct?'放入：'+direct.title+'。確認後直接保存，不覆蓋既有內容。':'選擇目標欄位，預覽後再確認。原有內容、旗標與歷史不會覆蓋。','muted'),select);if(direct)select.hidden=true;body.append(preview,save);select.onchange=()=>{bind.checked=false;show();};bind.onchange=show;dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault();});show();dlg.showModal();
 }
 function foodLegacyMoveDialog(f,o,type){
  const owner=entry,species=Object.keys(f.groups).find(k=>f.groups[k].food[type]===o),spec=noteSpecs(f).find(s=>s.obj===o&&s.key==='item');

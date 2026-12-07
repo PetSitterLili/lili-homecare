@@ -335,3 +335,12 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 .care-food-row .care-note-actions{display:flex;justify-content:flex-end;margin-top:5px;align-items:center}
 
 .care-move-grip{touch-action:none;user-select:none;cursor:grab;padding:4px 6px;min-width:28px;color:#80748d;background:transparent;border:0;font-size:19px;line-height:1.1}.care-move-grip.dragging{cursor:grabbing;background:#e8e1ed;border-radius:5px}.care-drop-target{outline:2px solid #9d8bae;outline-offset:2px}
+
+/* Only the handle owns the gesture; ordinary text and page scrolling are unchanged. */
+.care-move-grip{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;min-height:36px;min-width:32px;flex:none}
+.care-move-read-row{display:flex;align-items:flex-start;gap:5px;min-width:0}.care-move-read-row>.care-read-value{flex:1;min-width:0}.care-move-read-row>.care-move-grip{opacity:.72}
+.care-dragging,.care-dragging *{-webkit-user-select:none;user-select:none}.care-drag-ghost{position:fixed;z-index:99999;pointer-events:none;transform:translate(-50%,-100%);width:max-content;max-width:min(72vw,270px);padding:10px 14px;border-radius:12px;background:#82718f;color:white;box-shadow:0 4px 18px #4a355b44;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.care-drag-ghost[data-over="yes"]{background:#675478}
+.care-drop-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0 2px}.care-drop-field{padding:10px 7px;min-height:36px;border:1px dashed #b4a4c2;background:#f5f1f8;border-radius:8px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.care-dragging .care-drop-eligible{outline:1px dashed #b4a4c2;outline-offset:1px;border-radius:7px}.care-dragging .care-drop-target{outline:2px solid #79618e!important;outline-offset:2px;background:#eae1f0!important}
+
+.crm-modal select[hidden],.crm-modal label[hidden]{display:none!important}
