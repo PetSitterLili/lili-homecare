@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.104';
-import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.104';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.104';
+import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.105';
+import {withoutLegacyLabel,activeFamily,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.105';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.105';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -24,16 +24,22 @@ export function leftoverText(value){
  if(/剩食/.test(raw))return raw;
  return '如有剩食，'+raw;
 }
+// Presentation only: recognize explicit group delimiters, not ordinary prose.
+export function pdfGroupedText(value){
+ return typeof value==='string'?value.replace(/｜[ \t]*位置[ \t]*[：:][ \t]*/g,'\n📍位置：').replace(/｜[ \t]*份量[ \t]*[：:][ \t]*/g,'\n份量：').replace(/^位置[ \t]*[：:][ \t]*/gm,'📍位置：'):'';
+}
+function pdfLocation(value,label='位置'){return typeof value==='string'&&value.trim()?'📍'+label+'：'+value.trim():'';}
 function careText(kind,o){
  if(o.enabled===false)return ['本次不提供'];
  const detail=clean([o.note])[0];
  const mark=(phrase)=>phrase&&'• '+phrase;
- const location=value=>value&&'📍備品在'+value;
+ const location=value=>pdfLocation(value);
  let lines=[];
  switch(kind){
   case 'dry':case 'wet':case 'snack':{
    const portion=clean([o.amount,o.unit]).join('');
-   lines=[o.bowl&&o.bowl.replace(/^餐碗[／/]碗架(?:數量、辨識與位置)?\s*[：:]\s*/,''),together(o.item,portion&&'每次份量：'+portion),location(o.location),o.water,o.supplement&&'保養品：'+o.supplement];
+   lines=[o.bowl&&o.bowl.replace(/^餐碗[／/]碗架(?:數量、辨識與位置)?\s*[：:]\s*/,''),together(pdfGroupedText(o.item),portion&&'每次份量：'+portion),location(o.location),o.water];
+   if(o.supplement?.trim())lines.push({subheading:'保養品與添加方式',body:o.supplement});
    if(o.leftover)lines.push(leftoverText(o.leftover));
    if(detail)lines.push({subheading:kind==='snack'?'注意事項':'餵食細節',body:detail});
    if(o.mix){const ratio=together(o.mixItem,o.mixAmount);lines.push(ratio?'混糧搭配為'+ratio:'需要混糧');}
@@ -41,13 +47,12 @@ function careText(kind,o){
   }
   case 'water':{
    const source=o.source&&(/^(水源|備水|使用|取用|從|請|用|不|勿|先|以)/.test(o.source)?o.source:'水源為'+o.source);
-   lines=[o.place,o.source?.trim()==='客廳水桶'&&o.care?.trim()==='換水'?'使用客廳水桶的水進行換水':(o.source&&o.care?.trim()==='換水'&&!/^(水源|備水|使用|取用|從|請|用|不|勿|先|以)/.test(o.source)?'使用'+o.source+'的水進行換水':together(source,o.care)),detail];break;
+   lines=[pdfGroupedText(o.place),o.source?.trim()==='客廳水桶'&&o.care?.trim()==='換水'?'使用客廳水桶的水進行換水':(o.source&&o.care?.trim()==='換水'&&!/^(水源|備水|使用|取用|從|請|用|不|勿|先|以)/.test(o.source)?'使用'+o.source+'的水進行換水':together(source,o.care)),detail];break;
   }
   case 'toilet':
-   lines=[o.place,o.spare&&'備品在'+o.spare,o.waste&&!routineWaste(o.waste)&&'• 垃圾處理　'+o.waste,
-    o.usual&&'平常如廁情形為'+o.usual,detail];break;
+   lines=[pdfGroupedText(o.place),pdfLocation(o.spare,'備品位置'),o.usual&&'平常如廁情形為'+o.usual,detail];break;
   case 'play':
-   lines=[o.likes,o.toys&&'玩具位置：'+o.toys,detail];break;
+   lines=[pdfGroupedText(o.likes),pdfLocation(o.toys,'玩具位置'),detail];break;
   case 'walk':
    lines=[o.time,o.tools&&'• 散步用品　'+o.tools,mark(detail),
     together(o.parts?.length&&'返家後需整理'+o.parts.join('、'),o.returnNote)];break;
@@ -104,7 +109,12 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
  let ctx,c,y,cover=true,serviceTheme=false;
  function font(size,bold){return (bold?'700 ':'400 ')+size+'px '+(bold?serif:sans);}
  function text(str,x,baseline,size=15,bold=false,color=ink){
-  ctx.font=font(size,bold);ctx.fillStyle=color;ctx.fillText(str,x,baseline);drawnText.push(String(str));
+  ctx.font=font(size,bold);ctx.fillStyle=color;
+  if(String(str).startsWith('📍')&&typeof ctx.bezierCurveTo==='function'&&typeof ctx.arc==='function'){
+   const cx=x+7,top=baseline-13;ctx.beginPath();ctx.moveTo(cx,baseline);ctx.bezierCurveTo(cx-3,baseline-4,cx-6,baseline-6,cx-6,top+5);ctx.bezierCurveTo(cx-6,top-3,cx+6,top-3,cx+6,top+5);ctx.bezierCurveTo(cx+6,baseline-6,cx+3,baseline-4,cx,baseline);ctx.fill();
+   ctx.beginPath();ctx.arc(cx,top+4,2,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.fillStyle=color;ctx.fillText(String(str).slice('📍'.length),x+17,baseline);
+  }else ctx.fillText(str,x,baseline);
+  drawnText.push(String(str));
  }
  function wrap(value,width,size=15,bold=false){
   ctx.font=font(size,bold);
@@ -112,7 +122,7 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
   for(const paragraph of String(withoutLegacyLabel(String(value))).split(/\r?\n/)){
    let row='';
    for(const ch of paragraph){
-    if(row && ctx.measureText(row+ch).width>width){
+    if(row && ((row+ch).startsWith('📍')?17+ctx.measureText((row+ch).slice('📍'.length)).width:ctx.measureText(row+ch).width)>width){
      if(/^[，。！？、；：）】」』》…,.!?;:)]$/.test(ch)&&row.length>1){const tail=Array.from(row).pop();out.push(row.slice(0,-tail.length));row=tail;}
      else if(/[（【「『《(]$/.test(row)&&row.length>1){out.push(row.slice(0,-1));row=row.slice(-1);}
      else{out.push(row);row='';}
@@ -255,6 +265,7 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
    const lines=block?careText(key,g[key]):[];
    if(key==='toilet'&&kind==='cat')lines.push({note:'爸爸媽媽出門前記得幫寶貝補足量的貓砂，讓他們更舒適上廁所喔！'});
    if(lines.length)other.push([species+title,lines]);
+  if(key==='toilet'&&g.toilet.enabled!==false&&g.toilet.waste?.trim())other.push([species+'垃圾處理',[g.toilet.waste]]);
   }
  }
  if(f.environment)other.push(['舒適空間控制與電器使用',[f.environment]]);
