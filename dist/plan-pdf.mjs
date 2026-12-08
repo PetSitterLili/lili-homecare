@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.111';
-import {withoutLegacyLabel,activeFamily,petHealthLines,healthNoteText,washPresence,washLegacyRemark,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.111';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.111';
+import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.112';
+import {withoutLegacyLabel,activeFamily,petHealthLines,healthNoteText,washPresence,washLegacyRemark,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.112';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.112';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -70,7 +70,9 @@ function washLines(wash){
   if(!status&&!feature&&!location&&!remark&&!old&&!oldRemark)continue;
   const legacy=old&&old!==feature&&old!==location?old:'';
   // Explicit new location only; the old mixed field is not automatically a location.
-  const details=[feature&&name+'：'+feature,location&&pdfLocation(location,name+'位置'),remark,legacy&&name+'：'+legacy,oldRemark&&oldRemark!==remark?oldRemark:''].filter(Boolean);
+  // Keep the item identifiable even when only its location is recorded.
+  const where=location&&pdfLocation(location.replace(/^(?:📍[ \t]*)?(?:寵物)?(?:菜瓜布|洗碗精)?位置[ \t]*[：:][ \t]*/, ''));
+  const details=[feature?name+'：'+feature:where?name:'',where,remark,legacy&&name+'：'+legacy,oldRemark&&oldRemark!==remark?oldRemark:''].filter(Boolean);
   if(details.length)output.push(...details);else if(status==='有')output.push('有寵物'+name+'。');
  }
  if(clean([wash.note]).length)output.push(sentence(wash.note));

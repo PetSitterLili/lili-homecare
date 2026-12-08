@@ -35,6 +35,8 @@ test('washing supplies explicit yes/no, independent feature/location, legacy pre
  const f=f0(),w=f.groups.cat.wash;Object.assign(w,{spongePresence:'有',spongeFeature:'黃色花形',spongeLocation:'流理台掛著',spongeRemark:'與人共用',soapPresence:'無',soapFeature:'保留的舊品牌',soapLocation:'保留的舊位置'});
  assert.equal(washPresence(w,'sponge'),'有');assert.equal(washPresence(w,'soap'),'無');assert.equal(washPresence({soap:'與人共用'},'soap'),'有');assert.equal(washPresence({},'soap'),'');assert.equal(washPresence({soap:'不使用'},'soap'),'');
  globalThis.Image=class{width=360;height=341;async decode(){}};globalThis.document={fonts:{load:async()=>[],ready:Promise.resolve()},createElement(){const ctx={font:'',scale(){},fillRect(){},beginPath(){},roundRect(){},fill(){},drawImage(){},measureText(s){return {width:[...s].length*7};},fillText(){}};return {getContext:()=>ctx,toDataURL:()=> 'data:image/jpeg;base64,AA=='};}};
- const before=JSON.stringify(f),d=(await buildPDF(f)).drawnText.join('');for(const x of ['菜瓜布：黃色花形','📍菜瓜布位置：流理台掛著','與人共用','沒有寵物洗碗精。'])assert.ok(d.includes(x),x);for(const x of ['有寵物菜瓜布','保留的舊品牌','保留的舊位置'])assert.ok(!d.includes(x),x);assert.equal(JSON.stringify(f),before);
- w.soapPresence='有';const d2=(await buildPDF(f)).drawnText.join('');assert.ok(d2.includes('保留的舊品牌'));assert.ok(d2.includes('📍洗碗精位置：保留的舊位置'));
+ const before=JSON.stringify(f),d=(await buildPDF(f)).drawnText.join('');for(const x of ['菜瓜布：黃色花形','📍位置：流理台掛著','與人共用','沒有寵物洗碗精。'])assert.ok(d.includes(x),x);for(const x of ['有寵物菜瓜布','保留的舊品牌','保留的舊位置'])assert.ok(!d.includes(x),x);assert.equal(JSON.stringify(f),before);
+ w.soapPresence='有';const d2=(await buildPDF(f)).drawnText.join('');assert.ok(d2.includes('保留的舊品牌'));assert.ok(d2.includes('📍位置：保留的舊位置'));assert.ok(!d2.includes('洗碗精位置：'));assert.ok(!d2.includes('菜瓜布位置：'));
+ w.spongeLocation='📍菜瓜布位置：流理台掛著';w.soapLocation='洗碗精位置:水槽旁';w.soapFeature='';
+ const d3=(await buildPDF(f)).drawnText.join('');assert.ok(d3.includes('洗碗精📍位置：水槽旁'));assert.ok(d3.includes('📍位置：流理台掛著'));assert.ok(!d3.includes('菜瓜布位置：'));assert.ok(!d3.includes('洗碗精位置：'));
 });
