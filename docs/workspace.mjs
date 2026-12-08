@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.112';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.112';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.112';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.112';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.112';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.113';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.113';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.113';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.113';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.113';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.112';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.112';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.112';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.112';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.112';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.113';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.113';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.113';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.113';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.113';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -147,15 +147,15 @@ function splitCareNote(rows,row,value,position,id){
 document.addEventListener('click',e=>{if(!e.target.closest?.('.care-note-flag-group'))document.querySelectorAll('.care-note-menu').forEach(m=>{m.hidden=true;m.parentElement.querySelector('.care-note-arrow')?.setAttribute('aria-expanded','false');});});
 document.addEventListener('toggle',e=>{if(e.target instanceof HTMLDetailsElement&&e.target.open)requestAnimationFrame(()=>e.target.querySelectorAll('.care-note-body textarea').forEach(resizeCareNote));},true);
 window.addEventListener('resize',()=>document.querySelectorAll('.care-note-body textarea').forEach(resizeCareNote));
-function careNoteField(spec,label,placeholder,{layout='',fixed=false}={}){
+function careNoteField(spec,label,placeholder,{layout='',fixed=false,hideHead=false,allowAdd=true,ensureActive=false,onSave=null}={}){
  const f=entry.f,wrap=document.createElement('div');wrap.className='field care-note-field';if(!spec.scratch)wrap.dataset.careMoveTarget=careMoveRef(spec);else wrap.classList.add('visit-whiteboard-notes');
- const head=document.createElement('div');head.className='fieldhead';const title=document.createElement('span');labelText(title,label);head.append(title);wrap.append(head);
+ const head=document.createElement('div');head.className='fieldhead';const title=document.createElement('span');labelText(title,label);head.append(title);if(!hideHead)wrap.append(head);
  const list=document.createElement('div');list.className='care-note-list';wrap.append(list);
  let rows=noteRows(spec);
  // An empty initial row is only persisted if the user interacts with it.
  const blank=()=>({id:crypto.randomUUID(),text:'',flag:false,temp:!!spec.periodOnly,cycle:spec.periodOnly?noteCycle(f):'',closed:false,...(layout?{layout,parts:Object.fromEntries(careRowLayouts[layout].map(([key])=>[key,'']))}:{})});
- if(!rows.length)rows=[blank()];
- const save=()=>{writeNoteRows(spec,rows);dirty();};
+ if(!rows.length||ensureActive&&!rows.some(r=>noteActive(f,r)))rows.push(blank());
+ const save=()=>{writeNoteRows(spec,rows);if(onSave)onSave();dirty();};
  const resize=resizeCareNote;
  const draw=(focus,caret=null)=>{
   let focusInput=null;list.replaceChildren();
@@ -219,7 +219,7 @@ function careNoteField(spec,label,placeholder,{layout='',fixed=false}={}){
   }
   if(focusInput){resize(focusInput);focusInput.focus({preventScroll:true});if(caret!==null){focusInput.setSelectionRange(caret,caret);requestAnimationFrame(()=>{if(focusInput.isConnected&&document.activeElement===focusInput)focusInput.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});});}}
  };
- if(!fixed){const add=button(layout?'＋ 新增一組':'＋ 新增一項',()=>{if(spec.scratch&&rows.length>=500)return toast('小白板已達500項，請先整理');const n=blank();rows.push(n);draw(n.id);},'care-note-add');add.title=layout?'新增一組相互對應的資料':'Enter 拆成下一項・Shift + Enter 在同項換行';wrap.append(add);}draw();return wrap;
+ if(!fixed&&allowAdd){const add=button(layout?'＋ 新增一組':'＋ 新增一項',()=>{if(spec.scratch&&rows.length>=500)return toast('小白板已達500項，請先整理');const n=blank();rows.push(n);draw(n.id);},'care-note-add');add.title=layout?'新增一組相互對應的資料':'Enter 拆成下一項・Shift + Enter 在同項換行';wrap.append(add);}draw();return wrap;
 }
 
 function check(label,checked,fn){const l=document.createElement('label');l.className='check';const i=document.createElement('input');i.type='checkbox';i.checked=checked;i.onchange=()=>fn(i.checked);l.append(i);labelText(l,label);return l;}
@@ -412,7 +412,7 @@ function careMoveGrip(f,spec,row){
   for(const s of moveCareTargets(f)){
    const ref=careMoveRef(s);if(ref===source.source)continue;
    // Legacy buckets remain sources, not new drag destinations.
-   if(s.key==='health'||s.prefix.endsWith('-health')||['spongePlace','soapPlace'].includes(s.key))continue;
+   if(s.key==='health'||s.prefix.endsWith('-health')||['spongePlace','soapPlace','currentObservation'].includes(s.key))continue;
    try{planCareMove(f,{...source,target:ref,bindCurrent:true});g.allowed.set(ref,s);}catch{}
   }
   if(!g.allowed.size)return;
@@ -452,7 +452,7 @@ function careMoveGrip(f,spec,row){
 }
 function careMoveDialog(f,source,targetRef=''){
  const owner=entry,revision=owner?.rev;if(owner?.f!==f)return;
- const body=crmEl('div','','care-structured-stack'),dlg=crmDialog(source.source?'搬移照護備註':'複製原有備註',body),select=crmEl('select'),preview=crmEl('div'),choices=moveCareTargets(f).filter(s=>careMoveRef(s)!==source.source),newId=crypto.randomUUID();
+ const body=crmEl('div','','care-structured-stack'),dlg=crmDialog(source.source?'搬移照護備註':'複製原有備註',body),select=crmEl('select'),preview=crmEl('div'),choices=moveCareTargets(f).filter(s=>careMoveRef(s)!==source.source&&s.key!=='currentObservation'),newId=crypto.randomUUID();
  select.setAttribute('aria-label','搬移到哪個照護欄位');const placeholder=crmEl('option','請選擇目標欄位');placeholder.value='';select.append(placeholder);
  for(const s of choices){const op=crmEl('option',s.title);op.value=careMoveRef(s);select.append(op);}
  const direct=choices.find(s=>careMoveRef(s)===targetRef);if(direct)select.value=targetRef;
@@ -541,6 +541,36 @@ function mediaAvoidanceEditor(f,body){
  select.onchange=()=>{const val=select.value;select.value='';if(!val)return;if(val==='custom'){refresh(true);return;}try{snapshot();if(addMediaAvoidance(f,val,crypto.randomUUID())){dirty();refresh();}else toast('已加入此避拍項目');}catch(e){toast(e.message);}};
  host.append(crmEl('label','避拍項目（選填）'),select,notes);body.append(host);refresh();
 }
+function renderPetHealth(f,p,body,editing){
+ const panel=crmEl('div','','pet-health-simple');panel.append(heading('健康照護'));
+ const sectionFor=(title)=>{const b=crmEl('div','','pet-health-part');b.append(crmEl('strong',title));panel.append(b);return b;};
+ const long=sectionFor('平時健康與照護'),current=sectionFor('這次照護交代');
+ const spec=k=>noteSpecs(f).find(s=>s.obj===p&&s.key===k);
+ const existingObservation=noteRows(spec('currentObservation')).some(r=>r.text.trim());
+ const oldStatus=currentHealthStatus(f,p);
+ const longText=petHealthText(f,p,'longHealthNote'),hasCurrent=currentHealthHasText(f,p);
+ if(editing){
+  const health=button('健康寶寶',()=>{snapshot();setHealthShortcut(f,p,'healthy');dirty();refresh();},'health-shortcut');
+  const none=button('本次無額外需求',()=>{if(currentHealthHasText(f,p))return toast('已有這次照護交代，請先核對或結束該項，不會刪除原文');snapshot();setHealthShortcut(f,p,'none');dirty();refresh();},'health-shortcut');
+  const hint=crmEl('small','','muted');
+  function refresh(){health.setAttribute('aria-pressed',String(p.longHealthStatus==='健康寶寶'));none.setAttribute('aria-pressed',String(currentHealthStatus(f,p)==='無需處置'));none.disabled=currentHealthHasText(f,p);hint.textContent=currentHealthHasText(f,p)&&currentHealthStatus(f,p)==='無需處置'?'原有「無額外需求」與已填交代不同，請核對。':p.currentHealthStatus&&!currentHealthStatus(f,p)?'上期已留存，這次請重新確認。':'';hint.hidden=!hint.textContent;}
+  const update=k=>()=>{refreshHealthAfterEdit(f,spec(k));refresh();};
+  long.append(health,careNoteField(spec('longHealthNote'),'平時健康與照護','例如：容易過敏、眼周清潔習慣',{hideHead:true,onSave:update('longHealthNote')}));
+  current.append(none,careNoteField(spec('currentTreatment'),'這次照護交代','例如：每天點眼藥、留意食慾（直接填寫）',{hideHead:true,ensureActive:true,onSave:update('currentTreatment')}));
+  if(existingObservation){current.append(crmEl('small','既有觀察紀錄（仍可編輯）','muted'),careNoteField(spec('currentObservation'),'既有觀察紀錄','',{hideHead:true,allowAdd:false,onSave:update('currentObservation')}));}
+  current.append(hint);refresh();
+ }else{
+  if(p.longHealthStatus==='健康寶寶')long.append(crmEl('p','健康寶寶','care-read-value'));
+  careReadFields(f,p,[['longHealthNote','']],long);
+  if(!longText&&p.longHealthStatus!=='健康寶寶')long.append(crmEl('small','尚未確認','muted'));
+  careReadFields(f,p,[['currentTreatment',''],['currentObservation','']],current);
+  if(!hasCurrent)current.append(crmEl('p',oldStatus==='無需處置'?'本次無額外需求':'尚未確認','care-read-value'));
+  else if(oldStatus==='無需處置')current.append(crmEl('small','原有「無額外需求」與已填交代不同，請核對。','issue'));
+  if(p.currentHealthStatus&&!oldStatus)current.append(crmEl('small','上期已留存，這次請重新確認。','muted'));
+ }
+ if(hasCareText(p,'health')){const old=section('原有健康備註（待整理）',false);if(editing)old.body.append(field(p,'health','原有紀錄',{long:true}));else careReadFields(f,p,[['health','原有紀錄']],old.body,{inactive:true});panel.append(old.e);}
+ body.append(panel);
+}
 function renderEdit(content){const f=entry.f;
 content.append(visitWhiteboard(f));
 const issues=warnings(f);const focus=crmEl('div','','panel');focus.append(heading('本次照護重點'));if(issues.length){const pending=section('待確認事項（'+issues.length+'）',false);for(const t of issues)pending.body.append(crmEl('div',t,'issue'));focus.append(pending.e);}const flagged=tasks(f);if(flagged.length){for(const t of flagged){const item=crmEl('div','','care-read-field');item.append(crmEl('small',t.title,'care-read-label'),crmEl('p',t.detail,'care-read-value'));focus.append(item);}}else focus.append(crmEl('p','目前無已標記的個別複核事項。','muted'));content.append(focus);
@@ -568,8 +598,7 @@ const group=f.groups[kind];
 
 const petDefs=[['name','名字'],['identity','辨識介紹（花色／品種等）'],['personality','個性、喜好與禁忌'],['area','活動／躲藏位置'],['age','年齡'],['sex','性別／稱呼'],['neuter','結紮狀態'],['intro','自由補充的完整介紹']];
 const petnav=crmEl('div','','petnav');group.pets.forEach((p,i)=>petnav.append(button(p.name||'毛寶 '+(i+1),()=>{petIndex=i;editingCareBlock='';render();},petIndex===i?'active':'')));petnav.append(button('新增一位毛寶',()=>{snapshot();group.pets.push({id:crypto.randomUUID(),name:''});petIndex=group.pets.length-1;editingCareBlock=f.id+'|'+kind+'-pet-'+group.pets[petIndex].id;dirty();render();}));content.append(petnav);
-if(group.pets.length){petIndex=Math.min(petIndex,group.pets.length-1);const p=group.pets[petIndex];careBlock(content,f,kind+'-pet-'+(p.id||petIndex),(p.name||'毛寶')+'的小檔案','pet',body=>{careReadFields(f,p,petDefs,body);const health=crmEl('div','','care-read-field');health.append(crmEl('small','平時健康狀況','care-read-label'),crmEl('p',longHealthLabel(p.longHealthStatus),'care-read-value'));body.append(health);careReadFields(f,p,[petHealthFields[0]],body);const current=crmEl('div','','care-read-field');current.append(crmEl('small','這次的健康照護','care-read-label'),crmEl('p',currentHealthLabel(currentHealthStatus(f,p)),'care-read-value'));body.append(current);if(p.currentHealthStatus&&!currentHealthStatus(f,p))body.append(crmEl('small','上期：'+currentHealthLabel(p.currentHealthStatus)+'（請重新確認）','care-read-state'));careReadFields(f,p,petHealthVisibleFields(f,p),body);if(hasCareText(p,'health')){const old=section('原有健康備註（待整理）',false);careReadFields(f,p,[['health','原有紀錄']],old.body,{inactive:true});body.append(old.e);}},body=>{const g=grid();for(const[k,l]of petDefs)g.append(field(p,k,l,{long:k==='intro'}));const long=field(p,'longHealthStatus','平時健康狀況',{options:longHealthOptions.filter(v=>v!=='尚未確認')});for(const opt of long.querySelector('select').options)opt.textContent=longHealthLabel(opt.value);body.append(g,heading('健康照護'),long,field(p,'longHealthNote',petHealthFields[0][1]+'（選填）',{long:true,placeholder:'平常的身體狀況、過敏或照護時的小提醒'}));
- const status=document.createElement('select');status.setAttribute('aria-label','這次的健康照護');for(const value of ['待確認',...currentHealthOptions.filter(v=>v!=='待確認')]){const opt=document.createElement('option');opt.value=value;opt.textContent=currentHealthLabel(value);status.append(opt);}status.value=currentHealthStatus(f,p)||'待確認';const statusWrap=crmEl('label','','field');statusWrap.append(crmEl('span','這次有沒有額外需要協助或留意的地方？'),status);const currentFields=crmEl('div','','care-edit-grid');const oldStatus=crmEl('small','','muted');const updateHealthFields=()=>{oldStatus.textContent=p.currentHealthStatus&&!currentHealthStatus(f,p)?'上期：'+currentHealthLabel(p.currentHealthStatus)+'（請重新確認）':'';oldStatus.hidden=!oldStatus.textContent;currentFields.replaceChildren();for(const [k,l] of petHealthVisibleFields(f,p))currentFields.append(field(p,k,l,{long:true}));};status.onchange=()=>{snapshot();setCurrentHealthStatus(f,p,status.value);dirty();updateHealthFields();};body.append(statusWrap,oldStatus,currentFields);updateHealthFields();if(hasCareText(p,'health')){const old=section('原有健康備註（待整理）',false);old.body.append(field(p,'health','原有紀錄',{long:true}));body.append(old.e);}body.append(button('刪除這位毛寶',async()=>{if(await confirmAction('刪除這位毛寶？','只移除此毛寶的個別檔案，共用照護流程仍保留。','確認刪除')){snapshot();group.pets.splice(petIndex,1);petIndex=0;editingCareBlock='';dirty();render();}}));});}
+if(group.pets.length){petIndex=Math.min(petIndex,group.pets.length-1);const p=group.pets[petIndex];careBlock(content,f,kind+'-pet-'+(p.id||petIndex),(p.name||'毛寶')+'的小檔案','pet',body=>{careReadFields(f,p,petDefs,body);renderPetHealth(f,p,body,false);},body=>{const g=grid();for(const[k,l]of petDefs)g.append(field(p,k,l,{long:k==='intro'}));body.append(g);renderPetHealth(f,p,body,true);body.append(button('刪除這位毛寶',async()=>{if(await confirmAction('刪除這位毛寶？','只移除此毛寶的個別檔案，共用照護流程仍保留。','確認刪除')){snapshot();group.pets.splice(petIndex,1);petIndex=0;editingCareBlock='';dirty();render();}}));});}
 careBlock(content,f,'hospital','習慣去的動物醫院','health',body=>careReadFields(f,f,[['hospital','動物醫院']],body),body=>body.append(field(f,'hospital','動物醫院',{long:true})));
 if(group.health.status||hasCareText(group.health,'note')){const old=section('原有共用健康備註（待整理）',false);careBlock(old.body,f,kind+'-health','原有照護備註','health',body=>careReadFields(f,group.health,[['status','原有狀態'],['note','原有紀錄']],body,{inactive:true}),body=>{body.append(field(group.health,'status','原有狀態',{options:['目前無需處置','需要處置','觀察即可','待家長提供']}),field(group.health,'note','原有紀錄',{long:true}));});if(editingCareBlock===f.id+'|'+kind+'-health')old.e.open=true;content.append(old.e);}
 for(const type of ['dry','wet','snack','water','wash','play','toilet','walk']){

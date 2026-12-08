@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.112';
-import {withoutLegacyLabel,activeFamily,petHealthLines,healthNoteText,washPresence,washLegacyRemark,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.112';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.112';
+import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.113';
+import {withoutLegacyLabel,activeFamily,petHealthLines,healthNoteText,washPresence,washLegacyRemark,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.113';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.113';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';

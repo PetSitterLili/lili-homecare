@@ -34,7 +34,7 @@ test('PDF groups each pet under one name, keeps legacy text and omits expired tr
  try{const f=fresh();f.name='樣本';const p={id:'p',name:'姆姆',health:'舊資料',longHealthStatus:'健康寶寶',longHealthNote:'長期觀察'};f.groups.cat.pets.push(p);f.booking.dates='2026/12/10';setCurrentHealthStatus(f,p,'需要處置');
  const s=noteSpecs(f).find(s=>s.key==='currentTreatment');writeNoteRows(s,[{id:'t',text:'限定本期用藥',flag:true,temp:true,cycle:noteCycle(f),closed:false}]);
  f.hospital='樣本醫院';const before=JSON.stringify(f);let d=(await buildPDF(f)).drawnText.join('\n');
- for(const t of ['健康與照護提醒','健康寶寶','本次需協助','限定本期用藥','原有照護備註','舊資料','樣本醫院'])assert.ok(d.includes(t),t);
+ for(const t of ['健康與照護提醒','健康寶寶','本次照護','限定本期用藥','原有照護備註','舊資料','樣本醫院'])assert.ok(d.includes(t),t);
  for(const forbidden of ['長期健康概況','有長期健康狀況','本期醫療處置','尚未分類','姆姆｜'])assert.ok(!d.includes(forbidden),forbidden);assert.equal(JSON.stringify(f),before);f.booking.dates='2026/12/11';d=(await buildPDF(f)).drawnText.join('\n');assert.ok(!d.includes('限定本期用藥'));assert.ok(!d.includes('需要處置'));
  }finally{globalThis.Image=oldI;globalThis.document=oldD;}
 });
@@ -62,4 +62,20 @@ test('neutral health labels, conditional fields, retained instructions, and nond
  assert.ok(!d.includes('本次無額外照護需求'));assert.equal(JSON.stringify(f),before);
  f.booking.dates='2026/12/11';const after=(await buildPDF(f)).drawnText.join('');assert.ok(!after.includes('按約定協助點藥'));assert.ok(petHealthVisibleFields(f,p).some(([k])=>k==='currentTreatment'));
  }finally{globalThis.Image=oldI;globalThis.document=oldD;}
+});
+
+test('direct notes need no prior selection; explicit none cannot hide active or expired instructions',async()=>{
+ const {refreshHealthAfterEdit,setHealthShortcut,currentHealthHasText,careMoveRef,applyCareMove,whiteboardSpec}=await import('../docs/workspace-model.mjs');
+ const f=fresh(),p={id:'p',name:'姆姆'};f.groups.cat.pets.push(p);f.booking.dates='2026/12/10';
+ const find=k=>noteSpecs(f).find(s=>s.obj===p&&s.key===k);
+ const row=(id,text,temp=false,cycle='')=>({id,text,flag:true,temp,cycle,closed:false});
+ assert.equal(setHealthShortcut(f,p,'healthy'),true);assert.equal(p.longHealthStatus,'健康寶寶');
+ writeNoteRows(find('longHealthNote'),[row('l','平時眼周需留意')]);refreshHealthAfterEdit(f,find('longHealthNote'));assert.equal(p.longHealthStatus,'健康寶寶');
+ assert.equal(setHealthShortcut(f,p,'none'),true);assert.equal(currentHealthStatus(f,p),'無需處置');
+ writeNoteRows(find('currentTreatment'),[row('t','每日依醫囑點藥',true,noteCycle(f))]);refreshHealthAfterEdit(f,find('currentTreatment'));
+ assert.equal(currentHealthStatus(f,p),'需要處置');assert.equal(setHealthShortcut(f,p,'none'),false);assert.ok(tasks(f).some(t=>t.detail==='每日依醫囑點藥'));
+ f.booking.dates='2026/12/11';assert.equal(currentHealthHasText(f,p),false);assert.equal(setHealthShortcut(f,p,'none'),true);assert.ok(!tasks(f).some(t=>t.detail==='每日依醫囑點藥'));assert.equal(noteRows(find('currentTreatment'))[0].text,'每日依醫囑點藥');
+ const board=whiteboardSpec(f);writeNoteRows(board,[{...row('b','觀察食慾'),flag:false}]);applyCareMove(f,{source:careMoveRef(board),rowId:'b',target:careMoveRef(find('currentTreatment')),bindCurrent:true});
+ assert.equal(currentHealthStatus(f,p),'需要處置');assert.equal(currentHealthHasText(f,p),true);assert.equal(noteRows(find('currentTreatment')).length,2);
+ assert.equal(activeFamily(f).groups.cat.pets[0].currentTreatment,'觀察食慾');assert.ok(!warnings(f).some(w=>w.includes('本期健康照護待確認')));
 });
