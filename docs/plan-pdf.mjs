@@ -1,6 +1,6 @@
-import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.113';
-import {withoutLegacyLabel,activeFamily,petHealthLines,healthNoteText,washPresence,washLegacyRemark,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.113';
-import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.113';
+import {quoteLines,overtimeText,readRates,defaultRates,money} from './quote.mjs?v=2.0.1126.114';
+import {withoutLegacyLabel,activeFamily,petHealthLines,healthNoteText,washPresence,washLegacyRemark,filename,careBlocks,serviceName,bookingLines,bookingSegments,readLineReservations,mergeDisplayPeriods} from './workspace-model.mjs?v=2.0.1126.114';
+import {brandDefaults,links,palette} from './brand.mjs?v=2.0.1126.114';
 const W=794,H=1123,M=38,B=1060,inner=W-2*M;
 const clean=values=>values.filter(x=>typeof x==='string'&&x.trim()).map(withoutLegacyLabel).filter(Boolean);
 const sentence=value=>/[。！？.!?]$/.test(value.trim())?value.trim():value.trim()+'。';
@@ -262,7 +262,7 @@ export async function buildPDF(f,brand=brandDefaults,{includeBooking=true,coverU
     if(status)oldNotes.push(status);
     if(oldNotes.length)petLines.push({subheading:speciesLabel(kind)+'原有照護備註（待確認）',body:oldNotes.join('\n')});
     return petLines;
-   }),...(f.hospital?[{subheading:'習慣去的動物醫院',body:f.hospital}]:[])]]
+   }),...(f.hospital?[{subheading:'習慣去的動物醫院',body:f.hospital}]:[]),...(f.carrierLocation?.trim()||f.carrierNote?.trim()?[{subheading:'外出提籠',body:[pdfLocation(f.carrierLocation),f.carrierNote].filter(Boolean).join('\n')}]:[])]]
  ].filter(([,ls])=>ls.length);
  if(basics.length){section(includeBooking?'本期安排與照護重點':'居家安全與照護重點',firstRowHeight(basics,true));row(basics,true);}if(includeBooking&&!readLineReservations(f).some(r=>r.state==='confirmed')){const q=quoteLines(f);if(q.length)row([['本次照護費用',q]]);const ot=overtimeText(f.booking);if(ot)row([['加時照護費用',[{note:ot}]]]);}
  const pets=Object.entries(f.groups).flatMap(([kind,g])=>g.pets.map(p=>[speciesLabel(kind)+(p.name||'毛寶'),petStory(p)]));
