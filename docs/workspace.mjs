@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.115';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.115';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.115';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.115';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.115';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.116';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.116';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.116';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.116';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.116';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.115';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.115';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.115';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.115';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.115';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.116';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.116';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.116';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.116';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.116';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -105,9 +105,101 @@ const currentViewKey=()=>entry?'family:'+entry.id+':'+view:'directory:'+archiveV
 function capturePosition(){const areas={};for(const id of ['recentFamilyItems','main','content']){const el=$(id);if(el)areas[id]=[el.scrollLeft,el.scrollTop];}return {x:window.scrollX,y:window.scrollY,areas};}
 function restorePosition(pos){if(!pos)return;for(const [id,[left,top]] of Object.entries(pos.areas||{})){const el=$(id);if(el){el.scrollLeft=left;el.scrollTop=top;}}if(window.scrollX!==pos.x||window.scrollY!==pos.y)window.scrollTo({left:pos.x,top:pos.y,behavior:'instant'});}
 function detailKeys(root){const counts=new Map(),keys=new Map();for(const el of root.querySelectorAll('details')){const parent=el.parentElement?.closest('details'),title=el.querySelector(':scope > summary')?.textContent||'',base=JSON.stringify([keys.get(parent)||'',title]),count=counts.get(base)||0;counts.set(base,count+1);keys.set(el,base+':'+count);}return keys;}
-function captureView(){const details=new Map();for(const [el,key] of detailKeys($('main')))details.set(key,el.open);return {...capturePosition(),details};}
-function restoreView(pos){if(!pos)return;for(const [el,key] of detailKeys($('main')))if(pos.details?.has(key))el.open=pos.details.get(key);$('main').querySelectorAll('.care-note-body textarea').forEach(t=>{if(t.getClientRects().length)resizeCareNote(t);});restorePosition(pos);}
+function captureView(){const details=new Map();for(const [el,key] of detailKeys($('main')))details.set(key,el.open);const directoryScroll=renderedViewKey.startsWith('directory:')?Array.from($('families').children,el=>el.scrollTop):null;return {...capturePosition(),details,directoryScroll};}
+function restoreView(pos){if(!pos)return;for(const [el,key] of detailKeys($('main')))if(pos.details?.has(key))el.open=pos.details.get(key);$('main').querySelectorAll('.care-note-body textarea').forEach(t=>{if(t.getClientRects().length)resizeCareNote(t);});if(!entry&&pos.directoryScroll){Array.from($('families').children).forEach((el,i)=>{el.scrollTop=pos.directoryScroll[i]||0;});alignFamilyPage();}restorePosition(pos);}
 function keepDialogPosition(d){const show=d.showModal.bind(d),close=d.close.bind(d);let before=null,key=null;d.showModal=()=>{if(!d.open){before=capturePosition();key=currentViewKey();}return show();};d.close=(...args)=>{const wasOpen=d.open;const result=close(...args);if(wasOpen&&key===currentViewKey())restorePosition(before);return result;};return d;}
+// One same-document history entry protects the CRM's internal navigation.
+// Keep customer data and draft contents out of history.state and the URL.
+const navTag='lili-crm-nav-v1';
+let navFamilyId=null,navViews=[],navLastView='service',navApplying=false,navRetiring=false,navBusy=false,navSyncTimer;
+const navDialogs=[],navTouched=new WeakSet(),navWired=new WeakSet();
+const navState=()=>history.state?.[navTag];
+function navOpenDialogs(){return navDialogs.filter(d=>d.isConnected&&d.open);}
+function navHasContext(){return !!entry||archiveView||navOpenDialogs().length>0;}
+function navArm(){
+ if(navState()!=='inside')history.pushState({[navTag]:'inside'},'');
+}
+function navSync(){
+ if(navRetiring||navBusy)return;
+ try{
+  if(navHasContext())navArm();
+  else if(navState()==='inside'){navRetiring=true;history.back();}
+  else if(navState()!=='root')history.replaceState({[navTag]:'root'},'');
+ }catch(e){navRetiring=false;console.warn('CRM navigation:',e.message);}
+}
+function navSchedule(){clearTimeout(navSyncTimer);navSyncTimer=setTimeout(navSync,0);}
+function navTrackView(){
+ const id=entry?.id||null;
+ if(id!==navFamilyId){navFamilyId=id;navViews=[];}
+ else if(id&&view!==navLastView&&!navApplying){navViews.push(navLastView);if(navViews.length>30)navViews.shift();}
+ navLastView=view;navSync();
+}
+function navProtectedDialog(d){return d.id!=='confirm'&&d.id!=='appMenu'&&d.id!=='lightbox'&&!d.querySelector('.sync-detail');}
+function navAskDiscard(d){
+ if(d.id==='confirm')return true;
+ if(photoBusy||importingLegacy||connecting||[...pending.values()].some(Boolean)){toast('資料正在處理或保存，請完成後再返回。');return false;}
+ return !navProtectedDialog(d)||!navTouched.has(d)||window.confirm('這個視窗有尚未確認的操作或填寫內容。要放棄本次輸入並返回嗎？');
+}
+function navWireDialogs(){
+ const proto=HTMLDialogElement.prototype,show=proto.showModal,close=proto.close;
+ proto.showModal=function(...args){
+  const was=this.open,result=show.apply(this,args);
+  if(!was&&this.open){
+   const i=navDialogs.indexOf(this);if(i!==-1)navDialogs.splice(i,1);
+   navDialogs.push(this);navTouched.delete(this);
+   if(!navWired.has(this)){
+    navWired.add(this);
+    this.addEventListener('close',()=>{if(!this.open){const i=navDialogs.indexOf(this);if(i!==-1)navDialogs.splice(i,1);navSchedule();}});
+   }
+   navSync();
+  }
+  return result;
+ };
+ proto.close=function(...args){const result=close.apply(this,args);navSchedule();return result;};
+ const touch=e=>{const d=e.target?.closest?.('dialog[open]');if(d&&navProtectedDialog(d))navTouched.add(d);};
+ document.addEventListener('input',touch,true);
+ document.addEventListener('change',touch,true);
+ document.addEventListener('click',e=>{
+  const b=e.target?.closest?.('button');
+  if(b&&!b.matches('.dialog-close-x,.filter-close,#menuClose,#closePhoto,#cancelConfirm')&&!/^(關閉|取消|×)/.test(b.textContent.trim()))touch(e);
+ },true);
+ // Android may dispatch a native cancel event rather than popstate for a modal.
+ document.addEventListener('cancel',e=>{const d=e.target;if(d instanceof HTMLDialogElement&&!navAskDiscard(d)){e.preventDefault();e.stopImmediatePropagation();}},true);
+}
+async function navBack(e){
+ if(e.state?.[navTag]!=='root'){
+  if(e.state?.[navTag]==='inside'&&!navHasContext())navSchedule();
+  return;
+ }
+ if(navRetiring){navRetiring=false;navSync();return;}
+ if(!navHasContext())return;
+ // Keep the guard while the back action is resolved; a second Back cannot bypass a draft.
+ try{navArm();}catch(err){console.warn('CRM navigation:',err.message);return;}
+ if(navBusy)return;
+ navBusy=true;
+ try{
+  const d=navOpenDialogs().at(-1);
+  if(d){
+   // Dispatch the existing cancel handlers too (confirmation promises and busy guards).
+   const allowed=d.dispatchEvent(new Event('cancel',{cancelable:true}));
+   if(allowed&&d.open)d.close();
+   return;
+  }
+  if(photoBusy||importingLegacy||connecting){toast('資料正在處理，請完成後再返回。');return;}
+  document.activeElement?.blur?.();
+  await localChain;
+  if(entry&&failures.has(entry.id)){toast('目前家庭本機儲存失敗，請先下載備份。');return;}
+  if(entry&&navViews.length){
+   navApplying=true;try{view=navViews.pop();editingCareBlock='';render();}finally{navApplying=false;}
+  }else if(entry){await returnDirectory();}
+  else if(archiveView){await returnDirectory({archive:false});}
+ }finally{navBusy=false;navSchedule();}
+}
+function initNavigation(){
+ try{if(!['root','inside'].includes(navState()))history.replaceState({[navTag]:'root'},'');}catch(e){console.warn('CRM navigation:',e.message);}
+ navWireDialogs();window.addEventListener('popstate',navBack);
+}
+
 function rememberView(key,pos){if(!key)return;viewPositions.delete(key);viewPositions.set(key,pos);if(viewPositions.size>60)viewPositions.delete(viewPositions.keys().next().value);}
 
 const familyPageSize=14;
@@ -273,7 +365,7 @@ async function resolveConflict(){
  Object.assign(r,{f,syncError:'',remote:{id:r.remote.id,base:latest.base,version:latest.version},rev:rev+1,syncedRev:rev+1});blocked.delete(r.id);await persist(r);render();schedule();
  }catch(e){toast(e.message);}
 }
-function render(){const key=currentViewKey(),same=renderedViewKey===key,position=captureView();if(!same)rememberView(renderedViewKey,position);try{renderContent();}finally{renderedViewKey=key;if(same)restoreView(position);else if(viewPositions.has(key))restoreView(viewPositions.get(key));else if(window.matchMedia('(max-width:620px), (min-width:621px) and (max-width:1366px) and (min-height:650px) and (orientation:portrait) and (pointer:coarse)').matches)window.scrollTo({left:0,top:0,behavior:'instant'});}}
+function render(){const key=currentViewKey(),same=renderedViewKey===key,position=captureView();if(!same)rememberView(renderedViewKey,position);try{renderContent();}finally{renderedViewKey=key;if(same)restoreView(position);else if(viewPositions.has(key))restoreView(viewPositions.get(key));else if(window.matchMedia('(max-width:620px), (min-width:621px) and (max-width:1366px) and (min-height:650px) and (orientation:portrait) and (pointer:coarse)').matches)window.scrollTo({left:0,top:0,behavior:'instant'});}navTrackView();}
 function renderContent(){document.body.dataset.screen=entry?'family':'directory';if(!entry){list();$('main').dataset.risk='normal';const empty=crmEl('div','','empty');empty.append(crmEl('h1','先認識這個家，再安心接手。'),crmEl('p','從家庭列表選擇家庭，或新增家庭。'),button('試填範例家庭',()=>newRecord(true)));$('main').replaceChildren(empty);status();return;}list();frame();const content=$('content');if(view==='edit')renderEdit(content);if(view==='service')renderService(content);if(view==='photos')renderPhotos(content);if(view==='plan')renderPlan(content);}
 
 function riskMenu(record,detail=false){
@@ -1042,7 +1134,7 @@ function wireMenu(){
  $('menuQuote').onclick=()=>quickInquiry();$('batchKm').onclick=()=>batchKmDialog();
 }
 
-wireStaticCloseHeaders();wireMenu();wireFamilyPages();$('familyPrev').onclick=()=>turnFamilyPage(-1);$('familyNext').onclick=()=>turnFamilyPage(1);$('syncIndicator').onclick=openSyncDetail;$('quickQuote').onclick=()=>quickInquiry();$('new').onclick=()=>profileDialog(null);$('filterFamilies').onclick=filterDialog;$('clearFamilyFilters').onclick=()=>{familyFilters=defaultFamilyFilters();list();};$('upcomingFamilies').onclick=()=>{const current=familyFilters.booking;const only=Array.isArray(current)?current.length===1&&current[0]==='upcoming':current==='upcoming';if(only)delete familyFilters.booking;else familyFilters.booking=['upcoming'];list();};$('profileImport').onclick=()=>$('profileFile').click();$('profileFile').onchange=e=>{if(e.target.files[0])importProfiles(e.target.files[0]);};$('demo').onclick=()=>newRecord(true);$('familySort').onchange=()=>{familySort=$('familySort').value;list();};wireFamilySearch();$('families').onclick=e=>{settleFamilyPage();const menu=e.target.closest('[data-risk-menu]');if(menu){e.stopPropagation();riskMenu(records.find(r=>r.id===menu.dataset.riskMenu));return;}const b=e.target.closest('[data-id]');if(b){if(photoBusy){toast('請等待照片保存完成');return;}if(!archiveView&&$('search').value.trim())saveRecentSearch(b.dataset.id);openRecord(b.dataset.id);}};$('cloud').onclick=()=>{$('clientId').value=window.LILI_CONFIG?.googleClientId||localStorage.getItem('liliOAuthClientId')||'';$('setup').showModal();};$('closeSetup').onclick=()=>$('setup').close();$('connectSetup').onclick=()=>connect();$('lineHistoryImport').onclick=()=>$('lineHistoryFile').click();$('lineHistoryFile').onchange=e=>{if(e.target.files[0])importLineHistory(e.target.files[0]);};$('legacyImport').onclick=()=>$('legacyImportFile').click();$('legacyImportFile').onchange=e=>{if(e.target.files[0])importLegacy(e.target.files[0]);};$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);};$('photoFiles').onchange=e=>addPhotos([...e.target.files]);$('closePhoto').onclick=()=>$('lightbox').close();$('lightbox').onclose=()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=null;$('fullPhoto').removeAttribute('src');};window.addEventListener('online',()=>{if(ready())schedule();else resumeConnection();status();});window.addEventListener('offline',status);window.addEventListener('beforeunload',e=>{if(localFailure||photoBusy||[...pending.values()].some(Boolean)){e.preventDefault();e.returnValue='';}});list();const last=await db.get('settings','lastFamily');if(last&&records.some(r=>r.id===last&&!r.f.archived))await openRecord(last);
+initNavigation();wireStaticCloseHeaders();wireMenu();wireFamilyPages();$('familyPrev').onclick=()=>turnFamilyPage(-1);$('familyNext').onclick=()=>turnFamilyPage(1);$('syncIndicator').onclick=openSyncDetail;$('quickQuote').onclick=()=>quickInquiry();$('new').onclick=()=>profileDialog(null);$('filterFamilies').onclick=filterDialog;$('clearFamilyFilters').onclick=()=>{familyFilters=defaultFamilyFilters();list();};$('upcomingFamilies').onclick=()=>{const current=familyFilters.booking;const only=Array.isArray(current)?current.length===1&&current[0]==='upcoming':current==='upcoming';if(only)delete familyFilters.booking;else familyFilters.booking=['upcoming'];list();};$('profileImport').onclick=()=>$('profileFile').click();$('profileFile').onchange=e=>{if(e.target.files[0])importProfiles(e.target.files[0]);};$('demo').onclick=()=>newRecord(true);$('familySort').onchange=()=>{familySort=$('familySort').value;list();};wireFamilySearch();$('families').onclick=e=>{settleFamilyPage();const menu=e.target.closest('[data-risk-menu]');if(menu){e.stopPropagation();riskMenu(records.find(r=>r.id===menu.dataset.riskMenu));return;}const b=e.target.closest('[data-id]');if(b){if(photoBusy){toast('請等待照片保存完成');return;}if(!archiveView&&$('search').value.trim())saveRecentSearch(b.dataset.id);openRecord(b.dataset.id);}};$('cloud').onclick=()=>{$('clientId').value=window.LILI_CONFIG?.googleClientId||localStorage.getItem('liliOAuthClientId')||'';$('setup').showModal();};$('closeSetup').onclick=()=>$('setup').close();$('connectSetup').onclick=()=>connect();$('lineHistoryImport').onclick=()=>$('lineHistoryFile').click();$('lineHistoryFile').onchange=e=>{if(e.target.files[0])importLineHistory(e.target.files[0]);};$('legacyImport').onclick=()=>$('legacyImportFile').click();$('legacyImportFile').onchange=e=>{if(e.target.files[0])importLegacy(e.target.files[0]);};$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);};$('photoFiles').onchange=e=>addPhotos([...e.target.files]);$('closePhoto').onclick=()=>$('lightbox').close();$('lightbox').onclose=()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=null;$('fullPhoto').removeAttribute('src');};window.addEventListener('online',()=>{if(ready())schedule();else resumeConnection();status();});window.addEventListener('offline',status);window.addEventListener('beforeunload',e=>{if(localFailure||photoBusy||[...pending.values()].some(Boolean)||navOpenDialogs().some(d=>navProtectedDialog(d)&&navTouched.has(d))){e.preventDefault();e.returnValue='';}});list();const last=await db.get('settings','lastFamily');if(last&&records.some(r=>r.id===last&&!r.f.archived))await openRecord(last);else navSync();
 
 $('archive').onclick=()=>returnDirectory({archive:!archiveView});
 $('brandEdit').onclick=()=>{for(const key of Object.keys(brandDefaults))$(key).value=brand[key];$('brandStatus').textContent=brandState.error|| (brandState.dirty?'已存本機，等待雲端同步':brandState.remote?'已同步至 Drive':'此裝置的設定');$('brandDialog').showModal();};
