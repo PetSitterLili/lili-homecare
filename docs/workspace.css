@@ -351,3 +351,14 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 
 /* Quiet, wrap-friendly family-visit prompts; only shown outside edit mode. */
 .care-visit-hint{margin:-3px 0 7px;font-size:12px;line-height:1.55;font-weight:400;color:#79747e;white-space:normal;overflow-wrap:anywhere}.care-visit-summary-hint{display:block;margin:3px 0 0 1.1em;font-size:12px;line-height:1.55;font-weight:400;color:#79747e;white-space:normal;overflow-wrap:anywhere}details[open]>summary>.care-visit-summary-hint{display:none}
+
+/* One whiteboard editor floats without leaving the family DOM or changing the care model. */
+.wb-host{min-width:0;display:flow-root}.wb-placeholder{font-size:12px;color:#817888;padding:12px 4px}
+.wb-float-tab{position:fixed;left:0;top:44vh;z-index:45;min-width:34px;width:34px;min-height:52px;padding:8px 4px;border-radius:0 12px 12px 0;background:#80718e;color:#fff;border:1px solid #72637f;box-shadow:0 3px 12px #49385d33;font-size:12px;line-height:1.4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wb-float-tab:hover,.wb-float-tab.wb-moving{background:#685675;color:#fff}.wb-float-tab[hidden],.wb-close[hidden],.wb-placeholder[hidden]{display:none!important}
+.wb-close{min-height:32px;padding:4px 9px;font-size:12px;flex:none}
+.visit-whiteboard.wb-floating{position:fixed;left:40px;top:var(--wb-top,20vh);width:var(--wb-width,min(79vw,320px));max-height:var(--wb-height,45vh);z-index:44;overflow:auto;overscroll-behavior:contain;margin:0;padding:12px;border-radius:14px;box-shadow:0 8px 24px #49385d40;background:#f6f2f9;scrollbar-width:thin}
+.wb-floating .visit-whiteboard-head{position:sticky;top:-12px;background:#f6f2f9;z-index:2;padding:8px 0;gap:5px}
+.wb-floating .visit-whiteboard-head h3{font-size:16px}.wb-floating .visit-whiteboard-head>.muted{font-size:11px}
+.wb-floating .care-note-body textarea{min-width:0}.wb-floating .care-note-actions{gap:1px}
+.care-dragging .wb-floating{opacity:0;pointer-events:none}.care-dragging .wb-float-tab{pointer-events:none}

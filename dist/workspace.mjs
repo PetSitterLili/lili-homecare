@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.118';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.118';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.118';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.118';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.118';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.119';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.119';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.119';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.119';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.119';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.118';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.118';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.118';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.118';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.118';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.119';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.119';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.119';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.119';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.119';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -185,6 +185,7 @@ async function navBack(e){
    if(allowed&&d.open)d.close();
    return;
   }
+  if(closeFloatingWhiteboard())return;
   if(photoBusy||importingLegacy||connecting){toast('資料正在處理，請完成後再返回。');return;}
   document.activeElement?.blur?.();
   await localChain;
@@ -267,7 +268,7 @@ function careNoteField(spec,label,placeholder,{layout='',fixed=false,hideHead=fa
  // An empty initial row is only persisted if the user interacts with it.
  const blank=()=>({id:crypto.randomUUID(),text:'',flag:false,temp:!!spec.periodOnly,cycle:spec.periodOnly?noteCycle(f):'',closed:false,...(layout?{layout,parts:Object.fromEntries(careRowLayouts[layout].map(([key])=>[key,'']))}:{})});
  if(!rows.length||ensureActive&&!rows.some(r=>noteActive(f,r)))rows.push(blank());
- const save=()=>{writeNoteRows(spec,rows);if(onSave)onSave();dirty();};
+ const save=()=>{if(spec.scratch&&(entry?.f!==f||!wrap.isConnected))return;writeNoteRows(spec,rows);if(onSave)onSave();dirty();};
  const resize=resizeCareNote;
  const draw=(focus,caret=null)=>{
   let focusInput=null;list.replaceChildren();
@@ -353,7 +354,7 @@ function memoEditor(f,memo=null){if(f.archived)return;const body=crmEl('div','',
 function familyMemoPanel(f){const rows=readFamilyMemos(f),active=rows.filter(x=>!x.done),done=rows.filter(x=>x.done),panel=crmEl('section','','family-memos'),top=crmEl('div','','family-memo-head');top.append(crmEl('strong',active.length?'便利貼・'+active.length+' 項待確認':'便利貼'));if(!f.archived)top.append(button('＋ 新增',()=>memoEditor(f),'memo-add'));panel.append(top);
  const makeRow=r=>{const row=crmEl('div','','family-memo-row'+(r.done?' memo-done':'')),label=crmEl('label','','memo-check'),check=crmEl('input');check.type='checkbox';check.checked=r.done;check.disabled=!!f.archived;check.setAttribute('aria-label',r.done?'重新開啟便利貼':'完成便利貼');check.onchange=()=>mutateFamilyMemo(f,'toggle',{id:r.id});label.append(check,crmEl('span',r.text,'memo-text'));row.append(label);if(!f.archived){const controls=crmEl('div','','memo-actions'),edit=button('編輯',()=>memoEditor(f,r)),del=button('刪除',async()=>{if(await confirmAction('刪除便利貼？','只會刪除這張內部便利貼。','刪除'))mutateFamilyMemo(f,'delete',{id:r.id});});controls.append(edit,del);row.append(controls);}return row;};
  for(const r of [...active].reverse())panel.append(makeRow(r));if(done.length){const completed=section('已完成（'+done.length+'）',false);completed.e.classList.add('memo-completed');for(const r of [...done].reverse())completed.body.append(makeRow(r));panel.append(completed.e);}return panel;}
-function frame(){const f=entry.f;$('main').innerHTML='<div id="familyReturn" class="family-return"></div><div class="filehead"><div><h1>'+esc(f.name||'未命名家庭')+'</h1><span class="muted">'+esc((bookingSegments(f.booking).length?bookingSegments(f.booking).map(r=>r.a+(r.a===r.b?'':'～'+r.b)).join('、'):f.booking.dates)||'本次預約尚未填寫')+'</span></div><div class="badge" id="mediaBadge"></div></div><span id="saveState" class="save" role="status"></span><div id="nav" class="nav"></div><div id="content"></div><div id="foot" class="foot"></div>';$('familyReturn').append(button('‹ 返回家庭列表',()=>returnDirectory(),'directory-back'));showConsent();const wb=button('家訪小白板',async()=>{if(photoBusy)return toast('照片正在保存，請稍候。');await localChain;if(entry?.f!==f)return;if(view!=='edit'){view='edit';editingCareBlock='';render();}requestAnimationFrame(()=>document.getElementById('visitWhiteboard')?.scrollIntoView({block:'start',behavior:'instant'}));},'whiteboard-shortcut');$('familyReturn').append(wb);const more=button('⋯',()=>riskMenu(entry,true),'family-card-more');more.setAttribute('aria-label',f.pendingAction===true?'家庭設定，待處理':'家庭設定');more.title=f.pendingAction===true?'待處理・家庭設定':'家庭設定';more.setAttribute('aria-haspopup','dialog');$('main').querySelector('.filehead').append(more);$('main').querySelector('.filehead').after(familyMemoPanel(f));const risk=f.clientRisk||{status:'normal',note:''};$('main').dataset.risk=risk.status;if(risk.status!=='normal'){const notice=crmEl('div','','client-risk-banner');notice.dataset.risk=risk.status;notice.append(crmEl('strong',riskLabel[risk.status]),crmEl('p',risk.note||'尚未填寫內部原因。'));$('saveState').before(notice);}for(const [v,t]of[['service','預約與到府'],['edit','照護資料'],['photos','內部照片'],['plan','A4 計畫書']])$('nav').append(button(t,async()=>{if(photoBusy){toast('照片正在保存，請稍候。');return;}await localChain;if(view!==v)editingCareBlock='';view=v;render();},view===v?'active':''));status();}
+function frame(){const f=entry.f;$('main').innerHTML='<div id="familyReturn" class="family-return"></div><div class="filehead"><div><h1>'+esc(f.name||'未命名家庭')+'</h1><span class="muted">'+esc((bookingSegments(f.booking).length?bookingSegments(f.booking).map(r=>r.a+(r.a===r.b?'':'～'+r.b)).join('、'):f.booking.dates)||'本次預約尚未填寫')+'</span></div><div class="badge" id="mediaBadge"></div></div><span id="saveState" class="save" role="status"></span><div id="nav" class="nav"></div><div id="content"></div><div id="foot" class="foot"></div>';$('familyReturn').append(button('‹ 返回家庭列表',()=>returnDirectory(),'directory-back'));showConsent();const wb=button('家訪小白板',async()=>{if(photoBusy)return toast('照片正在保存，請稍候。');await localChain;if(entry?.f!==f)return;if(view!=='edit'){view='edit';editingCareBlock='';render();}closeFloatingWhiteboard();requestAnimationFrame(()=>document.getElementById('visitWhiteboard')?.scrollIntoView({block:'start',behavior:'instant'}));},'whiteboard-shortcut');$('familyReturn').append(wb);const more=button('⋯',()=>riskMenu(entry,true),'family-card-more');more.setAttribute('aria-label',f.pendingAction===true?'家庭設定，待處理':'家庭設定');more.title=f.pendingAction===true?'待處理・家庭設定':'家庭設定';more.setAttribute('aria-haspopup','dialog');$('main').querySelector('.filehead').append(more);$('main').querySelector('.filehead').after(familyMemoPanel(f));const risk=f.clientRisk||{status:'normal',note:''};$('main').dataset.risk=risk.status;if(risk.status!=='normal'){const notice=crmEl('div','','client-risk-banner');notice.dataset.risk=risk.status;notice.append(crmEl('strong',riskLabel[risk.status]),crmEl('p',risk.note||'尚未填寫內部原因。'));$('saveState').before(notice);}for(const [v,t]of[['service','預約與到府'],['edit','照護資料'],['photos','內部照片'],['plan','A4 計畫書']])$('nav').append(button(t,async()=>{if(photoBusy){toast('照片正在保存，請稍候。');return;}await localChain;if(view!==v)editingCareBlock='';view=v;render();},view===v?'active':''));status();}
 async function resolveConflict(){
  const r=entry;if(!ready()||!r.remote)return toast('請先連接 Drive');
  if(!await confirmAction('保留兩份家庭資料？','將目前填寫的內容留下獨立副本，原家庭重新載入雲端版本。','保留兩份'))return;
@@ -365,7 +366,7 @@ async function resolveConflict(){
  Object.assign(r,{f,syncError:'',remote:{id:r.remote.id,base:latest.base,version:latest.version},rev:rev+1,syncedRev:rev+1});blocked.delete(r.id);await persist(r);render();schedule();
  }catch(e){toast(e.message);}
 }
-function render(){const key=currentViewKey(),same=renderedViewKey===key,position=captureView();if(!same)rememberView(renderedViewKey,position);try{renderContent();}finally{renderedViewKey=key;if(same)restoreView(position);else if(viewPositions.has(key))restoreView(viewPositions.get(key));else if(window.matchMedia('(max-width:620px), (min-width:621px) and (max-width:1366px) and (min-height:650px) and (orientation:portrait) and (pointer:coarse)').matches)window.scrollTo({left:0,top:0,behavior:'instant'});}navTrackView();}
+function render(){const key=currentViewKey(),same=renderedViewKey===key,position=captureView();if(!same)rememberView(renderedViewKey,position);try{renderContent();refreshVisitWhiteboard();}finally{renderedViewKey=key;if(same)restoreView(position);else if(viewPositions.has(key))restoreView(viewPositions.get(key));else if(window.matchMedia('(max-width:620px), (min-width:621px) and (max-width:1366px) and (min-height:650px) and (orientation:portrait) and (pointer:coarse)').matches)window.scrollTo({left:0,top:0,behavior:'instant'});}scheduleWhiteboardLayout();navTrackView();}
 function renderContent(){document.body.dataset.screen=entry?'family':'directory';if(!entry){list();$('main').dataset.risk='normal';const empty=crmEl('div','','empty');empty.append(crmEl('h1','先認識這個家，再安心接手。'),crmEl('p','從家庭列表選擇家庭，或新增家庭。'),button('試填範例家庭',()=>newRecord(true)));$('main').replaceChildren(empty);status();return;}list();frame();const content=$('content');if(view==='edit')renderEdit(content);if(view==='service')renderService(content);if(view==='photos')renderPhotos(content);if(view==='plan')renderPlan(content);}
 
 function riskMenu(record,detail=false){
@@ -670,11 +671,79 @@ function washEditor(f,o,body,editing){
  }
  if(editing)body.append(field(o,'note','洗滌方式與其他交代',{long:true}));else careReadFields(f,o,[['note','洗滌方式與其他交代']],body);
 }
-function visitWhiteboard(f){
- const panel=crmEl('section','','panel visit-whiteboard');panel.id='visitWhiteboard';
- const h=crmEl('div','','visit-whiteboard-head');h.append(heading('家訪小白板'),crmEl('small','僅供內部','muted'));panel.append(h,crmEl('p','先記下來，Enter 新增下一項。按住 ⠿ 拖到對應欄位；確認保存後才移出白板。','muted'));
- panel.append(careNoteField(whiteboardSpec(f),'家訪速記','先記重點，不用分類'));return panel;
+// One editor, two display positions. No duplicate rows, storage, or synchronization.
+let wbDisplay=null,wbFamily=null,wbExpanded=false,wbRatio=.44;
+function layoutVisitWhiteboard(){
+ const w=wbDisplay;if(!w?.host.isConnected||entry?.f!==w.f||view!=='edit')return;
+ const zoom=Number(getComputedStyle(document.body).zoom)||1,v=window.visualViewport,top=v?.offsetTop||0,height=v?.height||innerHeight,width=v?.width||innerWidth;
+ const tabH=w.tab.getBoundingClientRect().height||44;
+ const y=top+Math.max(8,Math.min(height-tabH-8,(height-tabH)*wbRatio));
+ w.tab.style.top=y/zoom+'px';
+ const drawerH=Math.min(390,height*.48,Math.max(100,height-16)),drawerTop=Math.max(top+8,Math.min(y,top+height-drawerH-8));
+ w.panel.style.setProperty('--wb-top',drawerTop/zoom+'px');
+ w.panel.style.setProperty('--wb-height',drawerH/zoom+'px');
+ w.panel.style.setProperty('--wb-width',Math.min(320,width*.79)/zoom+'px');
+ // The left-edge handle only appears once the inline board has scrolled out of sight.
+ w.tab.hidden=!wbExpanded&&w.host.getBoundingClientRect().bottom>top+75;
 }
+function setWhiteboardFloating(open,{preservePosition=true}={}){
+ const w=wbDisplay;if(!w?.host.isConnected||entry?.f!==w.f||view!=='edit')return false;
+ if(w.panel.classList.contains('wb-floating')===open)return true;
+ const before=w.host.getBoundingClientRect(),zoom=Number(getComputedStyle(document.body).zoom)||1;
+ if(open){
+  w.host.style.minHeight=before.height/zoom+'px';w.panel.classList.add('wb-floating');w.placeholder.hidden=false;w.close.hidden=false;
+ }else{
+  if(w.panel.contains(document.activeElement))document.activeElement.blur();
+  w.panel.classList.remove('wb-floating');w.host.style.minHeight='';w.placeholder.hidden=true;w.close.hidden=true;
+ }
+ wbExpanded=open;w.tab.setAttribute('aria-expanded',String(open));w.tab.textContent=open?'收起':'白板';
+ w.panel.querySelectorAll('.care-note-body textarea').forEach(resizeCareNote);
+ if(preservePosition&&before.bottom<0){const delta=w.host.getBoundingClientRect().height-before.height;if(Math.abs(delta)>1)window.scrollBy({top:delta/zoom,behavior:'instant'});}
+ layoutVisitWhiteboard();return true;
+}
+function closeFloatingWhiteboard(){return wbExpanded&&setWhiteboardFloating(false);}
+function visitWhiteboard(f){
+ if(wbFamily!==f.id){wbFamily=f.id;wbExpanded=false;}
+ const reopen=wbExpanded,host=crmEl('div','','wb-host'),panel=crmEl('section','','panel visit-whiteboard');panel.id='visitWhiteboard';
+ const placeholder=crmEl('div','小白板已拉出，可在左側收起。','wb-placeholder');placeholder.hidden=true;
+ const h=crmEl('div','','visit-whiteboard-head'),close=button('收起',()=>setWhiteboardFloating(false),'wb-close');close.hidden=true;
+ h.append(heading('家訪小白板'),crmEl('small','僅供內部','muted'),close);panel.append(h,crmEl('p','先記下來，Enter 新增下一項。按住 ⠿ 拖到對應欄位；確認保存後才移出白板。','muted'));
+ panel.append(careNoteField(whiteboardSpec(f),'家訪速記','先記重點，不用分類'));
+ const tab=button('白板',()=>{if(!ignoreClick)setWhiteboardFloating(!wbExpanded);ignoreClick=false;},'wb-float-tab');tab.setAttribute('aria-label','家訪小白板，點按展開，長按拖動位置');tab.setAttribute('aria-controls','visitWhiteboard');tab.setAttribute('aria-expanded','false');tab.hidden=true;
+ let drag=null,ignoreClick=false;
+ function move(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.moving&&Math.abs(e.clientY-drag.start)>9){clearTimeout(drag.timer);drag.cancel=true;}
+  if(!drag.moving)return;
+  const v=window.visualViewport,top=v?.offsetTop||0,height=v?.height||innerHeight,tabH=tab.getBoundingClientRect().height;
+  wbRatio=Math.max(0,Math.min(1,(e.clientY-top-drag.offset)/Math.max(1,height-tabH)));
+  layoutVisitWhiteboard();e.preventDefault();
+ }
+ function finish(e){
+  if(!drag)return;clearTimeout(drag.timer);ignoreClick=drag.moving||drag.cancel;drag=null;tab.classList.remove('wb-moving');
+  try{if(tab.hasPointerCapture(e.pointerId))tab.releasePointerCapture(e.pointerId);}catch{}
+ }
+ tab.addEventListener('pointerdown',e=>{
+  if(e.button!==0||drag)return;ignoreClick=false;drag={id:e.pointerId,start:e.clientY,offset:e.clientY-tab.getBoundingClientRect().top,moving:false,cancel:false};
+  try{tab.setPointerCapture(e.pointerId);}catch{}
+  drag.timer=setTimeout(()=>{if(drag&&!drag.cancel){drag.moving=true;tab.classList.add('wb-moving');}},300);
+ });
+ tab.addEventListener('pointermove',move);tab.addEventListener('pointerup',finish);tab.addEventListener('pointercancel',finish);tab.addEventListener('lostpointercapture',finish);tab.addEventListener('contextmenu',e=>e.preventDefault());
+ host.append(placeholder,panel,tab);wbDisplay={f,host,panel,placeholder,tab,close,reopen};return host;
+}
+function refreshVisitWhiteboard(){
+ if(view!=='edit'||!entry){wbExpanded=false;wbFamily=null;wbDisplay=null;return;}
+ const w=wbDisplay;if(!w?.host.isConnected||w.f!==entry.f)return;
+ if(w.reopen){w.reopen=false;setWhiteboardFloating(true,{preservePosition:false});}
+ layoutVisitWhiteboard();
+}
+let wbLayoutFrame=0;
+function scheduleWhiteboardLayout(){if(!wbLayoutFrame)wbLayoutFrame=requestAnimationFrame(()=>{wbLayoutFrame=0;layoutVisitWhiteboard();});}
+window.addEventListener('scroll',scheduleWhiteboardLayout,{passive:true,capture:true});
+window.addEventListener('resize',scheduleWhiteboardLayout,{passive:true});
+window.visualViewport?.addEventListener('resize',scheduleWhiteboardLayout,{passive:true});
+window.visualViewport?.addEventListener('scroll',scheduleWhiteboardLayout,{passive:true});
+
 function mediaAvoidanceEditor(f,body){
  const host=crmEl('div','','media-avoidance'),select=crmEl('select'),notes=crmEl('div');select.setAttribute('aria-label','常用避拍項目');
  for(const [v,t] of [['','選擇常用避拍項目'],...mediaAvoidanceOptions.map(t=>[t,t]),['custom','自訂']]){const op=crmEl('option',t);op.value=v;select.append(op);}
