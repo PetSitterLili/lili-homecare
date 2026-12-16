@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.119';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.119';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.119';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.119';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.119';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.120';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.120';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.120';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.120';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.120';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.119';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.119';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.119';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.119';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.119';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.120';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.120';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.120';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.120';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.120';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -709,26 +709,50 @@ function visitWhiteboard(f){
  const h=crmEl('div','','visit-whiteboard-head'),close=button('收起',()=>setWhiteboardFloating(false),'wb-close');close.hidden=true;
  h.append(heading('家訪小白板'),crmEl('small','僅供內部','muted'),close);panel.append(h,crmEl('p','先記下來，Enter 新增下一項。按住 ⠿ 拖到對應欄位；確認保存後才移出白板。','muted'));
  panel.append(careNoteField(whiteboardSpec(f),'家訪速記','先記重點，不用分類'));
- const tab=button('白板',()=>{if(!ignoreClick)setWhiteboardFloating(!wbExpanded);ignoreClick=false;},'wb-float-tab');tab.setAttribute('aria-label','家訪小白板，點按展開，長按拖動位置');tab.setAttribute('aria-controls','visitWhiteboard');tab.setAttribute('aria-expanded','false');tab.hidden=true;
- let drag=null,ignoreClick=false;
+ const tab=button('白板',()=>{},'wb-float-tab');tab.onclick=e=>{if(e.detail===0)setWhiteboardFloating(!wbExpanded);};tab.setAttribute('aria-label','家訪小白板，向右拉出、向左推回，長按上下移動位置');tab.setAttribute('aria-controls','visitWhiteboard');tab.setAttribute('aria-expanded','false');tab.hidden=true;
+ let drag=null;
  function move(e){
-  if(!drag||drag.id!==e.pointerId)return;
-  if(!drag.moving&&Math.abs(e.clientY-drag.start)>9){clearTimeout(drag.timer);drag.cancel=true;}
-  if(!drag.moving)return;
-  const v=window.visualViewport,top=v?.offsetTop||0,height=v?.height||innerHeight,tabH=tab.getBoundingClientRect().height;
-  wbRatio=Math.max(0,Math.min(1,(e.clientY-top-drag.offset)/Math.max(1,height-tabH)));
-  layoutVisitWhiteboard();e.preventDefault();
+  const g=drag;if(!g||g.id!==e.pointerId)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.mode&&Math.hypot(dx,dy)>9){
+   clearTimeout(g.timer);
+   if(Math.abs(dx)>Math.abs(dy)*1.2&&(g.open?dx<0:dx>0)){
+    g.mode='slide';if(!g.open)setWhiteboardFloating(true);
+    g.width=panel.getBoundingClientRect().width+panel.getBoundingClientRect().left;panel.classList.add('wb-sliding');
+   }else g.mode='cancel';
+  }
+  if(g.mode==='slide'){
+   const width=g.width;
+   const shift=g.open?Math.min(0,Math.max(-width,dx)):Math.min(0,Math.max(-width,dx-width));
+   const zoom=Number(getComputedStyle(document.body).zoom)||1;
+   panel.style.transform='translateX('+shift/zoom+'px)';e.preventDefault();
+  }else if(g.mode==='move'){
+   const v=window.visualViewport,top=v?.offsetTop||0,height=v?.height||innerHeight,tabH=tab.getBoundingClientRect().height;
+   wbRatio=Math.max(0,Math.min(1,(e.clientY-top-g.offset)/Math.max(1,height-tabH)));
+   layoutVisitWhiteboard();e.preventDefault();
+  }
  }
  function finish(e){
-  if(!drag)return;clearTimeout(drag.timer);ignoreClick=drag.moving||drag.cancel;drag=null;tab.classList.remove('wb-moving');
-  try{if(tab.hasPointerCapture(e.pointerId))tab.releasePointerCapture(e.pointerId);}catch{}
+  const g=drag;if(!g||g.id!==e.pointerId)return;clearTimeout(g.timer);drag=null;
+  tab.classList.remove('wb-moving');
+  if(!g.mode&&g.handle===tab&&e.type==='pointerup')setWhiteboardFloating(!g.open);
+  if(g.mode==='slide'){
+   const dx=e.clientX-g.x,complete=e.type==='pointerup'&&(g.open?dx<=-48:dx>=48);
+   panel.style.transform='';panel.classList.remove('wb-sliding');
+   setWhiteboardFloating(complete?!g.open:g.open);
+  }
+  try{if(g.handle.hasPointerCapture(g.id))g.handle.releasePointerCapture(g.id);}catch{}
  }
- tab.addEventListener('pointerdown',e=>{
-  if(e.button!==0||drag)return;ignoreClick=false;drag={id:e.pointerId,start:e.clientY,offset:e.clientY-tab.getBoundingClientRect().top,moving:false,cancel:false};
-  try{tab.setPointerCapture(e.pointerId);}catch{}
-  drag.timer=setTimeout(()=>{if(drag&&!drag.cancel){drag.moving=true;tab.classList.add('wb-moving');}},300);
- });
- tab.addEventListener('pointermove',move);tab.addEventListener('pointerup',finish);tab.addEventListener('pointercancel',finish);tab.addEventListener('lostpointercapture',finish);tab.addEventListener('contextmenu',e=>e.preventDefault());
+ function begin(e){
+  if(e.button!==0||drag||e.currentTarget===h&&(!wbExpanded||e.target.closest('button')))return;
+  const handle=e.currentTarget;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,offset:e.clientY-tab.getBoundingClientRect().top,mode:'',open:wbExpanded,handle};
+  try{handle.setPointerCapture(e.pointerId);}catch{}
+  if(handle===tab)drag.timer=setTimeout(()=>{if(drag&&!drag.mode){drag.mode='move';tab.classList.add('wb-moving');}},300);
+ }
+ for(const handle of [tab,h]){
+  handle.addEventListener('pointerdown',begin);handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);handle.addEventListener('lostpointercapture',finish);handle.addEventListener('contextmenu',e=>{if(handle===tab||wbExpanded)e.preventDefault();});
+ }
  host.append(placeholder,panel,tab);wbDisplay={f,host,panel,placeholder,tab,close,reopen};return host;
 }
 function refreshVisitWhiteboard(){

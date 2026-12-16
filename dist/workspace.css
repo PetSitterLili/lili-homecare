@@ -362,3 +362,5 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 .wb-floating .visit-whiteboard-head h3{font-size:16px}.wb-floating .visit-whiteboard-head>.muted{font-size:11px}
 .wb-floating .care-note-body textarea{min-width:0}.wb-floating .care-note-actions{gap:1px}
 .care-dragging .wb-floating{opacity:0;pointer-events:none}.care-dragging .wb-float-tab{pointer-events:none}
+
+.wb-floating .visit-whiteboard-head{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.wb-sliding{will-change:transform;transition:none!important}
