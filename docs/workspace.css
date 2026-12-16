@@ -366,10 +366,12 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 .wb-floating .visit-whiteboard-head{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.wb-sliding{will-change:transform;transition:none!important}
 
 /* Same upright, rounded bookmarks as the care journal. Keep a narrow separate rail. */
-.care-bookmarks{position:fixed;left:0;top:8px;z-index:31;width:32px;display:flex;flex-direction:column;gap:3px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}
-.care-bookmark{flex:0 0 auto;min-height:43px;min-width:0;width:100%;border:1px solid #e6ded0;border-left:0;border-radius:0 9px 9px 0;background:#eee7db;color:#80718e;font:inherit;font-size:12px;line-height:1;padding:5px 0;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center}
+.care-bookmarks{position:fixed;right:0;left:auto;top:8px;z-index:31;width:32px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}
+.care-bookmark{flex:0 0 auto;min-height:33px;min-width:0;width:100%;border:1px solid #e6ded0;border-right:0;border-radius:9px 0 0 9px;background:#eee7db;color:#80718e;font:inherit;font-size:12px;line-height:1;padding:3px 0;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center}
 .care-bookmark.bookmark-current{background:#80718e;color:#fff;border-color:#80718e}
-.care-bookmarks-active #main{padding-left:max(40px,4vw)}
-.wb-float-tab{left:auto;right:0;border-radius:12px 0 0 12px}
-.visit-whiteboard.wb-floating{left:auto;right:40px}
-@media(max-width:380px){.care-bookmarks{width:29px}.care-bookmark{font-size:11px;min-height:40px}.care-bookmarks-active #main{padding-left:35px}}
+.care-bookmarks-active #main{padding-right:max(40px,4vw)}
+.wb-float-tab{left:22px;right:auto;top:40vh;width:44px;min-width:44px;min-height:52px;border-radius:10px;touch-action:none}
+.wb-float-tab::after{content:'›';display:block;font-size:15px;line-height:.8;opacity:.8}
+.wb-float-tab[aria-expanded=true]::after{content:'‹'}
+.visit-whiteboard.wb-floating{left:66px;right:auto}
+@media(max-width:380px){.care-bookmarks{width:29px}.care-bookmark{font-size:11px;min-height:31px}.care-bookmarks-active #main{padding-right:35px}}
