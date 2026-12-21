@@ -354,10 +354,15 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 
 /* One whiteboard editor floats without leaving the family DOM or changing the care model. */
 .wb-host{min-width:0;display:flow-root}.wb-placeholder{font-size:12px;color:#817888;padding:12px 4px}
-.wb-float-tab{position:fixed;left:0;top:44vh;z-index:45;min-width:34px;width:34px;min-height:52px;padding:8px 4px;border-radius:0 12px 12px 0;background:#80718e;color:#fff;border:1px solid #72637f;box-shadow:0 3px 12px #49385d33;font-size:12px;line-height:1.4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.wb-float-tab:hover,.wb-float-tab.wb-moving{background:#685675;color:#fff}.wb-float-tab[hidden],.wb-close[hidden],.wb-placeholder[hidden]{display:none!important}
+button.wb-float-tab{position:fixed;left:0;right:auto;top:24vh;z-index:45;width:var(--wb-tab-width,22px);min-width:0;height:var(--wb-tab-height,70px);min-height:0;padding:3px 1px;border-radius:0 8px 8px 0;background:#80718e68;color:#50405e;border:1px solid #80718e44;border-left:0;box-shadow:none;font-size:12px;line-height:1.25;white-space:normal;word-break:break-all;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wb-float-tab::after{content:'›';display:block;font-size:14px;line-height:.95;opacity:.85}
+.wb-float-tab[aria-expanded=true]::after{content:'‹'}
+.wb-float-tab[aria-expanded=true],.wb-float-tab:active,.wb-float-tab.wb-moving{background:#80718e;color:#fff;border-color:#72637f}
+.wb-float-tab:focus-visible{outline:2px solid #867296;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){button.wb-float-tab[aria-expanded=false]:not(.wb-moving):hover{background:#80718eaa}}
+.wb-float-tab[hidden],.wb-close[hidden],.wb-placeholder[hidden]{display:none!important}
 .wb-close{min-height:32px;padding:4px 9px;font-size:12px;flex:none}
-.visit-whiteboard.wb-floating{position:fixed;left:40px;top:var(--wb-top,20vh);width:var(--wb-width,min(79vw,320px));max-height:var(--wb-height,45vh);z-index:44;overflow:auto;overscroll-behavior:contain;margin:0;padding:12px;border-radius:14px;box-shadow:0 8px 24px #49385d40;background:#f6f2f9;scrollbar-width:thin}
+.visit-whiteboard.wb-floating{position:fixed;left:var(--wb-left,26px);right:auto;top:var(--wb-top,20vh);width:var(--wb-width,min(79vw,320px));max-height:var(--wb-height,45vh);z-index:44;overflow:auto;overscroll-behavior:contain;margin:0;padding:12px;border-radius:14px;box-shadow:0 8px 24px #49385d40;background:#f6f2f9;scrollbar-width:thin}
 .wb-floating .visit-whiteboard-head{position:sticky;top:-12px;background:#f6f2f9;z-index:2;padding:8px 0;gap:5px}
 .wb-floating .visit-whiteboard-head h3{font-size:16px}.wb-floating .visit-whiteboard-head>.muted{font-size:11px}
 .wb-floating .care-note-body textarea{min-width:0}.wb-floating .care-note-actions{gap:1px}
@@ -370,10 +375,6 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 .care-bookmark{flex:0 0 auto;min-height:33px;min-width:0;width:100%;border:1px solid #e6ded0;border-right:0;border-radius:9px 0 0 9px;background:#eee7db;color:#80718e;font:inherit;font-size:12px;line-height:1;padding:3px 0;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center}
 .care-bookmark.bookmark-current{background:#80718e;color:#fff;border-color:#80718e}
 .care-bookmarks-active #main{padding-right:max(40px,4vw)}
-.wb-float-tab{left:22px;right:auto;top:40vh;width:44px;min-width:44px;min-height:52px;border-radius:10px;touch-action:none}
-.wb-float-tab::after{content:'›';display:block;font-size:15px;line-height:.8;opacity:.8}
-.wb-float-tab[aria-expanded=true]::after{content:'‹'}
-.visit-whiteboard.wb-floating{left:66px;right:auto}
 @media(max-width:380px){.care-bookmarks{width:29px}.care-bookmark{font-size:11px;min-height:31px}.care-bookmarks-active #main{padding-right:35px}}
 
 .booking-collection{display:grid;gap:6px;border-top:1px solid #DCD6E3;padding-top:9px;margin-top:4px}.booking-collection button{min-height:38px}.booking-collection small{font-weight:600}
