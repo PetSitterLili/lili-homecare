@@ -197,14 +197,29 @@ export function activeFamily(f){
  for(const s of noteSpecs(copy)){s.obj[s.key]=noteRows(s).filter(r=>noteActive(copy,r)&&r.text.trim()).map(r=>r.text).join('\n');}
  return copy;
 }
-export function expiredNoteWarnings(f){
+// Warning destinations are structured metadata, never inferred from names or display text.
+function warningNoteTarget(f,s,r){
+ const target={view:'edit',field:s.key,rowId:r.id};
+ if(s.obj===f.contact)return {...target,view:'service',block:'booking'};
+ if(s.obj===f.entry)return {...target,view:'service',block:'entry'};
+ if(s.obj===f.media)return {...target,block:'media'};
+ if(s.obj===f)return {...target,block:s.key.startsWith('carrier')?'carrier':s.key};
+ for(const [kind,g] of Object.entries(f.groups)){
+  const petIndex=g.pets.indexOf(s.obj);
+  if(petIndex>=0)return {...target,kind,petIndex,block:s.prefix};
+  for(const type of Object.keys(fields))if((g.food[type]||g[type])===s.obj)return {...target,kind,block:kind+'-'+(type==='toilet'&&s.key==='waste'?'waste':type)};
+ }
+ return null;
+}
+export function expiredNoteWarningItems(f){
  const w=[];
  for(const s of noteSpecs(f))for(const r of noteRows(s)){
   if(!r.text.trim()||r.closed||!r.temp||noteActive(f,r))continue;
-  w.push(s.title+'：上期指示待確認（'+r.text+'）');
+  w.push({message:s.title+'：上期指示待確認（'+r.text+'）',target:warningNoteTarget(f,s,r)});
  }
  return w;
 }
+export function expiredNoteWarnings(f){return expiredNoteWarningItems(f).map(w=>w.message);}
 
 export function day(d=new Date()){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);return Object.fromEntries(p.map(x=>[x.type,x.value]));}
 export function filename(f,d=new Date()){const p=day(d);return ('ㄌㄌ保姆｜'+p.month+p.day+(f.name||'未命名家庭')+'照護計畫書.pdf').replace(/[\\/:*?"<>]/g,'_');}
@@ -219,7 +234,39 @@ export function hasCompanionshipDetails(f,play){
  const hasInteraction=likes.some(r=>r.layout==='play'?r.parts?.item?.trim():r.text.trim())||notes.length>0;
  return !!(hasInteraction&&(noToy||structured||toys.length||legacyLocation));
 }
-export function warnings(f){const w=expiredNoteWarnings(f);f=activeFamily(f);if(!f.name.trim())w.push('家庭名稱尚未填寫');if(!f.booking.dates&&!bookingSegments(f.booking).length)w.push(readLineReservations(f).some(r=>r.state==='confirmed')?'LINE預約日期已保留，請先設定本次預約方案':'本次預約日期尚未填寫');if(!f.contact.phone)w.push('家長聯絡電話尚未填寫');if(!f.contact.address)w.push('服務地址尚未填寫');if(f.media.status==='pending')w.push('影像分享意願尚未確認');for(const [kind,g] of Object.entries(f.groups)){const name=kind==='dog'?'犬寶':'喵寶';if(!g.pets.length||g.pets.some(p=>!p.name))w.push(name+'的毛寶姓名尚未填完整');for(const p of g.pets){const n=p.name||name;const status=currentHealthStatus(f,p);if(p.longHealthStatus!=='健康寶寶'&&!p.longHealthNote?.trim())w.push(n+'：平時健康狀況待確認');if((!status&&p.currentHealthStatus)||((!status||status==='待確認')&&!p.currentTreatment?.trim()&&!p.currentObservation?.trim()))w.push(n+'：本期健康照護待確認');if(status==='需要處置'&&!p.currentTreatment?.trim())w.push(n+'：請補本期醫療處置（品項、份量與時段）');if(status==='觀察即可'&&!p.currentObservation?.trim())w.push(n+'：請補這次需要留意的狀況');if((status==='無需處置'&&(p.currentTreatment?.trim()||p.currentObservation?.trim()))||(status==='觀察即可'&&p.currentTreatment?.trim()))w.push(n+'：本次選項與已填照護內容不同，請核對；原有指示保留');}if(!g.pets.length&&!g.health.status)w.push(name+'的健康／醫療需求尚未確認');if(f.booking.services.includes('陪伴專案')&&!hasCompanionshipDetails(f,g.play))w.push(name+'：已選陪伴專案，請補問安撫方式、玩具與位置（也可明確填無玩具）');if(g.health.status==='需要處置'&&!g.health.note)w.push(name+'：既有共用健康狀態曾標記需要處置，請核對對象、品項、份量與時段');}return w;}
+export function warningItems(f){
+ const w=expiredNoteWarningItems(f),add=(message,target)=>w.push({message,target});
+ f=activeFamily(f);
+ const service=(block,field)=>({view:'service',block,...(field?{field}:{})});
+ const care=(block,field,kind,petIndex)=>({view:'edit',block,...(field?{field}:{}),...(kind?{kind}:{}),...(petIndex!==undefined?{petIndex}:{})});
+ if(!f.name.trim())add('家庭名稱尚未填寫',service('booking','familyName'));
+ if(!f.booking.dates&&!bookingSegments(f.booking).length){
+  const pending=readLineReservations(f).some(r=>r.state==='confirmed');
+  add(pending?'LINE預約日期已保留，請先設定本次預約方案':'本次預約日期尚未填寫',service(pending?'reservation-source':'reservation'));
+ }
+ if(!f.contact.phone)add('家長聯絡電話尚未填寫',service('booking','phone'));
+ if(!f.contact.address)add('服務地址尚未填寫',service('booking','address'));
+ if(f.media.status==='pending')add('影像分享意願尚未確認',care('media','status'));
+ for(const [kind,g] of Object.entries(f.groups)){
+  const name=kind==='dog'?'犬寶':'喵寶',missing=g.pets.findIndex(p=>!p.name);
+  if(!g.pets.length||missing>=0)add(name+'的毛寶姓名尚未填完整',missing>=0?care(kind+'-pet-'+(g.pets[missing].id||missing),'name',kind,missing):care('petnav',null,kind));
+  for(const [i,p] of g.pets.entries()){
+   const n=p.name||name,status=currentHealthStatus(f,p),pet=field=>care(kind+'-pet-'+(p.id||i),field,kind,i);
+   if(p.longHealthStatus!=='健康寶寶'&&!p.longHealthNote?.trim())add(n+'：平時健康狀況待確認',pet('longHealth'));
+   if((!status&&p.currentHealthStatus)||((!status||status==='待確認')&&!p.currentTreatment?.trim()&&!p.currentObservation?.trim()))add(n+'：本期健康照護待確認',pet('currentHealth'));
+   if(status==='需要處置'&&!p.currentTreatment?.trim())add(n+'：請補本期醫療處置（品項、份量與時段）',pet('currentTreatment'));
+   if(status==='觀察即可'&&!p.currentObservation?.trim())add(n+'：請補這次需要留意的狀況',pet('currentHealth'));
+   if((status==='無需處置'&&(p.currentTreatment?.trim()||p.currentObservation?.trim()))||(status==='觀察即可'&&p.currentTreatment?.trim()))add(n+'：本次選項與已填照護內容不同，請核對；原有指示保留',pet('currentHealth'));
+  }
+  if(!g.pets.length&&!g.health.status)add(name+'的健康／醫療需求尚未確認',care(kind+'-health','status',kind));
+  if(f.booking.services.includes('陪伴專案')&&!hasCompanionshipDetails(f,g.play))add(name+'：已選陪伴專案，請補問安撫方式、玩具與位置（也可明確填無玩具）',care(kind+'-play',null,kind));
+  if(g.health.status==='需要處置'&&!g.health.note)add(name+'：既有共用健康狀態曾標記需要處置，請核對對象、品項、份量與時段',care(kind+'-health','note',kind));
+ }
+ return w;
+}
+// Preserve the existing string API for print, preflight, and regression consumers.
+export function warnings(f){return warningItems(f).map(w=>w.message);}
+
 function lines(o,defs){return defs.filter(([k])=>typeof o[k]==='string'&&o[k].trim()).map(([k,l])=>l+'：'+o[k].trim());}
 export function careBlocks(f){const blocks=[];for(const [kind,g]of Object.entries(f.groups)){const sp=kind==='dog'?'🐶':'🐱';for(const type of ['dry','wet','snack','water','wash','toilet','play','walk','health']){if(type==='walk'&&kind!=='dog')continue;const o=g.food[type]||g[type];if(o.enabled===false){blocks.push({id:kind+'-'+type,title:sp+' '+titles[type],lines:['本次不提供']});continue;}let detail=lines(o,fields[type].filter(([k])=>!['amount','unit'].includes(k)));if(o.amount||o.unit)detail.splice(Math.min(1,detail.length),0,'份量：'+(o.amount||'')+(o.unit||''));if(type==='dry'&&o.mix)detail.push('混糧：'+[o.mixItem,o.mixAmount].filter(Boolean).join('，'));if(type==='walk'&&o.parts?.length)detail.push('返家整理：'+o.parts.join('、'));if(detail.length)blocks.push({id:kind+'-'+type,title:sp+' '+titles[type],lines:detail});}}return blocks;}
 export function publicBlocks(f){f=activeFamily(f);return [
@@ -248,7 +295,7 @@ export function changeFamilyMemo(f,action,{id,text,now=new Date().toISOString()}
 export function normalize(raw){if(raw?.schema!==2||typeof raw.id!=='string'||typeof raw.name!=='string'||!raw.groups||!Array.isArray(raw.photos)||!Array.isArray(raw.runs)||raw.photos.length>1000||raw.runs.length>1000)throw Error('家庭資料格式不正確');const f=fresh();f.id=raw.id;if(raw.archived===true)f.archived=true;f.name=raw.name;if(raw.pendingAction===true)f.pendingAction=true;if(raw.familyMemos!==undefined)f.familyMemos=readFamilyMemos(raw);if(raw.quickNotes!==undefined||raw.careNoteRows_quickNotes!==undefined){if(typeof raw.quickNotes!=='string'||(raw.careNoteRows_quickNotes!==undefined&&typeof raw.careNoteRows_quickNotes!=='string'))throw Error('家訪小白板格式不正確');f.quickNotes=raw.quickNotes;if(raw.careNoteRows_quickNotes!==undefined)f.careNoteRows_quickNotes=raw.careNoteRows_quickNotes;const rows=checkedMoveRows(whiteboardSpec(f));if(rows.length>500||rows.some(r=>r.text.length>4000||r.flag||r.temp||r.closed||r.layout))throw Error('家訪小白板資料格式不正確');}if(raw.profile)f.profile=readProfile(raw.profile);const safeObj=o=>{const result={};for(const[k,v]of Object.entries(o||{})){if(['__proto__','constructor','prototype'].includes(k))continue;if(typeof v==='string'||typeof v==='boolean'||v===null||Array.isArray(v)&&v.every(x=>typeof x==='string'))result[k]=v;}return result;};f.clientRisk={status:['normal','watch','blacklist'].includes(raw.clientRisk?.status)?raw.clientRisk.status:'normal',note:typeof raw.clientRisk?.note==='string'?raw.clientRisk.note:''};f.contact=safeObj(raw.contact);f.booking=safeObj(raw.booking);f.booking.services=Array.isArray(f.booking.services)?f.booking.services:[];f.media={status:['yes','no','pending'].includes(raw.media?.status)?raw.media.status:'pending',note:typeof raw.media?.note==='string'?raw.media.note:''};for(const k of ['decisionEditedAt','legacyConsentFixedAt'])if(typeof raw.media?.[k]==='string')f.media[k]=raw.media[k];if(typeof raw.media?.careNoteRows_note==='string')f.media.careNoteRows_note=raw.media.careNoteRows_note;f.entry=safeObj(raw.entry);f.hospital=typeof raw.hospital==='string'?raw.hospital:'';for(const k of ['carrierLocation','carrierNote'])if(typeof raw[k]==='string')f[k]=raw[k];f.environment=String(raw.environment||'');f.extra=String(raw.extra||'');for(const k of ['careNoteRows_hospital','careNoteRows_carrierLocation','careNoteRows_carrierNote','careNoteRows_environment','careNoteRows_extra'])if(typeof raw[k]==='string')f[k]=raw[k];f.updatedAt=typeof raw.updatedAt==='string'?raw.updatedAt:null;f.groups={};for(const kind of ['cat','dog'])if(raw.groups[kind]){const g=blanks(),src=raw.groups[kind];for(const type of Object.keys(g)){if(type==='pets'){g.pets=(Array.isArray(src.pets)?src.pets:[]).slice(0,100).map(safeObj);}else if(type==='food'){for(const t of ['dry','wet','snack'])g.food[t]=safeObj(src.food?.[t]);}else g[type]=safeObj(src[type]);}f.groups[kind]=g;}if(!Object.keys(f.groups).length)throw Error('缺少貓狗資料');f.photos=raw.photos.map(p=>{if(typeof p.id!=='string'||typeof p.name!=='string'||typeof p.caption!=='string'||!['image/jpeg','image/png','image/webp'].includes(p.mime)||typeof p.thumb!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(p.thumb)||!Number.isFinite(p.size)||p.size<0)throw Error('照片格式不正確');return {id:p.id,name:p.name,caption:p.caption,mime:p.mime,thumb:p.thumb,size:p.size,...(typeof p.driveId==='string'?{driveId:p.driveId}:{})};});if(typeof raw.pdfCoverPhotoId==='string'&&f.photos.some(p=>p.id===raw.pdfCoverPhotoId))f.pdfCoverPhotoId=raw.pdfCoverPhotoId;f.runs=raw.runs.map(r=>({id:String(r.id||''),label:String(r.label||''),source:String(r.source||''),tasks:(Array.isArray(r.tasks)?r.tasks:[]).map(t=>({id:String(t.id||''),title:String(t.title||''),detail:String(t.detail||'')})),checks:safeObj(r.checks),createdAt:String(r.createdAt||'')}));if(raw.lineReservations!==undefined){if(!Array.isArray(raw.lineReservations)||raw.lineReservations.length>500||raw.lineReservations.some(r=>!validReservation(r)||!['confirmed','adopted'].includes(r.state)))throw Error('LINE預約資料格式不正確');f.lineReservations=structuredClone(raw.lineReservations);}if(Array.isArray(raw.carePatchReceipts))f.carePatchReceipts=[...new Set(raw.carePatchReceipts.filter(s=>typeof s==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(s)))];if(raw.legacy)f.legacy=raw.legacy;if(raw.importReview===true)f.importReview=true;for(const k of ['importSource','importOriginal','importReviewedAt'])if(typeof raw[k]==='string')f[k]=raw[k];return f;}
 export function migrate(old,oldText){const f=fresh();f.id=old.id;f.name=old.name;f.updatedAt=old.updatedAt;f.photos=old.photos||[];f.legacy=old;f.extra='舊版資料完整保留，請確認後逐步整理到新欄位。\n\n'+oldText;return f;}
 
-import {catPlanNames,displayQuoteLabel,mixedPlan,mixedCare,mixedService} from './quote.mjs?v=2.0.1126.123';
+import {catPlanNames,displayQuoteLabel,mixedPlan,mixedCare,mixedService} from './quote.mjs?v=2.0.1126.124';
 // Legacy service keys remain valid in stored families and visit cards.
 export function serviceName(service,groups){
  if(groups.cat&&groups.dog&&mixedService(service))return mixedPlan;

@@ -377,3 +377,12 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 @media(max-width:380px){.care-bookmarks{width:29px}.care-bookmark{font-size:11px;min-height:31px}.care-bookmarks-active #main{padding-right:35px}}
 
 .booking-collection{display:grid;gap:6px;border-top:1px solid #DCD6E3;padding-top:9px;margin-top:4px}.booking-collection button{min-height:38px}.booking-collection small{font-weight:600}
+
+/* In-family pending items jump to their actual field or original row. */
+.warning-jump.issue{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;text-align:left;white-space:normal;min-height:44px;border:0;border-left:3px solid #b8a1bd;border-radius:0 8px 8px 0;color:#574460;background:#f1eaf4cc;line-height:1.5;overflow-wrap:anywhere}
+.warning-jump-text{flex:1;min-width:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#a894b4}
+.warning-jump-arrow{font-size:22px;flex:none;color:#897195;line-height:1}
+.warning-jump:focus-visible{outline:2px solid #8a759b;outline-offset:2px}
+.warning-destination{outline:2px solid #9a79ae!important;outline-offset:4px;border-radius:8px;animation:warning-jump-mark .6s ease-out}
+@keyframes warning-jump-mark{0%{box-shadow:0 0 0 7px #c5a8d566}100%{box-shadow:0 0 0 0 #c5a8d500}}
+@media(prefers-reduced-motion:reduce){.warning-destination{animation:none}}
