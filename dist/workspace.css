@@ -387,3 +387,35 @@ button.wb-float-tab{position:fixed;left:0;right:auto;top:24vh;z-index:45;width:v
 .warning-destination{outline:2px solid #9a79ae!important;outline-offset:4px;border-radius:8px;animation:warning-jump-mark .6s ease-out}
 @keyframes warning-jump-mark{0%{box-shadow:0 0 0 7px #c5a8d566}100%{box-shadow:0 0 0 0 #c5a8d500}}
 @media(prefers-reduced-motion:reduce){.warning-destination{animation:none}}
+
+/* Revenue review: read-only, responsive, matching the existing muted palette. */
+.booking-history{margin-top:12px;border:1px solid #ded9e4;border-radius:12px;background:#f5f3f7}
+.booking-history>summary{padding:12px;cursor:pointer;color:#62596d}
+.booking-history>.body{padding:0 10px 10px;display:grid;gap:9px}
+.booking-past{background:#fcfbfd;color:#675f70}
+.income-entry{background:#efedf3;color:#63566f;border-color:#dcd6e3}
+.income-review{display:grid;gap:12px}
+.income-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.income-presets button{min-width:0;padding:8px 3px;font-size:14px;white-space:nowrap}
+.income-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.income-filters label{min-width:0;margin:0!important}
+.income-filters input{width:100%;box-sizing:border-box}
+.income-results{display:grid;gap:12px}
+.income-hero{display:grid;gap:5px;padding:16px;border-radius:14px;background:#eae5ef;color:#574b64}
+.income-big{font-size:clamp(26px,7vw,36px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.income-comparison{display:grid;gap:3px;border-top:1px solid #d4cadc;padding-top:10px;margin-top:6px}
+.income-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.income-stat{display:grid;gap:5px;min-width:0;border:1px solid #ded9e4;border-radius:10px;padding:9px;background:#faf9fc}
+.income-stat strong{font-size:17px;overflow-wrap:anywhere}
+.income-section{display:grid;gap:9px;border:1px solid #ded9e4;border-radius:12px;padding:11px;background:#fff}
+.income-section h2{margin:0;font-size:17px}
+.income-chart-row{display:grid;grid-template-columns:minmax(50px,auto) minmax(25px,1fr) minmax(68px,auto);align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.income-chart-row strong{font-size:12px;text-align:right}
+.income-chart-track{min-width:0;height:8px;background:#efedf3;border-radius:10px;overflow:hidden}
+.income-chart-bar{display:block;height:100%;background:#8a7797;border-radius:10px}
+.income-rank{min-width:0;padding:3px 0;border:0;background:transparent}
+.income-rank summary{cursor:pointer;overflow-wrap:anywhere;font-weight:600}
+.income-rank .body{padding:8px 0 0}
+.income-rank .body p{font-size:13px;margin:6px 0}
+.income-pending{width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.income-section>summary{cursor:pointer}

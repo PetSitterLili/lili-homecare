@@ -315,3 +315,67 @@ export function confirmedCollectionMessage(q,cycle,{bank='',account='',recipient
  const ready=collectionBankValid(bank,account);if(ready)lines.push('再麻煩'+who+'於服務前幫我完成款項至',bank.trim(),account.trim(),'','謝謝泥');
  return {ready,message:lines.join('\n').trim(),total:q.total,error:ready?'':'請先在本機設定收款帳號。'};
 }
+
+// Historical review is derived from existing confirmed quotes, never from current rates
+// or LINE/source reservations. It does not write, migrate, or delete bookings.
+const cycleIdentity=c=>JSON.stringify(c.segments);
+const cycleTrips=c=>c.segments.reduce((n,s)=>n+days(s.a,s.b)*s.visits.length,0);
+export function historicalBookingReview(f,rs,today){
+ const cycles=collectionCycles(rs),past=cycles.filter(c=>c.b<today),status=new Map(),entries=[],pending=[];
+ if(!past.length)return {cycles,status,entries,pending};
+ const b=f.booking||{},candidates=[];
+ for(const raw of [...(Array.isArray(b.quoteHistory)?b.quoteHistory:[]),b.quote,...(Array.isArray(b.cycleQuotes)?b.cycleQuotes:[])]){
+  try{
+   const q=JSON.parse(raw),[segments]=JSON.parse(q.key);
+   if(!Array.isArray(segments)||!segments.length||typeof q.date!=='string'||!Number.isFinite(Date.parse(q.date)))continue;
+   const whole=segments.map(s=>JSON.parse(s)),original=collectionCycles(whole);
+   if(!allocatedQuote(q,whole,whole))continue;
+   candidates.push({q,whole,original,keys:new Set(original.map(cycleIdentity)),order:candidates.length});
+  }catch{}
+ }
+ candidates.sort((a,b)=>Date.parse(b.q.date)-Date.parse(a.q.date)||b.order-a.order);
+ const selected=new Map(cycles.map(c=>[cycleIdentity(c),candidates.find(x=>x.keys.has(cycleIdentity(c)))]));
+ const byKey=new Map(cycles.map(c=>[cycleIdentity(c),c]));
+ function add(group,q){
+  const e={a:group[0].a,b:group.at(-1).b,total:q.total,trips:group.reduce((n,c)=>n+cycleTrips(c),0),cycles:group.length,quote:q,periods:group.map(c=>({a:c.a,b:c.b}))};
+  entries.push(e);for(const c of group)status.set(cycleIdentity(c),{entry:e,quote:group.length===1?q:null});
+ }
+ for(const c of past){
+  const key=cycleIdentity(c);if(status.has(key))continue;
+  const candidate=selected.get(key);
+  if(candidate){
+   const q=allocatedQuote(candidate.q,candidate.whole,c.segments);
+   if(q){add([c],q);continue;}
+   // An indivisible whole-booking discount/add-on is recognized once, only when
+   // every original cycle survives unchanged, has ended, and uses the same quote.
+   const group=candidate.original.map(x=>byKey.get(cycleIdentity(x)));
+   if(group.length>1&&group.every(x=>x&&x.b<today&&selected.get(cycleIdentity(x))===candidate&&!status.has(cycleIdentity(x)))){add(group,candidate.q);continue;}
+  }
+  const reason=candidate?'合併報價尚無法分配，請核對本期金額':'尚無相符的確認報價';
+  pending.push({a:c.a,b:c.b,trips:cycleTrips(c),reason});status.set(key,{reason});
+ }
+ return {cycles,status,entries,pending};
+}
+export function historicalCycleStatus(review,cycle){return review.status.get(cycleIdentity(cycle))||null;}
+export function previousYearDate(iso){
+ const [y,m,d]=iso.split('-').map(Number),year=y-1,last=new Date(Date.UTC(year,m,0)).getUTCDate();
+ return String(year).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(Math.min(d,last)).padStart(2,'0');
+}
+export function revenueReview(families,from,to,today){
+ const entries=[],pending=[],issues=[];
+ for(const {id,f,rs} of families){
+  const name=f.name?.trim()||'未命名家庭',meta={id,name,archived:!!f.archived};
+  try{const h=historicalBookingReview(f,rs,today);for(const e of h.entries)entries.push({...e,...meta});for(const e of h.pending)pending.push({...e,...meta});if(Array.isArray(f.booking?.segments)&&f.booking.segments.length!==rs.length)issues.push({...meta,reason:'部分預約資料格式異常'});}
+  catch{issues.push({...meta,reason:'預約日期或資料需核對'});}
+ }
+ const range=(a,b)=>entries.filter(e=>e.b>=a&&e.b<=b),current=range(from,to),prior=range(previousYearDate(from),previousYearDate(to));
+ const sum=es=>es.reduce((n,x)=>n+x.total,0),ranks=new Map();
+ for(const e of current){const r=ranks.get(e.id)||{id:e.id,name:e.name,archived:e.archived,total:0,trips:0,cycles:0,last:'',entries:[]};r.total+=e.total;r.trips+=e.trips;r.cycles+=e.cycles;if(e.b>r.last)r.last=e.b;r.entries.push(e);ranks.set(e.id,r);}
+ const ranking=[...ranks.values()].sort((a,b)=>b.total-a.total||b.last.localeCompare(a.last)||a.name.localeCompare(b.name,'zh-Hant'));
+ const dayCount=days(from,to),bucket=e=>dayCount<=31?e.b.slice(0,8)+String(Math.floor((Number(e.b.slice(8))-1)/7)*7+1).padStart(2,'0'):dayCount<=732?e.b.slice(0,7):e.b.slice(0,4);
+ const bins=new Map();for(const e of current){const k=bucket(e);bins.set(k,(bins.get(k)||0)+e.total);}
+ // Include empty time buckets, but bound the visual to at most ~24 months or years.
+ if(dayCount<=31){for(let t=Date.parse(from);t<=Date.parse(to);t+=86400000){const k=bucket({b:new Date(t).toISOString().slice(0,10)});if(!bins.has(k))bins.set(k,0);}}
+ else if(dayCount<=732){for(let t=new Date(from.slice(0,7)+'-01T00:00:00Z');t.toISOString().slice(0,10)<=to;t.setUTCMonth(t.getUTCMonth()+1)){const k=t.toISOString().slice(0,7);if(!bins.has(k))bins.set(k,0);}}
+ return {current,prior,total:sum(current),priorTotal:sum(prior),trips:current.reduce((n,e)=>n+e.trips,0),cycles:current.reduce((n,e)=>n+e.cycles,0),ranking,pending:pending.filter(e=>e.b>=from&&e.b<=to),issues,bins:[...bins].sort(([a],[b])=>a.localeCompare(b)).map(([date,total])=>({date,total}))};
+}
