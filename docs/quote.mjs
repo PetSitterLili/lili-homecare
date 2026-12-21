@@ -17,7 +17,19 @@ export function readRates(s){const r=JSON.parse(s);for(const k of ['cat','dog','
 export const quoteKey=f=>JSON.stringify([f.booking.segments||[],f.groups.cat?.pets.length||0,f.groups.dog?.pets.length||0]);
 export function savedQuote(f){try{const q=JSON.parse(f.booking.quote||'null');return q&&Array.isArray(q.rows)&&Array.isArray(q.holidays)&&Number.isFinite(q.total)?q:null;}catch{return null;}}
 export const money=n=>'NT$'+n.toLocaleString('en-US');
-export function quoteLines(f){const q=savedQuote(f);if(!q||q.key!==quoteKey(f))return [];return [...q.rows.map(x=>(f.groups.cat&&f.groups.dog&&mixedService(x.k?.split('|')[0])?x.min+' 分鐘'+mixedPlan:displayQuoteLabel(x))+'｜'+money(x.unit)+' × '+x.n+' 趟 = '+money(x.unit*x.n)),...(q.adjust?[q.adjust<0?'優惠折抵：'+money(-q.adjust):'額外服務費：'+money(q.adjust)]:[]),...(!q.exclude?q.holidays.map(h=>h.name+' '+(h.spans?.join('、')||h.a+'～'+h.b)+'｜'+money(h.fee)+' × '+h.n+' 趟 = '+money(h.total)):[]),'本次照護費用合計：'+money(q.total),'以上費用已含車程費用。'];}
+// Store the actual charged travel in travel so all existing totals, allocation,
+// hourly calculations and income review keep using the net price.
+export function quoteTravelTerms(original,waived=false,show=false){
+ if(!Number.isSafeInteger(original)||original<0)return null;
+ return waived?{travel:0,travelWaived:true,originalTravel:original,showTravelWaiver:!!show}:{travel:original};
+}
+export function travelWaiverText(q,{internal=false,format=money}={}){
+ if(!q?.travelWaived||(!internal&&!q.showTravelWaiver)||!Number.isSafeInteger(q.originalTravel)||q.originalTravel<=0||!Array.isArray(q.rows))return '';
+ const trips=q.rows.reduce((n,x)=>n+x.n,0),amount=q.originalTravel*trips;
+ if(!Number.isSafeInteger(trips)||trips<=0||!Number.isSafeInteger(amount))return '';
+ return '本期車程費全額減免：'+format(q.originalTravel)+' × '+trips+' 趟，共 '+format(amount)+'（已反映於上述費用）';
+}
+export function quoteLines(f){const q=savedQuote(f);if(!q||q.key!==quoteKey(f))return [];return [...q.rows.map(x=>(f.groups.cat&&f.groups.dog&&mixedService(x.k?.split('|')[0])?x.min+' 分鐘'+mixedPlan:displayQuoteLabel(x))+'｜'+money(x.unit)+' × '+x.n+' 趟 = '+money(x.unit*x.n)),...(q.adjust?[q.adjust<0?'優惠折抵：'+money(-q.adjust):'額外服務費：'+money(q.adjust)]:[]),...(!q.exclude?q.holidays.map(h=>h.name+' '+(h.spans?.join('、')||h.a+'～'+h.b)+'｜'+money(h.fee)+' × '+h.n+' 趟 = '+money(h.total)):[]),...(travelWaiverText(q)?[travelWaiverText(q)]:[]),'本次照護費用合計：'+money(q.total),...(!q.travelWaived?['以上費用已含車程費用。']:[])];}
 export function overtimeText(b){return b.overtime===true&&Number(b.overtimeFee)>0?'每趟照護皆以完成雙方原先約定的照護內容為原則。若因毛寶突發嘔吐、環境需額外清整、健康異常或其他臨時狀況，而有必要延長照護時間，將視現場情況與家長聯繫，並依每 15 分鐘 NT$'+Number(b.overtimeFee).toLocaleString('en-US')+' 計收加時照護費用。如遇緊急狀況，將優先以毛寶的健康與安全為考量。':'';}
 
 export function addonQuote(input={},r=defaultRates){
@@ -279,6 +291,7 @@ export function cycleQuotes(f){return (Array.isArray(f.booking.cycleQuotes)?f.bo
 function allocatedQuote(q,whole,selected){
  const fail=()=>null;
  if(!q||!Array.isArray(q.rows)||!Array.isArray(q.holidays)||!Number.isSafeInteger(q.travel)||q.travel<0||!Number.isSafeInteger(q.adjust??0))return fail();
+ if(q.travelWaived===true&&(q.travel!==0||!Number.isSafeInteger(q.originalTravel)||q.originalTravel<0||typeof q.showTravelWaiver!=='boolean'))return fail();
  const counts=rs=>{const m=new Map();for(const s of rs)for(const v of s.visits){const k=v.service+'|'+v.minutes;m.set(k,(m.get(k)||0)+days(s.a,s.b));}return m;};
  const all=counts(whole),part=counts(selected);if(all.size!==q.rows.length||new Set(q.rows.map(x=>x.k)).size!==all.size||q.rows.some(x=>!all.has(x.k)||x.n!==all.get(x.k)||!Number.isSafeInteger(x.unit)||!Number.isSafeInteger(x.fee)||x.fee<0||x.unit!==x.fee+q.travel))return fail();
  if(q.holidays.some(h=>!Number.isSafeInteger(h.fee)||h.fee<0||!Number.isSafeInteger(h.n)||h.total!==h.n*h.fee||typeof h.a!=='string'||typeof h.b!=='string'))return fail();
@@ -311,6 +324,7 @@ export function confirmedCollectionMessage(q,cycle,{bank='',account='',recipient
  for(const x of q.rows)lines.push(displayQuoteLabel(x)+'（'+x.n+'趟）',calc(x.unit,x.n),'');
  if(!q.exclude)for(const h of q.holidays)lines.push(h.name+'加成（'+h.spans.map(x=>x.replace(/-/g,'/')).join('、')+'）：'+calc(h.fee,h.n));
  if(q.adjust)lines.push((q.adjust<0?'優惠折抵：−':'額外加收：+')+$(Math.abs(q.adjust)));
+ const waiver=travelWaiverText(q,{format:$});if(waiver)lines.push(waiver);
  lines.push('本次合計 '+$(q.total),'');
  const ready=collectionBankValid(bank,account);if(ready)lines.push('再麻煩'+who+'於服務前幫我完成款項至',bank.trim(),account.trim(),'','謝謝泥');
  return {ready,message:lines.join('\n').trim(),total:q.total,error:ready?'':'請先在本機設定收款帳號。'};

@@ -419,3 +419,8 @@ button.wb-float-tab{position:fixed;left:0;right:auto;top:24vh;z-index:45;width:v
 .income-rank .body p{font-size:13px;margin:6px 0}
 .income-pending{width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}
 .income-section>summary{cursor:pointer}
+
+.quote-waiver-details{border-radius:10px;background:#efedf3;padding:8px 10px}
+.quote-waiver-details[hidden]{display:none!important}
+.quote-waiver-details label{white-space:normal;font-size:14px;line-height:1.5}
+.quote-waiver-details p{margin:4px 0}

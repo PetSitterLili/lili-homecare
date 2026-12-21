@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.126';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.126';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.126';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,previousYearDate,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,money,overtimeText} from './quote.mjs?v=2.0.1126.126';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.126';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.127';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.127';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.127';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,previousYearDate,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,money,overtimeText} from './quote.mjs?v=2.0.1126.127';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.127';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.126';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.126';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.126';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.126';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.126';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.127';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.127';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.127';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.127';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.127';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -1816,6 +1816,7 @@ function openHistoricalQuote(f,cycle,q){
  for(const row of q.rows)body.append(crmEl('p',displayQuoteLabel(row)+'｜'+money(row.unit)+' × '+row.n+' 趟'));
  if(!q.exclude)for(const h of q.holidays)body.append(crmEl('p',h.name+'｜'+money(h.fee)+' × '+h.n+' 趟'));
  if(q.adjust)body.append(crmEl('p',(q.adjust<0?'優惠折抵 ':'額外加收 ')+money(Math.abs(q.adjust))));
+ if(q.travelWaived)body.append(crmEl('p',travelWaiverText(q,{internal:true})||'本期免車程費', 'muted'),crmEl('small',q.showTravelWaiver?'已設定對家長顯示車程費減免':'已設定不對家長顯示車程費減免','muted'));
  body.append(button('修正歷史報價',async()=>{if(entry!==owner||owner.rev!==rev)return toast('家庭資料已變動，請重新開啟');if(!await confirmAction('修正已結束週期的報價？','只在當時金額有誤時修改；修正後營運回顧會依新確認金額更新。','修正'))return;if(entry!==owner||owner.rev!==rev)return toast('家庭資料已變動');dlg.close();quoteDialog(f,cycle);}));
  dlg.showModal();
 }
@@ -1901,6 +1902,10 @@ function quoteDialog(f,cycle=null,after=null){
   rows.push({...x,label,std,override,priceText,sub,fix});
  }
  const adjBox=crmEl('div','','booking-visit');adjBox.append(heading('額外費用調整（本期）'));body.append(adjBox);
+ const waiveTravel=crmCheck(adjBox,'每趟免收車程費',same&&old.travelWaived===true);
+ const waiverDetails=crmEl('div','','quote-waiver-details'),waiverAmount=crmEl('p','','muted');
+ const showWaiver=crmCheck(waiverDetails,'對家長顯示減免明細（收款訊息及 PDF）',same&&old.showTravelWaiver===true);
+ waiverDetails.append(waiverAmount);adjBox.append(waiverDetails);
  const adjMode=crmEl('select');adjMode.setAttribute('aria-label','額外費用調整方式');
  for(const [v,t]of[['none','無'],['add','額外加收'],['discount','優惠折抵']]){const o=crmEl('option',t);o.value=v;adjMode.append(o);}
  adjBox.append(adjMode);
@@ -1911,7 +1916,7 @@ function quoteDialog(f,cycle=null,after=null){
  const reason=crmInput(adjForm,'調整原因',same?old.reason||'':'','text');
  const advanced=document.createElement('details');advanced.className='quote-advanced';const summary=crmEl('summary','進階報價設定');advanced.append(summary);body.append(advanced);
  const af=crmEl('div','','crm-fields');advanced.append(af);
- const travelOverride=crmInput(af,'自訂每趟車程費用（選填）',same?old.travel??'':'');travelOverride.min='0';travelOverride.placeholder='留空依公里自動計算';
+ const travelOverride=crmInput(af,'自訂每趟車程費用（選填）',same?(old.travelWaived?old.originalTravel:old.travel)??'':'');travelOverride.min='0';travelOverride.placeholder='留空依公里自動計算';
  const diff=labelText(crmEl('label'),'照護難度（內部）'),select=crmEl('select');for(const x of ['易','中','偏難']){const o=crmEl('option',x);o.value=x;select.append(o);}select.value=old?.difficulty||'易';diff.append(select);af.append(diff);
  const individual=c&&d?crmCheck(advanced,'本次需個別報價（較長散步或特殊複雜環境）',same&&old.individual===true):null;
  const exclude=crmCheck(advanced,'本次排除特殊檔期加價',same&&old.exclude===true);
@@ -1922,7 +1927,7 @@ function quoteDialog(f,cycle=null,after=null){
  advanced.append(clearSpecial);
  const actions=crmEl('div','','crm-actions');body.append(actions);
  let calculated=null,useSavedHolidays=!!same;
- const confirm=button(cycle?'確認並保存本期報價':'確認並保存本次報價',()=>{if(!calculated)return;if(entry!==owner||owner?.f!==f||owner.rev!==revision)return toast('家庭或預約已變動，請重新開啟');snapshot();if(scoped){b.cycleQuotes=[...(b.cycleQuotes||[]),JSON.stringify(calculated)];}else{const previous=savedQuote(f);if(previous)b.quoteHistory=[...(b.quoteHistory||[]),JSON.stringify(previous)].slice(-100);b.quote=JSON.stringify(calculated);}if(keep.checked&&mode.value==='manual'){const next={...special};for(const x of calculated.rows)next[x.k]=x.fee;if(travelOverride.value.trim()!=='')next.travel=calculated.travel;b.familyRates=JSON.stringify(next);}dirty();dlg.close();render();after?.();},'primary');actions.append(confirm);
+ const confirm=button(cycle?'確認並保存本期報價':'確認並保存本次報價',()=>{if(!calculated)return;if(entry!==owner||owner?.f!==f||owner.rev!==revision)return toast('家庭或預約已變動，請重新開啟');snapshot();if(scoped){b.cycleQuotes=[...(b.cycleQuotes||[]),JSON.stringify(calculated)];}else{const previous=savedQuote(f);if(previous)b.quoteHistory=[...(b.quoteHistory||[]),JSON.stringify(previous)].slice(-100);b.quote=JSON.stringify(calculated);}if(keep.checked&&mode.value==='manual'){const next={...special};for(const x of calculated.rows)next[x.k]=x.fee;if(travelOverride.value.trim()!=='')next.travel=calculated.travelWaived?calculated.originalTravel:calculated.travel;b.familyRates=JSON.stringify(next);}dirty();dlg.close();render();after?.();},'primary');actions.append(confirm);
  const validFee=x=>x!==''&&x!==undefined&&x!==null&&Number.isSafeInteger(Number(x))&&Number(x)>=0;
  const hasSpecial=()=>rows.some(x=>validFee(special[x.k]))||validFee(special.travel);
  const standardFee=x=>x.std&&x.min===x.std.min&&!individual?.checked?x.std.fee:undefined;
@@ -1933,16 +1938,19 @@ function quoteDialog(f,cycle=null,after=null){
   adjForm.hidden=adjMode.value==='none';
   keep.parentElement.hidden=mode.value!=='manual';
   modeHint.textContent=mode.value==='manual'?'輸入每種服務的單趟價格；勾選保留才會成為下次專屬價。':mode.value==='special'?'已建立專屬價的項目優先使用；其他項目使用符合條件的現行標準費率。':'依毛寶數量與服務時間套用現行標準費率。';
-  const k=Number(km.value),tv=travelOverride.value.trim()===''?travel(k):Number(travelOverride.value),rawA=Number(adjust.value),a=adjMode.value==='none'?0:rawA*(adjMode.value==='discount'?-1:1);
+  const k=Number(km.value),originalTravel=travelOverride.value.trim()===''?travel(k):Number(travelOverride.value),travelTerms=quoteTravelTerms(originalTravel,waiveTravel.checked,showWaiver.checked),tv=travelTerms?.travel??null,rawA=Number(adjust.value),a=adjMode.value==='none'?0:rawA*(adjMode.value==='discount'?-1:1);
   const validTravel=km.value!==''&&Number.isFinite(k)&&k>=0&&Math.abs(k*100-Math.round(k*100))<=1e-8&&tv!==null&&Number.isSafeInteger(tv)&&tv>=0;
-  travelText.textContent=validTravel?'每趟車程費用：'+money(tv)+(travelOverride.value.trim()?'（自訂）':'（自動計算）'):'請輸入單程公里；超過 30 公里請在進階設定填車程費用。';
+  waiverDetails.hidden=!waiveTravel.checked;
+  const bookedTrips=rs.reduce((n,s)=>n+days(s.a,s.b)*s.visits.length,0);
+  waiverAmount.textContent=validTravel?'每趟 '+money(originalTravel)+' × '+bookedTrips+' 趟，共減免 '+money(originalTravel*bookedTrips)+'；實收車程費 NT$0。':'確認車程費後，自動計算每趟減免金額。';
+  travelText.textContent=validTravel?(waiveTravel.checked?'每趟車程費用：原 '+money(originalTravel)+'，本期免收':('每趟車程費用：'+money(tv)+(travelOverride.value.trim()?'（自訂）':'（自動計算）'))):'請輸入單程公里；超過 30 公里請在進階設定填車程費用。';
   let missing='';
   const output=[];
   for(const x of rows){
    const std=standardFee(x),sp=validFee(special[x.k]),manual=mode.value==='manual',chosen=manual?(x.override.value.trim()===''?undefined:Number(x.override.value)):mode.value==='special'&&sp?Number(special[x.k]):std;
    x.override.closest('label').hidden=!manual;
    x.fix.hidden=manual||validFee(chosen);x.priceText.textContent=manual?(x.std?'現行標準參考 '+money(x.std.fee)+'／'+x.std.min+' 分鐘':'需個別報價'):chosen===undefined?(x.std?'預約 '+x.min+' 分鐘；標準為 '+x.std.min+' 分鐘／'+money(x.std.fee)+'。請改用標準時間或自行定價。':'此家庭或方案無自動標準費率，請自行定價。'):(mode.value==='special'&&sp?'家庭專屬價 ':'標準照護費 ')+money(chosen)+'／趟';
-   x.sub.textContent=validTravel&&validFee(chosen)?'含車程費用小計 '+money((chosen+tv)*x.n):'';
+   x.sub.textContent=validTravel&&validFee(chosen)?(waiveTravel.checked?'免車程費後小計 ':'含車程費用小計 ')+money((chosen+tv)*x.n):'';
    if(!validFee(chosen)){missing ||= x.label;continue;}
    output.push({k:x.k,label:x.label,n:x.n,min:x.min,fee:Number(chosen),unit:Number(chosen)+tv,override:manual?x.override.value:mode.value==='special'&&sp?String(chosen):''});
   }
@@ -1952,8 +1960,8 @@ function quoteDialog(f,cycle=null,after=null){
   const holidays=useSavedHolidays?old.holidays:holidayRows(rs,r),holidayTotal=exclude.checked?0:holidays.reduce((sum,x)=>sum+x.total,0),normal=output.reduce((sum,x)=>sum+x.unit*x.n,0),total=normal+a+holidayTotal,minutes=output.reduce((sum,x)=>sum+x.min*x.n,0),trips=output.reduce((sum,x)=>sum+x.n,0);
   if(total<0||normal+a<tv*trips){fail('一般服務費不可低於車程費用。');return;}
   const rateHour=Math.round((normal+a-tv*trips)*60/minutes),actualHour=Math.round((total-tv*trips)*60/minutes);totalValue.textContent=money(total);hourValue.textContent='扣車程費用後照護時薪 '+money(rateHour)+'／小時（不含檔期）'+(holidayTotal?'；含檔期 '+money(actualHour)+'／小時':'');referenceActual.textContent='本次 '+money(rateHour)+'／小時（不含檔期）'+(holidayTotal?'；含檔期 '+money(actualHour)+'／小時':'');blocker.hidden=true;
-  result.textContent=[...output.map(x=>x.label+'：'+money(x.unit)+' × '+x.n+' = '+money(x.unit*x.n)),'每趟車程費用 '+money(tv),'一般服務小計 '+money(normal),...holidays.map(h=>h.name+' '+(h.spans?.join('、')||h.a+'～'+h.b)+'｜'+h.n+' 趟 × '+money(h.fee)+' = '+money(h.total)+(exclude.checked?'（本次排除）':'')),...(a?[(a<0?'優惠折抵 −':'額外加收 +')+money(Math.abs(a))]:[]),'本次合計 '+money(total),'扣車程費用後照護時薪（不含檔期） '+money(rateHour)+'／小時',...(holidayTotal?['含檔期加價 '+money(actualHour)+'／小時']:[])].join('\n');
-  calculated={key,date:new Date().toISOString(),km:k,travel:tv,travelOverride:travelOverride.value,reason:adjMode.value==='none'?'':reason.value,difficulty:select.value,adjust:a,individual:individual?.checked===true,exclude:exclude.checked,rows:output,holidays,total};confirm.disabled=false;
+  result.textContent=[...output.map(x=>x.label+'：'+money(x.unit)+' × '+x.n+' = '+money(x.unit*x.n)),'每趟車程費用 '+money(tv),...(waiveTravel.checked?['本期車程費減免 '+money(originalTravel*trips)+'（已扣除）']:[]),'一般服務小計 '+money(normal),...holidays.map(h=>h.name+' '+(h.spans?.join('、')||h.a+'～'+h.b)+'｜'+h.n+' 趟 × '+money(h.fee)+' = '+money(h.total)+(exclude.checked?'（本次排除）':'')),...(a?[(a<0?'優惠折抵 −':'額外加收 +')+money(Math.abs(a))]:[]),'本次合計 '+money(total),'扣車程費用後照護時薪（不含檔期） '+money(rateHour)+'／小時',...(holidayTotal?['含檔期加價 '+money(actualHour)+'／小時']:[])].join('\n');
+  calculated={key,date:new Date().toISOString(),km:k,...travelTerms,travelOverride:travelOverride.value,reason:adjMode.value==='none'?'':reason.value,difficulty:select.value,adjust:a,individual:individual?.checked===true,exclude:exclude.checked,rows:output,holidays,total};confirm.disabled=false;
  }
  refreshOptions();
  if(same){mode.value='manual';for(const x of rows)x.override.value=old.rows.find(y=>y.k===x.k)?.fee??'';modeHint.textContent='已載入上次確認價格。';}
@@ -1967,9 +1975,9 @@ function historyDialog(f){
  const body=crmEl('div'),dlg=crmDialog('歷史報價（內部）',body),sources=lineHistory(f);
  const all=[...(f.booking.quoteHistory||[]),...(f.booking.quote?[f.booking.quote]:[])].reverse();
  if(all.length)body.append(heading('CRM 正式報價'));
- for(const s of all){try{const q=JSON.parse(s),box=crmEl('div','','booking-visit');box.append(crmEl('strong',q.date.slice(0,10)+'｜'+money(q.total)),crmEl('p',q.rows.map(x=>displayQuoteLabel(x)+' '+money(x.unit)+' × '+x.n).join('；')));body.append(box);}catch{}}
+ for(const s of all){try{const q=JSON.parse(s),box=crmEl('div','','booking-visit');box.append(crmEl('strong',q.date.slice(0,10)+'｜'+money(q.total)),crmEl('p',q.rows.map(x=>displayQuoteLabel(x)+' '+money(x.unit)+' × '+x.n).join('；')),...(q.travelWaived?[crmEl('small',travelWaiverText(q,{internal:true})||'本期免車程費','muted')]:[]));body.append(box);}catch{}}
  if(sources.length){body.append(heading('LINE 歷史報價與條件'),crmEl('p','依訊息日期排列；包含當時的詢價、週期報價、修訂及例外條件。不是收款帳本，不自動套用現行價格。','muted'));for(const x of sources){const box=crmEl('details','','booking-visit');box.append(crmEl('summary',x.date.slice(0,10)+'｜'+x.kind),crmEl('p',x.note,'muted'),crmEl('pre',x.text,'line-history-text'),crmEl('small',x.source));body.append(box);}}
- const periods=cycleQuotes(f).reverse();if(periods.length){body.append(heading('分週期確認報價'));for(const q of periods){try{const dates=JSON.parse(q.key)[0].map(x=>JSON.parse(x)).map(s=>s.a+(s.a===s.b?'':'～'+s.b));const box=crmEl('div','','booking-visit');box.append(crmEl('strong',dates.join('、')+'｜'+money(q.total)),crmEl('small',q.date.slice(0,10)+' 確認'),crmEl('p',q.rows.map(x=>displayQuoteLabel(x)+' '+money(x.unit)+' × '+x.n).join('；')));body.append(box);}catch{}}}if(!all.length&&!sources.length&&!periods.length)body.append(crmEl('p','尚無歷史報價'));dlg.showModal();
+ const periods=cycleQuotes(f).reverse();if(periods.length){body.append(heading('分週期確認報價'));for(const q of periods){try{const dates=JSON.parse(q.key)[0].map(x=>JSON.parse(x)).map(s=>s.a+(s.a===s.b?'':'～'+s.b));const box=crmEl('div','','booking-visit');box.append(crmEl('strong',dates.join('、')+'｜'+money(q.total)),crmEl('small',q.date.slice(0,10)+' 確認'),crmEl('p',q.rows.map(x=>displayQuoteLabel(x)+' '+money(x.unit)+' × '+x.n).join('；')),...(q.travelWaived?[crmEl('small',travelWaiverText(q,{internal:true})||'本期免車程費','muted')]:[]));body.append(box);}catch{}}}if(!all.length&&!sources.length&&!periods.length)body.append(crmEl('p','尚無歷史報價'));dlg.showModal();
 }
 $('rateEdit').onclick=()=>{const body=crmEl('div'),dlg=crmDialog('全域費率與特殊檔期',body),r=currentRates();for(const [key,label] of [['cat','純貓｜生活費／分鐘／陪伴費／分鐘'],['dog','純犬｜生活費／分鐘／散步費／分鐘'],['mixed','犬喵同住｜單犬費／分鐘／雙犬費／分鐘']]){body.append(heading(label));r[key].forEach((row,i)=>{const g=crmEl('div','','crm-fields');body.append(crmEl('small',key==='cat'?['1～2 喵','3～6 喵','7 喵以上（內部參考，不自動報價）'][i]:key==='dog'?(i+1)+' 犬':(i+1)+' 喵'),g);row.forEach((v,j)=>{if(key==='cat'&&j===0)return;const input=crmInput(g,['費用','分鐘','費用','分鐘'][(j-(key==='cat'?1:0))],v);input.oninput=()=>row[j]=Number(input.value);});});}
 body.append(heading('特寵／植物加購'));const ag=crmEl('div','','crm-fields');body.append(ag);for(const [k,label] of [['tank','特寵／魚缸每缸起價'],['cage','兔鼠清整每籠起價'],['refill','兔鼠純補給每次'],['plant','植物澆水每次起價']]){const i=crmInput(ag,label,r.addons[k]);i.min='1';i.oninput=()=>r.addons[k]=Number(i.value);}body.append(crmEl('p','加購不含另需延長工時，時間及費用個別評估。','muted'));body.append(heading('緊急就醫協助'));const eg=crmEl('div','','crm-fields');body.append(eg);const ef=crmInput(eg,'每15分鐘費用',r.emergency.fee),ei=crmEl('p','','muted');body.append(ei);function drawEmergency(){r.emergency.fee=Number(ef.value);ei.textContent='臨時出勤最低30分鐘：'+money(r.emergency.fee*2)+'；原預約內不另收陪同費，超時同費率。PDF使用此費率，不自動計入日常報價。';}ef.oninput=drawEmergency;drawEmergency();
