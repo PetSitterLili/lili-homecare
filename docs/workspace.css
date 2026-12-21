@@ -424,3 +424,9 @@ button.wb-float-tab{position:fixed;left:0;right:auto;top:24vh;z-index:45;width:v
 .quote-waiver-details[hidden]{display:none!important}
 .quote-waiver-details label{white-space:normal;font-size:14px;line-height:1.5}
 .quote-waiver-details p{margin:4px 0}
+
+.income-history-dates{display:grid;gap:6px;border:1px solid #ded9e4;border-radius:10px;padding:10px}
+.income-history-dates .row{justify-content:space-between}
+.income-section label:has(>input[type=checkbox]){white-space:normal;line-height:1.55}
+.income-presets{grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
+.income-section[hidden]{display:none!important}

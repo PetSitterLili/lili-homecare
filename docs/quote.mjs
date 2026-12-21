@@ -379,7 +379,19 @@ export function revenueReview(families,from,to,today){
  const entries=[],pending=[],issues=[];
  for(const {id,f,rs} of families){
   const name=f.name?.trim()||'未命名家庭',meta={id,name,archived:!!f.archived};
-  try{const h=historicalBookingReview(f,rs,today);for(const e of h.entries)entries.push({...e,...meta});for(const e of h.pending)pending.push({...e,...meta});if(Array.isArray(f.booking?.segments)&&f.booking.segments.length!==rs.length)issues.push({...meta,reason:'部分預約資料格式異常'});}
+  try{
+   const h=historicalBookingReview(f,rs,today),supplemented=new Set();
+   for(const e of h.entries)entries.push({...e,...meta});
+   for(const item of pastIncomeRecords(f)){
+    const d=pastIncomeDecision(f,rs,item,today,h),e=pastIncomeEntry(item);
+    if(!d.ok){if(d.reason!=='已有確認正式報價，避免重複計入')issues.push({...meta,reason:e.a+'～'+e.b+'：'+d.reason});continue;}
+    if(item.total===null){if(!d.cycles.length)pending.push({...e,...meta,reason:'歷史金額待補'});continue;}
+    for(const c of d.cycles)supplemented.add(c.a+'|'+c.b);
+    entries.push({...e,...meta});
+   }
+   for(const e of h.pending)if(!supplemented.has(e.a+'|'+e.b))pending.push({...e,...meta});
+   if(Array.isArray(f.booking?.segments)&&f.booking.segments.length!==rs.length)issues.push({...meta,reason:'部分預約資料格式異常'});
+  }
   catch{issues.push({...meta,reason:'預約日期或資料需核對'});}
  }
  const range=(a,b)=>entries.filter(e=>e.b>=a&&e.b<=b),current=range(from,to),prior=range(previousYearDate(from),previousYearDate(to));
@@ -392,4 +404,58 @@ export function revenueReview(families,from,to,today){
  if(dayCount<=31){for(let t=Date.parse(from);t<=Date.parse(to);t+=86400000){const k=bucket({b:new Date(t).toISOString().slice(0,10)});if(!bins.has(k))bins.set(k,0);}}
  else if(dayCount<=732){for(let t=new Date(from.slice(0,7)+'-01T00:00:00Z');t.toISOString().slice(0,10)<=to;t.setUTCMonth(t.getUTCMonth()+1)){const k=t.toISOString().slice(0,7);if(!bins.has(k))bins.set(k,0);}}
  return {current,prior,total:sum(current),priorTotal:sum(prior),trips:current.reduce((n,e)=>n+e.trips,0),cycles:current.reduce((n,e)=>n+e.cycles,0),ranking,pending:pending.filter(e=>e.b>=from&&e.b<=to),issues,bins:[...bins].sort(([a],[b])=>a.localeCompare(b)).map(([date,total])=>({date,total}))};
+}
+
+// Past-income records deliberately omit arrival times, plans and current rates.
+// Exact date/count rows are retained even when the historical total is unknown.
+const exactDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(Date.parse(s)).toISOString().slice(0,10)===s;
+export function validPastIncome(x){
+ return !!x&&typeof x.id==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(x.id)&&Array.isArray(x.days)&&x.days.length>=1&&x.days.length<=366&&x.days.every((d,i)=>d&&exactDate(d.date)&&(!i||x.days[i-1].date<d.date)&&Number.isSafeInteger(d.trips)&&d.trips>=1&&d.trips<=20)&&(x.total===null||Number.isSafeInteger(x.total)&&x.total>=0)&&typeof x.source==='string'&&x.source.length<=1000&&typeof x.note==='string'&&x.note.length<=1000;
+}
+export function pastIncomeRecords(f){return (Array.isArray(f.pastIncome)?f.pastIncome:[]).filter(validPastIncome);}
+const historyTrips=x=>x.days.reduce((n,d)=>n+d.trips,0);
+export function pastIncomeDecision(f,rs,item,today,review=null){
+ const fail=reason=>({ok:false,reason,cycles:[]});
+ if(!validPastIncome(item))return fail('日期、趟次或金額格式有誤');
+ if(item.days.at(-1).date>=today)return fail('只可補登已結束的歷史日期');
+ if(pastIncomeRecords(f).some(x=>x.id!==item.id&&validPastIncome(x)&&x.days.some(d=>item.days.some(e=>e.date===d.date))))return fail('與另一筆歷史收入日期重疊');
+ if(Array.isArray(f.booking?.segments)&&f.booking.segments.length!==rs.length)return fail('既有正式預約資料需核對');
+ let h;try{h=review||historicalBookingReview(f,rs,today);}catch{return fail('既有正式預約日期需核對');}
+ const touched=h.cycles.filter(c=>item.days.some(d=>d.date>=c.a&&d.date<=c.b));
+ if(!touched.length)return {ok:true,reason:'',cycles:[]};
+ // An exact complete unpriced formal cycle can be supplemented; never mix
+ // a partial overlapping historical record with any confirmed formal quote.
+ const all=new Map();
+ for(const c of touched)for(const s of c.segments)for(let t=Date.parse(s.a);t<=Date.parse(s.b);t+=86400000)all.set(new Date(t).toISOString().slice(0,10),s.visits.length);
+ if(all.size!==item.days.length||item.days.some(d=>all.get(d.date)!==d.trips))return fail('與正式預約部分重疊或趟次不同，請先核對');
+ if(touched.some(c=>historicalCycleStatus(h,c)?.entry))return fail('已有確認正式報價，避免重複計入');
+ return {ok:true,reason:'',cycles:touched};
+}
+export function savePastIncome(f,rs,item,today){
+ const d=pastIncomeDecision(f,rs,item,today);if(!d.ok)throw Error(d.reason);
+ const old=Array.isArray(f.pastIncome)?f.pastIncome:[];
+ if(old.length>=1000&&!old.some(x=>x.id===item.id))throw Error('歷史紀錄達上限');
+ f.pastIncome=[...old.filter(x=>x.id!==item.id),structuredClone(item)];return d;
+}
+export function pastIncomeEntry(x){
+ const periods=[];for(const d of x.days){const prev=periods.at(-1);if(prev&&Date.parse(d.date)-Date.parse(prev.b)===86400000)prev.b=d.date;else periods.push({a:d.date,b:d.date});}
+ return {a:x.days[0].date,b:x.days.at(-1).date,total:x.total,trips:historyTrips(x),cycles:1,periods,history:true,historyId:x.id,source:x.source};
+}
+export function planPastIncomeImport(packet,families,today){
+ if(packet?.format!=='lili-past-income'||packet.version!==1||!Array.isArray(packet.families)||packet.families.length>200)throw Error('不是歷史收入增量匯入檔');
+ const out=[],seen=new Set();
+ for(const p of packet.families){
+  if(typeof p.id!=='string'||seen.has(p.id)||!Array.isArray(p.entries)||p.entries.length>1000)throw Error('家庭重複或資料格式有誤');seen.add(p.id);
+  const target=families.find(x=>x.id===p.id),ids=new Set();
+  const copy=target?structuredClone(target.f):null;
+  for(const item of p.entries){
+   if(!validPastIncome(item)||ids.has(item.id))throw Error('歷史紀錄格式不正確或重複');ids.add(item.id);
+   const row={familyId:p.id,name:target?.f.name||p.name||'無對應家庭',item,eligible:false,reason:''};
+   if(!target)row.reason='找不到對應家庭';
+   else if(pastIncomeRecords(copy).some(x=>x.id===item.id))row.reason='已匯入，不重複';
+   else {const d=pastIncomeDecision(copy,target.rs,item,today);if(d.ok){savePastIncome(copy,target.rs,item,today);row.eligible=true;}else row.reason=d.reason;}
+   out.push(row);
+  }
+ }
+ return out;
 }

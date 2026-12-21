@@ -1,14 +1,14 @@
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.128';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.128';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.128';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,previousYearDate,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,money,overtimeText} from './quote.mjs?v=2.0.1126.128';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.128';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.129';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.129';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.129';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,money,overtimeText} from './quote.mjs?v=2.0.1126.129';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.129';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.128';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.128';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.128';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.128';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.128';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.129';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.129';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.129';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.129';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.129';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -1833,13 +1833,13 @@ function incomeReviewDialog(){
  const today=taipeiDate(),monthStart=today.slice(0,7)+'-01',yearStart=today.slice(0,4)+'-01-01',lastEnd=new Date(Date.parse(monthStart)-86400000).toISOString().slice(0,10),lastStart=lastEnd.slice(0,7)+'-01';
  const filters=crmEl('div','','income-filters'),presets=crmEl('div','','income-presets');
  const from=crmInput(filters,'開始日期',monthStart,'date'),to=crmInput(filters,'結束日期',today,'date');from.max=to.max=today;
- const actions=[['本月',monthStart,today],['上月',lastStart,lastEnd],['今年',yearStart,today],['去年',previousYearDate(yearStart),previousYearDate(today.slice(0,4)+'-12-31')]];
+ const actions=[['本月',monthStart,today],['上月',lastStart,lastEnd],['今年',yearStart,today],['去年',previousYearDate(yearStart),previousYearDate(today.slice(0,4)+'-12-31')],['全部',([...(records.flatMap(r=>pastIncomeRecords(r.f).map(x=>x.days[0].date))),...(records.flatMap(r=>bookingSegments(r.f.booking||{}).map(x=>x.a))),yearStart].sort()[0]),today]];
  for(const [label,a,b] of actions)presets.append(button(label,()=>{from.value=a;to.value=b;draw();}));
  const output=crmEl('div','','income-results');
  const familyData=()=>records.map(r=>({id:r.id,f:r.f,rs:bookingSegments(r.f.booking||{})}));
  const fmt=date=>date.replace(/-/g,'/'),row=(label,value)=>{const el=crmEl('div','','income-stat');el.append(crmEl('small',label),crmEl('strong',value));return el;};
  const go=id=>{if(photoBusy)return toast('請等待照片保存完成');dlg.close();openRecord(id);};
- body.append(presets,filters,crmEl('small','以已結束週期的結束日及確認報價認列收入，不另勾收款。實際入帳仍以你的 Google 日曆紀錄為準。','muted'),output);
+ body.append(button('歷史收入補登／匯入',()=>{dlg.close();pastIncomeDialog();},'income-entry'),presets,filters,crmEl('small','以已結束週期的結束日及確認報價認列收入，不另勾收款。實際入帳仍以你的 Google 日曆紀錄為準。','muted'),output);
  function draw(){
   output.replaceChildren();for(let i=0;i<actions.length;i++){const active=from.value===actions[i][1]&&to.value===actions[i][2];presets.children[i].classList.toggle('active',active);presets.children[i].setAttribute('aria-pressed',String(active));}
   if(!validServiceDate(from.value)||!validServiceDate(to.value)||from.value>to.value||to.value>today){output.append(crmEl('p','請選擇有效日期，結束日期不可晚於今天。','issue'));return;}
@@ -1849,7 +1849,7 @@ function incomeReviewDialog(){
   comparison.append(crmEl('small','去年同期｜'+fmt(previousYearDate(from.value))+'～'+fmt(previousYearDate(to.value))),crmEl('strong',data.prior.length?money(data.priorTotal):'尚無可比紀錄'));
   if(data.prior.length)comparison.append(crmEl('small',(diff>=0?'+':'−')+money(Math.abs(diff))+(data.priorTotal>0?'（'+(diff>=0?'+':'')+(diff/data.priorTotal*100).toFixed(1)+'%）':'')));
   hero.append(comparison);output.append(hero);
-  const stats=crmEl('div','','income-stats');stats.append(row('服務家庭',data.ranking.length+' 戶'),row('已結束週期',data.cycles+' 期'),row('照護趟次',data.trips+' 趟'),row('平均每趟',data.trips?money(Math.round(data.total/data.trips)):'—'));output.append(stats);
+  const stats=crmEl('div','','income-stats');stats.append(row('已認列家庭',data.ranking.length+' 戶'),row('已結束週期',data.cycles+' 期'),row('已認列趟次',data.trips+' 趟'),row('平均每趟',data.trips?money(Math.round(data.total/data.trips)):'—'));output.append(stats);
   const trend=crmEl('section','','income-section');trend.append(heading('收入趨勢'));
   const max=Math.max(1,...data.bins.map(x=>x.total));
   for(const item of data.bins){const chartRow=crmEl('div','','income-chart-row'),track=crmEl('div','','income-chart-track'),bar=crmEl('span','','income-chart-bar');bar.style.width=(item.total/max*100)+'%';track.append(bar);let label=item.date;if(item.date.length===10){const end=Math.min(Number(item.date.slice(8))+6,new Date(Date.UTC(Number(item.date.slice(0,4)),Number(item.date.slice(5,7)),0)).getUTCDate());label=item.date.slice(5).replace('-','/')+'–'+end;}
@@ -1861,15 +1861,15 @@ function incomeReviewDialog(){
    for(const [i,r] of data.ranking.entries()){
     const detail=section((i+1)+'. '+r.name+(r.archived?'（已封存）':'')+'｜'+money(r.total),false);detail.e.className='income-rank';
     const track=crmEl('div','','income-chart-track'),bar=crmEl('span','','income-chart-bar');bar.style.width=(r.total/top*100)+'%';track.append(bar);
-    detail.body.append(crmEl('small',r.cycles+' 期・'+r.trips+' 趟・最近 '+fmt(r.last)),...r.entries.sort((a,b)=>b.b.localeCompare(a.b)).map(e=>crmEl('p',fmt(e.a)+(e.a===e.b?'':'～'+fmt(e.b))+'｜'+money(e.total)+(e.cycles>1?'（合併 '+e.cycles+' 期）':''))),button('開啟家庭檔案',()=>go(r.id)));
+    detail.body.append(crmEl('small',r.cycles+' 期・'+r.trips+' 趟・最近 '+fmt(r.last)),...r.entries.sort((a,b)=>b.b.localeCompare(a.b)).map(e=>crmEl('p',(e.history?e.periods.map(p=>fmt(p.a)+(p.a===p.b?'':'～'+fmt(p.b))).join('、'):fmt(e.a)+(e.a===e.b?'':'～'+fmt(e.b)))+'｜'+money(e.total)+(e.cycles>1?'（合併 '+e.cycles+' 期）':'')+(e.history?'｜歷史補登・'+e.trips+' 趟':''))),button('開啟家庭檔案',()=>go(r.id)));
     ranking.append(detail.e,track);
    }
    ranking.append(button('複製回饋參考名單',async()=>{const msg=fmt(from.value)+'～'+fmt(to.value)+'｜已認列家庭消費\n'+data.ranking.map((r,i)=>(i+1)+'. '+r.name+'｜'+money(r.total)+'｜'+r.cycles+' 期').join('\n');try{await navigator.clipboard.writeText(msg);toast('已複製家庭消費排行');}catch{const copy=crmEl('textarea');copy.readOnly=true;copy.value=msg;ranking.append(copy);copy.focus();copy.select();toast('請使用手機的複製功能');}}));
   }else ranking.append(crmEl('p','此區間尚無符合條件的家庭。','muted'));
   output.append(ranking);
   if(data.pending.length||data.issues.length){
-   const missing=section('待確認與資料核對（'+data.pending.length+' 期'+(data.issues.length?'・'+data.issues.length+' 戶':'')+'）',false);missing.e.className='income-section';missing.body.append(crmEl('p','未計入收入：沒有相符的確認報價、合併費用無法分配，或資料異常。','muted'));
-   for(const e of data.pending)missing.body.append(button(e.name+'｜'+fmt(e.a)+'～'+fmt(e.b)+'｜'+e.reason,()=>go(e.id),'income-pending'));
+   const missing=section('待確認與資料核對（'+data.pending.length+' 期'+(data.issues.length?'・'+data.issues.length+' 戶':'')+'）',false);missing.e.className='income-section';missing.body.append(crmEl('p','未計入收入：'+data.pending.reduce((n,e)=>n+e.trips,0)+' 趟待補金額或核對；可保留已知日期與趟次，金額不自行推算。','muted'));
+   for(const e of data.pending)missing.body.append(button(e.name+'｜'+fmt(e.a)+'～'+fmt(e.b)+'｜'+e.reason,()=>{if(e.history){dlg.close();pastIncomeDialog(e.id,e.historyId);}else go(e.id);},'income-pending'));
    for(const e of data.issues)missing.body.append(button(e.name+'｜'+e.reason,()=>go(e.id),'income-pending'));
    output.append(missing.e);
   }
@@ -1877,7 +1877,70 @@ function incomeReviewDialog(){
  }
  from.onchange=to.onchange=draw;draw();dlg.showModal();
 }
-function quotePanel(f){const root=crmEl('div','','panel');const q=savedQuote(f),t=day(),today=t.year+'-'+t.month+'-'+t.day,rs=bookingSegments(f.booking),current=hasCurrentBooking(rs,today);root.append(heading('本次照護報價'),crmEl('p',q?(q.key!==quoteKey(f)?'預約或毛寶數量已變更，請重新確認報價':money(q.total)+'｜已確認報價'):'尚未確認全期報價'),crmEl('p','分週期費用及收款請從各預約卡片查看；分期報價不覆蓋全期正式報價及其 PDF 金額。','muted'),button('依現行費率快速試算',()=>quickInquiry(f),'primary'),...(current?(rs.some(s=>s.b<today)?[crmEl('p','已有歷史預約；請從各未結束的預約卡確認報價，避免重新計算已結束週期。','muted')]:[button('本期預約正式報價',()=>quoteDialog(f))]):[crmEl('p',rs.length?'目前只有過去預約；可直接快速試算，不覆蓋歷史。':'尚未建立本期預約，仍可快速試算。','muted')]),button('加時照護費用'+(f.booking.overtime?'｜每15分 '+money(Number(f.booking.overtimeFee)):'｜未啟用'),()=>overtimeDialog(f)),button('歷史報價紀錄',()=>historyDialog(f)));return root;}
+function pastIncomeDialog(initialId='',editId=''){
+ const body=crmEl('div','','income-review'),dlg=crmDialog('歷史收入補登',body);dlg.classList.add('income-dialog');
+ const today=taipeiDate(),options=records.filter(r=>r.f.name.trim()).sort((a,b)=>a.f.name.localeCompare(b.f.name,'zh-Hant')),family=profileSelect(body,'家庭',[['','請選家庭'],...options.map(r=>[r.id,r.f.name+(r.f.archived?'（已封存）':'')])],initialId);
+ const saved=crmEl('div','','income-section'),sources=crmEl('div'),editor=crmEl('div','','income-section');
+ let id='',dateRows=[],provenance='',busy=false;
+ const dates=crmEl('div','','income-filters'),start=crmInput(dates,'開始日期','','date'),end=crmInput(dates,'結束日期（同日可留空）','','date');start.max=end.max=today;
+ const trips=crmInput(editor,'每日趟次',1),amount=crmInput(editor,'本期成交總額（未知留空）',''),note=crmInput(editor,'備註（選填）','','text'),summary=crmEl('div','','income-history-dates'),info=crmEl('p','','muted');
+ trips.min='1';trips.max='20';amount.min='0';
+ editor.prepend(heading('日期與趟次'),dates);editor.insertBefore(button('加入日期／趟次',()=>{
+  const a=start.value,b=end.value||a,n=Number(trips.value);if(!validServiceDate(a)||!validServiceDate(b)||a>b||b>=today||!Number.isSafeInteger(n)||n<1||n>20||days(a,b)>366)return toast('請確認過去的日期與每日趟次');
+  const map=new Map(dateRows.map(d=>[d.date,d.trips]));for(let t=Date.parse(a);t<=Date.parse(b);t+=86400000)map.set(new Date(t).toISOString().slice(0,10),n);dateRows=[...map].sort(([a],[b])=>a.localeCompare(b)).map(([date,trips])=>({date,trips}));drawDates();
+ },'primary'),amount.closest('label'));
+ editor.insertBefore(summary,amount.closest('label'));
+ const confirm=button('保存歷史紀錄',async()=>{
+  if(busy)return;const r=records.find(x=>x.id===family.value);if(!r)return toast('請先選擇家庭');
+  const item={id:id||crypto.randomUUID(),days:dateRows,total:amount.value.trim()===''?null:Number(amount.value),source:provenance||'主理人補登',note:note.value.trim()};
+  try{const previous=structuredClone(r),f=structuredClone(r.f);savePastIncome(f,bookingSegments(f.booking),item,today);busy=true;confirm.disabled=true;await localChain;if(pending.get(r.id)||failures.has(r.id)||blocked.has(r.id)||importingLegacy||draining||syncBusy||connecting||photoBusy)throw Error('請稍候同步完成再保存');
+    if(previous.rev!==r.rev||previous.f.updatedAt!==r.f.updatedAt)throw Error('家庭已變動');const next={...structuredClone(r),f,rev:r.rev+1};next.f.updatedAt=new Date().toISOString();
+    if(!await db.replaceUnchanged(previous,next))throw Error('家庭已變動，請重新開啟');Object.assign(r,next);pdf=null;undo=[];render();schedule();load();toast('已保存歷史紀錄'+(item.total===null?'，金額待補':'，將計入營運回顧'));
+  }catch(e){toast(e.message);}finally{busy=false;confirm.disabled=false;}
+ },'primary');
+ editor.append(info,confirm);
+ const file=crmEl('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.onchange=async()=>{if(file.files[0]){try{const packet=JSON.parse(await file.files[0].text());dlg.close();pastIncomeImportDialog(packet);}catch(e){toast(e.message);}}};
+ body.prepend(button('匯入歷史整理檔',()=>file.click(),'primary'),file);body.append(saved,sources,editor);
+ function drawDates(){summary.replaceChildren();let groups=[];for(const d of dateRows){const prev=groups.at(-1);if(prev&&prev.trips===d.trips&&days(prev.b,d.date)===2)prev.b=d.date;else groups.push({a:d.date,b:d.date,trips:d.trips});}
+  for(const g of groups){const r=crmEl('div','','row');r.append(crmEl('small',g.a+(g.a===g.b?'':'～'+g.b)+'｜每日 '+g.trips+' 趟'),button('移除',()=>{dateRows=dateRows.filter(d=>d.date<g.a||d.date>g.b);drawDates();},'clear'));summary.append(r);}
+  summary.append(crmEl('strong','共 '+dateRows.length+' 天・'+dateRows.reduce((s,d)=>s+d.trips,0)+' 趟'));info.textContent='金額可先留空，只保存日期與趟次。來源：'+(provenance||'主理人補登');
+ }
+ function fill(item){id=item?.id||'';dateRows=structuredClone(item?.days||[]);amount.value=item?.total??'';note.value=item?.note||'';provenance=item?.source||'';start.value=end.value='';drawDates();editor.scrollIntoView({block:'nearest'});}
+ function load(selected=''){
+  const r=records.find(x=>x.id===family.value);saved.replaceChildren(heading('已補登歷史紀錄'));sources.replaceChildren();fill(null);editor.hidden=!r;
+  if(!r){saved.append(crmEl('p','選擇家庭後查看歷史紀錄。','muted'));return;}
+  const list=pastIncomeRecords(r.f).sort((a,b)=>b.days.at(-1).date.localeCompare(a.days.at(-1).date));
+  for(const item of list){const e=pastIncomeEntry(item),row=crmEl('div','','booking-visit'),d=pastIncomeDecision(r.f,bookingSegments(r.f.booking),item,today);row.append(crmEl('strong',e.a+(e.a===e.b?'':'～'+e.b)+'｜'+e.trips+' 趟'),crmEl('small',item.total===null?'歷史金額待補':money(item.total)+(d.ok?'｜已認列':'｜'+d.reason)),button('編輯',()=>fill(item)),button('移除歷史紀錄',async()=>{const rev=r.rev;if(!await confirmAction('移除此筆歷史紀錄？','僅移除補登資料，不變動正式預約與來源紀錄。','移除'))return;await localChain;if(r.rev!==rev||pending.get(r.id)||importingLegacy||draining||syncBusy||connecting||photoBusy)return toast('家庭資料已變動或同步中，請重新開啟');const previous=structuredClone(r),next=structuredClone(r);next.f.pastIncome=next.f.pastIncome.filter(x=>x.id!==item.id);next.rev++;next.f.updatedAt=new Date().toISOString();if(!await db.replaceUnchanged(previous,next))return toast('家庭已變動');Object.assign(r,next);pdf=null;undo=[];render();schedule();load();},'clear'));saved.append(row);}
+  if(!list.length)saved.append(crmEl('p','尚無歷史補登紀錄。','muted'));
+  const original=section('已匯入的預約／LINE 報價來源',false);original.body.append(crmEl('p','只帶入來源明示的日期、趟次及金額；請核對是否確實完成，原文不等於成交。','muted'));
+  for(const q of readLineReservations(r.f).filter(x=>x.days.at(-1).date<today&&x.days.every(d=>d.visits?.length))){const item={id:'source-'+q.id,days:q.days.map(d=>({date:d.date,trips:d.visits.length})),total:q.quotedTotal??null,source:'預約來源 '+q.id,note:''};if(q.state==='adopted'&&!bookingSegments(r.f.booking).some(s=>s.a<=item.days[0].date&&s.b>=item.days[0].date))continue;const d=pastIncomeDecision(r.f,bookingSegments(r.f.booking),item,today);if(!d.ok)continue;original.body.append(button(item.days[0].date+'～'+item.days.at(-1).date+'｜'+item.days.reduce((n,x)=>n+x.trips,0)+' 趟｜'+(item.total===null?'金額待補':money(item.total)),()=>fill(item)));}
+  const hist=lineHistory(r.f);for(const x of hist){const detail=section(x.date.slice(0,10)+'｜'+x.kind,false);detail.body.append(crmEl('pre',x.text,'line-history-text'),button('帶入來源參考（日期與金額自行核對）',()=>{provenance='LINE '+x.id;drawDates();editor.scrollIntoView({block:'nearest'});}));original.body.append(detail.e);}sources.append(original.e);
+  if(selected){const item=list.find(x=>x.id===selected);if(item)fill(item);}
+ }
+ family.onchange=()=>load();load(editId);dlg.showModal();
+}
+function pastIncomeImportDialog(packet){
+ const body=crmEl('div','','income-review'),dlg=crmDialog('歷史收入增量匯入',body);dlg.classList.add('income-dialog');
+ const today=taipeiDate(),data=()=>records.map(r=>({id:r.id,f:r.f,rs:bookingSegments(r.f.booking||{})}));
+ let rows;try{rows=planPastIncomeImport(packet,data(),today);}catch(e){return toast(e.message);}
+ const summary=crmEl('p'),choices=crmEl('div','','income-section'),checks=[];
+ for(const r of rows){const e=pastIncomeEntry(r.item),l=crmEl('label'),c=crmEl('input');c.type='checkbox';c.checked=r.eligible;c.disabled=!r.eligible;l.append(c,document.createTextNode(r.name+'｜'+e.a+(e.a===e.b?'':'～'+e.b)+'｜'+e.trips+' 趟｜'+(e.total===null?'金額待補':money(e.total))+(r.eligible?'':'｜'+r.reason)));choices.append(l);checks.push([r,c]);}
+ let busy=false;const apply=button('確認匯入選取的歷史紀錄',async()=>{
+  if(busy)return;const picked=new Set(checks.filter(([,c])=>c.checked&&!c.disabled).map(([r])=>r.familyId+'|'+r.item.id));if(!picked.size)return;
+  if(!await confirmAction('匯入 '+picked.size+' 筆歷史紀錄？','已知報價計入收入；未確認金額只保存日期、趟次。既有正式預約、報價、原文不會改動。','匯入'))return;
+  if(importingLegacy||draining||syncBusy||connecting||photoBusy)return toast('請先等目前同步完成');
+  busy=true;importingLegacy=true;clearTimeout(syncTimer);apply.disabled=true;status();
+  try{await localChain;const subset={...packet,families:packet.families.map(p=>({...p,entries:p.entries.filter(x=>picked.has(p.id+'|'+x.id))})).filter(p=>p.entries.length)},latest=planPastIncomeImport(subset,data(),today),selected=latest.filter(x=>x.eligible);if(selected.length!==picked.size)throw Error('資料已變動，請重新開啟匯入預覽');
+   const by=new Map();for(const x of selected){const a=by.get(x.familyId)||[];a.push(x);by.set(x.familyId,a);}
+   const pairs=[];for(const [id,items] of by){const r=records.find(x=>x.id===id);if(!r||pending.get(id)||failures.has(id)||blocked.has(id))throw Error('家庭保存／同步需先處理');const previous=structuredClone(r),next=structuredClone(r);for(const x of items)savePastIncome(next.f,bookingSegments(next.f.booking),x.item,today);next.f.updatedAt=new Date().toISOString();next.rev++;pairs.push({previous,next,r});}
+   if(!await db.replaceBatchUnchanged(pairs))throw Error('資料已在其他視窗變動；未寫入任何紀錄');
+   for(const {r,next} of pairs)Object.assign(r,next);pdf=null;undo=[];dlg.close();render();toast('已保存 '+selected.length+' 筆歷史紀錄');
+  }catch(e){toast(e.message);}finally{busy=false;importingLegacy=false;schedule();apply.disabled=false;}
+ },'primary');
+ const draw=()=>{const picked=checks.filter(([,c])=>c.checked&&!c.disabled).map(([r])=>r.item);summary.textContent='選取 '+picked.length+' 筆｜已知金額 '+money(picked.reduce((n,x)=>n+(x.total??0),0))+'｜'+picked.filter(x=>x.total===null).length+' 筆金額待補';apply.disabled=busy||!picked.length;};for(const [,c] of checks)c.onchange=draw;
+ body.append(crmEl('p','依原始日期與趟次補登，金額不採現行費率；重複、部分重疊及既有確認報價均略過。','muted'),summary,button('全選可匯入',()=>{for(const [,c] of checks)if(!c.disabled)c.checked=true;draw();}),button('取消全選',()=>{for(const [,c] of checks)c.checked=false;draw();}),choices,apply);draw();dlg.showModal();
+}
+function quotePanel(f){const root=crmEl('div','','panel');const q=savedQuote(f),t=day(),today=t.year+'-'+t.month+'-'+t.day,rs=bookingSegments(f.booking),current=hasCurrentBooking(rs,today);root.append(heading('本次照護報價'),crmEl('p',q?(q.key!==quoteKey(f)?'預約或毛寶數量已變更，請重新確認報價':money(q.total)+'｜已確認報價'):'尚未確認全期報價'),crmEl('p','分週期費用及收款請從各預約卡片查看；分期報價不覆蓋全期正式報價及其 PDF 金額。','muted'),button('依現行費率快速試算',()=>quickInquiry(f),'primary'),...(current?(rs.some(s=>s.b<today)?[crmEl('p','已有歷史預約；請從各未結束的預約卡確認報價，避免重新計算已結束週期。','muted')]:[button('本期預約正式報價',()=>quoteDialog(f))]):[crmEl('p',rs.length?'目前只有過去預約；可直接快速試算，不覆蓋歷史。':'尚未建立本期預約，仍可快速試算。','muted')]),button('加時照護費用'+(f.booking.overtime?'｜每15分 '+money(Number(f.booking.overtimeFee)):'｜未啟用'),()=>overtimeDialog(f)),button('歷史報價紀錄',()=>historyDialog(f)),button('歷史收入補登',()=>pastIncomeDialog(f.id)));return root;}
 
 function quoteDialog(f,cycle=null,after=null){
  const owner=entry;let revision=owner?.rev;const b=f.booking,all=bookingSegments(b),scoped=cycle&&collectionCycles(all).length>1,scope=scoped?cycleFamily(f,cycle):f,rs=cycle?cycle.segments:all,r=currentRates(),key=quoteKey(scope),prior=cycle?(cycle.b<taipeiDate()?historicalCycleStatus(historicalBookingReview(f,all,taipeiDate()),cycle)?.quote:confirmedCycleQuote(f,all,cycle)):savedQuote(f),old=prior||(scoped?null:savedQuote(f)),c=f.groups.cat?.pets.length||0,d=f.groups.dog?.pets.length||0,same=!!prior&&(!!cycle||prior.key===key);
