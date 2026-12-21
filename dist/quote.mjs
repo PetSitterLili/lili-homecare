@@ -259,3 +259,59 @@ export function collectionMessage(q,{service='',bank='',account='',recipient='�
  if(ready)lines.push('再麻煩'+who+'於服務前幫我完成款項至',bank.trim(),account.trim(),'','謝謝泥');
  return {error:ready?'':'請先在本機設定收款帳號。',message:lines.join('\n').trim(),total,ready};
 }
+
+// A collection cycle is a consecutive run of booked dates, regardless of plan mix.
+// Keep exact segment indices for editing, never infer missing dates from an archive.
+export function collectionCycles(rs){
+ const result=[];
+ for(const {s,i} of rs.map((s,i)=>({s,i})).sort((x,y)=>x.s.a.localeCompare(y.s.a))){
+  if(!Number.isFinite(Date.parse(s.a))||!Number.isFinite(Date.parse(s.b))||s.a>s.b)throw Error('預約日期無效');
+  const previous=result.at(-1);
+  if(previous&&s.a<=previous.b)throw Error('預約日期重疊，請先核對');
+  if(previous&&Date.parse(s.a)-Date.parse(previous.b)===86400000){previous.b=s.b;previous.indices.push(i);previous.segments.push(s);}
+  else result.push({a:s.a,b:s.b,indices:[i],segments:[s]});
+ }
+ return result;
+}
+export function cycleFamily(f,cycle){return {...f,booking:{...f.booking,segments:cycle.segments.map(s=>JSON.stringify(s))}};}
+export function cycleQuotes(f){return (Array.isArray(f.booking.cycleQuotes)?f.booking.cycleQuotes:[]).flatMap(s=>{try{const q=JSON.parse(s);return q&&typeof q.key==='string'&&typeof q.date==='string'&&Array.isArray(q.rows)&&Array.isArray(q.holidays)&&Number.isSafeInteger(q.total)?[q]:[];}catch{return [];}});}
+// Only use a confirmed quote if the exact rows, quantities, and totals reconcile.
+function allocatedQuote(q,whole,selected){
+ const fail=()=>null;
+ if(!q||!Array.isArray(q.rows)||!Array.isArray(q.holidays)||!Number.isSafeInteger(q.travel)||q.travel<0||!Number.isSafeInteger(q.adjust??0))return fail();
+ const counts=rs=>{const m=new Map();for(const s of rs)for(const v of s.visits){const k=v.service+'|'+v.minutes;m.set(k,(m.get(k)||0)+days(s.a,s.b));}return m;};
+ const all=counts(whole),part=counts(selected);if(all.size!==q.rows.length||new Set(q.rows.map(x=>x.k)).size!==all.size||q.rows.some(x=>!all.has(x.k)||x.n!==all.get(x.k)||!Number.isSafeInteger(x.unit)||!Number.isSafeInteger(x.fee)||x.fee<0||x.unit!==x.fee+q.travel))return fail();
+ if(q.holidays.some(h=>!Number.isSafeInteger(h.fee)||h.fee<0||!Number.isSafeInteger(h.n)||h.total!==h.n*h.fee||typeof h.a!=='string'||typeof h.b!=='string'))return fail();
+ const hrows=rs=>holidayRows(rs,{holiday:q.holidays.map(h=>({...h,active:true}))});
+ const reconstructed=hrows(whole);if(reconstructed.length!==q.holidays.length||reconstructed.some((h,i)=>h.n!==q.holidays[i].n))return fail();
+ const subtotal=q.rows.reduce((n,x)=>n+x.unit*x.n,0),adjust=q.adjust??0;
+ if(q.total!==subtotal+adjust+(q.exclude?0:q.holidays.reduce((n,h)=>n+h.total,0)))return fail();
+ const isWhole=whole.length===selected.length&&JSON.stringify([...whole].sort((a,b)=>a.a.localeCompare(b.a)))===JSON.stringify([...selected].sort((a,b)=>a.a.localeCompare(b.a)));
+ if(!isWhole&&adjust)return fail(); // never spread a period-wide discount or surcharge arbitrarily
+ const rows=q.rows.filter(x=>part.has(x.k)).map(x=>({...x,n:part.get(x.k)}));if(rows.length!==part.size)return fail();
+ const holidays=hrows(selected),total=rows.reduce((n,x)=>n+x.unit*x.n,0)+(isWhole?adjust:0)+(q.exclude?0:holidays.reduce((n,h)=>n+h.total,0));
+ return Number.isSafeInteger(total)&&total>=0?{...q,rows,holidays,total,adjust:isWhole?adjust:0}:null;
+}
+export function confirmedCycleQuote(f,rs,cycle){
+ const key=quoteKey(cycleFamily(f,cycle));
+ const own=cycleQuotes(f).filter(q=>q.key===key).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ const global=savedQuote(f);let original=null;
+ if(global){try{const [raw,c,d]=JSON.parse(global.key);if(c===(f.groups.cat?.pets.length||0)&&d===(f.groups.dog?.pets.length||0)&&Array.isArray(raw)){const old=raw.map(x=>JSON.parse(x));const match=collectionCycles(old).find(x=>JSON.stringify(x.segments)===JSON.stringify(cycle.segments));if(match)original=old;}}catch{}}
+ // Adding or deleting an unrelated cycle must not invalidate the unchanged confirmed cycle.
+ // A changed plan/date or a whole-period adjustment cannot be inferred from the previous quote.
+ if(own&&(!original||own.date>=global.date))return allocatedQuote(own,cycle.segments,cycle.segments);
+ return original?allocatedQuote(global,original,cycle.segments):null;
+}
+export function confirmedCollectionMessage(q,cycle,{bank='',account='',recipient='媽媽'}={}){
+ if(!q)return {ready:false,message:'',total:null,error:'尚未確認此週期報價，請先核對費用。'};
+ const verified=allocatedQuote(q,cycle.segments,cycle.segments);
+ if(!verified)return {ready:false,message:'',total:null,error:'報價資料與本期預約不一致，請重新確認。'};
+ const who=recipient==='爸爸'?'爸爸':'媽媽',$=n=>'$'+n.toLocaleString('en-US'),calc=(u,n)=>$(u)+' * '+n+' = '+$(u*n);
+ const lines=['這邊一起幫'+who+'整理費用部分','', '照護日期：'+collectionDates(cycle.segments,true),''];
+ for(const x of q.rows)lines.push(displayQuoteLabel(x)+'（'+x.n+'趟）',calc(x.unit,x.n),'');
+ if(!q.exclude)for(const h of q.holidays)lines.push(h.name+'加成（'+h.spans.map(x=>x.replace(/-/g,'/')).join('、')+'）：'+calc(h.fee,h.n));
+ if(q.adjust)lines.push((q.adjust<0?'優惠折抵：−':'額外加收：+')+$(Math.abs(q.adjust)));
+ lines.push('本次合計 '+$(q.total),'');
+ const ready=collectionBankValid(bank,account);if(ready)lines.push('再麻煩'+who+'於服務前幫我完成款項至',bank.trim(),account.trim(),'','謝謝泥');
+ return {ready,message:lines.join('\n').trim(),total:q.total,error:ready?'':'請先在本機設定收款帳號。'};
+}

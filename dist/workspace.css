@@ -375,3 +375,5 @@ dialog.family-filter-dialog[open]{display:flex;flex-direction:column}
 .wb-float-tab[aria-expanded=true]::after{content:'‹'}
 .visit-whiteboard.wb-floating{left:66px;right:auto}
 @media(max-width:380px){.care-bookmarks{width:29px}.care-bookmark{font-size:11px;min-height:31px}.care-bookmarks-active #main{padding-right:35px}}
+
+.booking-collection{display:grid;gap:6px;border-top:1px solid #DCD6E3;padding-top:9px;margin-top:4px}.booking-collection button{min-height:38px}.booking-collection small{font-weight:600}
