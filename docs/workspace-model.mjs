@@ -295,7 +295,7 @@ export function changeFamilyMemo(f,action,{id,text,now=new Date().toISOString()}
 export function normalize(raw){if(raw?.schema!==2||typeof raw.id!=='string'||typeof raw.name!=='string'||!raw.groups||!Array.isArray(raw.photos)||!Array.isArray(raw.runs)||raw.photos.length>1000||raw.runs.length>1000)throw Error('家庭資料格式不正確');const f=fresh();f.id=raw.id;if(raw.archived===true)f.archived=true;f.name=raw.name;if(raw.pendingAction===true)f.pendingAction=true;if(raw.familyMemos!==undefined)f.familyMemos=readFamilyMemos(raw);if(raw.quickNotes!==undefined||raw.careNoteRows_quickNotes!==undefined){if(typeof raw.quickNotes!=='string'||(raw.careNoteRows_quickNotes!==undefined&&typeof raw.careNoteRows_quickNotes!=='string'))throw Error('家訪小白板格式不正確');f.quickNotes=raw.quickNotes;if(raw.careNoteRows_quickNotes!==undefined)f.careNoteRows_quickNotes=raw.careNoteRows_quickNotes;const rows=checkedMoveRows(whiteboardSpec(f));if(rows.length>500||rows.some(r=>r.text.length>4000||r.flag||r.temp||r.closed||r.layout))throw Error('家訪小白板資料格式不正確');}if(raw.profile)f.profile=readProfile(raw.profile);const safeObj=o=>{const result={};for(const[k,v]of Object.entries(o||{})){if(['__proto__','constructor','prototype'].includes(k))continue;if(typeof v==='string'||typeof v==='boolean'||v===null||Array.isArray(v)&&v.every(x=>typeof x==='string'))result[k]=v;}return result;};f.clientRisk={status:['normal','watch','blacklist'].includes(raw.clientRisk?.status)?raw.clientRisk.status:'normal',note:typeof raw.clientRisk?.note==='string'?raw.clientRisk.note:''};f.contact=safeObj(raw.contact);f.booking=safeObj(raw.booking);f.booking.services=Array.isArray(f.booking.services)?f.booking.services:[];f.media={status:['yes','no','pending'].includes(raw.media?.status)?raw.media.status:'pending',note:typeof raw.media?.note==='string'?raw.media.note:''};for(const k of ['decisionEditedAt','legacyConsentFixedAt'])if(typeof raw.media?.[k]==='string')f.media[k]=raw.media[k];if(typeof raw.media?.careNoteRows_note==='string')f.media.careNoteRows_note=raw.media.careNoteRows_note;f.entry=safeObj(raw.entry);f.hospital=typeof raw.hospital==='string'?raw.hospital:'';for(const k of ['carrierLocation','carrierNote'])if(typeof raw[k]==='string')f[k]=raw[k];f.environment=String(raw.environment||'');f.extra=String(raw.extra||'');for(const k of ['careNoteRows_hospital','careNoteRows_carrierLocation','careNoteRows_carrierNote','careNoteRows_environment','careNoteRows_extra'])if(typeof raw[k]==='string')f[k]=raw[k];f.updatedAt=typeof raw.updatedAt==='string'?raw.updatedAt:null;f.groups={};for(const kind of ['cat','dog'])if(raw.groups[kind]){const g=blanks(),src=raw.groups[kind];for(const type of Object.keys(g)){if(type==='pets'){g.pets=(Array.isArray(src.pets)?src.pets:[]).slice(0,100).map(safeObj);}else if(type==='food'){for(const t of ['dry','wet','snack'])g.food[t]=safeObj(src.food?.[t]);}else g[type]=safeObj(src[type]);}f.groups[kind]=g;}if(!Object.keys(f.groups).length)throw Error('缺少貓狗資料');f.photos=raw.photos.map(p=>{if(typeof p.id!=='string'||typeof p.name!=='string'||typeof p.caption!=='string'||!['image/jpeg','image/png','image/webp'].includes(p.mime)||typeof p.thumb!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(p.thumb)||!Number.isFinite(p.size)||p.size<0)throw Error('照片格式不正確');return {id:p.id,name:p.name,caption:p.caption,mime:p.mime,thumb:p.thumb,size:p.size,...(typeof p.driveId==='string'?{driveId:p.driveId}:{})};});if(typeof raw.pdfCoverPhotoId==='string'&&f.photos.some(p=>p.id===raw.pdfCoverPhotoId))f.pdfCoverPhotoId=raw.pdfCoverPhotoId;f.runs=raw.runs.map(r=>({id:String(r.id||''),label:String(r.label||''),source:String(r.source||''),tasks:(Array.isArray(r.tasks)?r.tasks:[]).map(t=>({id:String(t.id||''),title:String(t.title||''),detail:String(t.detail||'')})),checks:safeObj(r.checks),createdAt:String(r.createdAt||'')}));if(raw.lineReservations!==undefined){if(!Array.isArray(raw.lineReservations)||raw.lineReservations.length>500||raw.lineReservations.some(r=>!validReservation(r)||!['confirmed','adopted'].includes(r.state)))throw Error('LINE預約資料格式不正確');f.lineReservations=structuredClone(raw.lineReservations);}if(Array.isArray(raw.carePatchReceipts))f.carePatchReceipts=[...new Set(raw.carePatchReceipts.filter(s=>typeof s==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(s)))];if(raw.legacy)f.legacy=raw.legacy;if(raw.importReview===true)f.importReview=true;for(const k of ['importSource','importOriginal','importReviewedAt'])if(typeof raw[k]==='string')f[k]=raw[k];return f;}
 export function migrate(old,oldText){const f=fresh();f.id=old.id;f.name=old.name;f.updatedAt=old.updatedAt;f.photos=old.photos||[];f.legacy=old;f.extra='舊版資料完整保留，請確認後逐步整理到新欄位。\n\n'+oldText;return f;}
 
-import {catPlanNames,displayQuoteLabel,mixedPlan,mixedCare,mixedService} from './quote.mjs?v=2.0.1126.127';
+import {catPlanNames,displayQuoteLabel,mixedPlan,mixedCare,mixedService} from './quote.mjs?v=2.0.1126.128';
 // Legacy service keys remain valid in stored families and visit cards.
 export function serviceName(service,groups){
  if(groups.cat&&groups.dog&&mixedService(service))return mixedPlan;
@@ -617,6 +617,44 @@ export function reservationSegments(r,groups){
  if(!validReservation(r))return null;
  const services=groups.cat&&groups.dog?[mixedPlan]:groups.dog?['生活照顧','照顧＋散步']:['生活照顧','陪伴專案'];
  const out=[];for(const d of r.days){if(!d.visits||d.visits.some(v=>!services.includes(v.service)||v.minutes===null))return null;const visits=d.visits.map(v=>({service:v.service,minutes:String(v.minutes),start:v.start,end:v.end,note:v.note,period:v.period,...(v.arrivalMode==='flex'?{arrivalMode:'flex'}:{})}));const prev=out.at(-1);if(prev&&Date.parse(d.date)-Date.parse(prev.b)===86400000&&JSON.stringify(prev.visits)===JSON.stringify(visits))prev.b=d.date;else out.push({a:d.date,b:d.date,visits});}return out;
+}
+// Explicit adoption of one previously recorded source is additive. The first-import
+// policy stays separate: a batch of historical LINE records still needs review.
+export function planRecordedReservation(f,draft){
+ if(!validReservation(draft))throw Error('分鐘或抵達區間格式有誤；未約定時間可按不指定抵達時間。');
+ const matches=(Array.isArray(f.lineReservations)?f.lineReservations:[]).filter(r=>r.id===draft.id);
+ if(matches.length!==1||matches[0].state!=='confirmed')throw Error('預約已變動，請重新開啟');
+ if(reservationDateConflict(f,draft.days.map(d=>d.date),draft.id))throw Error('日期與既有預約重疊，請先調整');
+ const segments=reservationSegments(draft,f.groups);
+ if(!segments){
+  const services=f.groups.cat&&f.groups.dog?[mixedPlan]:f.groups.dog?['生活照顧','照顧＋散步']:['生活照顧','陪伴專案'];
+  for(const d of draft.days){
+   if(!d.visits)return {segments:null,reason:d.date+'：每日趟次待確認'};
+   for(const [i,v] of d.visits.entries()){
+    if(!services.includes(v.service))return {segments:null,reason:d.date+' 第 '+(i+1)+' 趟：'+(v.service?'方案與目前家庭類型不符':'服務方案待確認')};
+    if(v.minutes===null)return {segments:null,reason:d.date+' 第 '+(i+1)+' 趟：服務分鐘待確認'};
+   }
+  }
+  return {segments:null,reason:'預約方案尚未完整'};
+ }
+ const b=f.booking;
+ if(b.dates||b.times)return {segments:null,reason:'仍有舊式文字預約，需先核對原日期／時段，避免覆蓋舊資料'};
+ const raw=b.segments,existing=bookingSegments(b);
+ if(raw!==undefined&&(!Array.isArray(raw)||raw.length!==existing.length)||existing.some(s=>!validServiceDate(s.a)||!validServiceDate(s.b)))return {segments:null,reason:'既有正式預約資料格式異常，請先核對'};
+ const combined=[...existing,...segments].sort((a,b)=>a.a.localeCompare(b.a));
+ if(combined.some((s,i)=>i>0&&s.a<=combined[i-1].b))return {segments:null,reason:'既有正式預約日期重疊，請先核對'};
+ return {segments:combined,reason:''};
+}
+export function saveRecordedReservation(f,draft){
+ const plan=planRecordedReservation(f,draft),stored=f.lineReservations.find(r=>r.id===draft.id);
+ // Never replace source text, original days, confirmed quote, or quote history.
+ stored.originalDays??=structuredClone(stored.days);stored.days=structuredClone(draft.days);
+ if(plan.segments){
+  f.booking.segments=plan.segments.map(s=>JSON.stringify(s));
+  f.booking.services=[...new Set(plan.segments.flatMap(s=>s.visits.map(v=>v.service)))];
+  stored.state='adopted';bindPendingNotes(f);
+ }
+ return {adopted:!!plan.segments,reason:plan.reason};
 }
 export function reservationTarget(r,families,manual=''){
  const available=families.filter(f=>!f.archived&&f.clientRisk?.status!=='blacklist');
