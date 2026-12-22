@@ -502,3 +502,40 @@ header{background:#F2E9E1;border-bottom-color:#E5DED2;gap:10px}
  .income-month-table{font-size:11px}
  .income-month-table th,.income-month-table td{padding:7px 2px}
 }
+
+/* .134 monthly dual-axis comparison; data remains the existing monthly report. */
+.income-trend-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.income-trend-tab{font-size:13px;min-height:36px;padding:6px 5px}
+.income-trend-tab.active{background:#E4D7C7;border-color:#AB9572;color:#564A3C;font-weight:700}
+.income-combo,.income-only-plot{display:grid;gap:8px;min-width:0}
+.income-combo[hidden],.income-only-plot[hidden]{display:none!important}
+.income-combo-legend{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center}
+.combo-legend-item{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.combo-legend-item small{font-size:11px;color:#61594E}
+.combo-key{display:inline-block;width:15px;height:8px;border-radius:2px;flex:none}
+.combo-key.revenue{background:#C0A47C}
+.combo-key.families{height:0;border-top:2px dashed #79648C}
+.combo-key.trips{height:0;border-top:2px solid #47745D}
+.income-combo-scroll{width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
+.income-combo-svg{display:block;width:100%;height:auto;max-width:none;overflow:visible}
+.combo-grid{stroke:#E5DED2;stroke-width:1}
+.combo-axis{stroke:#C9BFAF;stroke-width:1}
+.combo-tick,.combo-axis-label,.combo-month-label{font-family:system-ui,sans-serif;font-size:10px;fill:#756C60;font-variant-numeric:tabular-nums}
+.combo-axis-label{font-size:9px}
+.combo-revenue-bar{fill:#C0A47C;fill-opacity:.9}
+.combo-series{stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.combo-series.families{stroke:#79648C;stroke-dasharray:4 3}
+.combo-series.trips{stroke:#47745D}
+.combo-point.families{fill:#79648C;stroke:#FFFDF9;stroke-width:.7}
+.combo-point.trips{fill:#47745D;stroke:#FFFDF9;stroke-width:.7}
+.combo-hit{fill:transparent;cursor:pointer;stroke:transparent;stroke-width:1}
+.combo-hit.selected,.combo-hit:focus{stroke:#AB9572;stroke-dasharray:3 3;outline:none}
+.income-combo-readout{display:grid;gap:5px;border-radius:10px;background:#F8F5EE;padding:9px;min-width:0}
+.income-combo-readout>strong{font-size:13px;color:#61594E}
+.income-combo-values{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:5px}
+.combo-value{display:grid;gap:3px;min-width:0}
+.combo-value small{font-size:11px;color:#756C60}
+.combo-value b{font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.combo-value.revenue b{color:#8A6A43}
+.combo-value.families b{color:#79648C}
+.combo-value.trips b{color:#47745D}
