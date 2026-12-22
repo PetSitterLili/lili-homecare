@@ -334,6 +334,7 @@ export function confirmedCollectionMessage(q,cycle,{bank='',account='',recipient
 // or LINE/source reservations. It does not write, migrate, or delete bookings.
 const cycleIdentity=c=>JSON.stringify(c.segments);
 const cycleTrips=c=>c.segments.reduce((n,s)=>n+days(s.a,s.b)*s.visits.length,0);
+const cycleServiceSpans=c=>c.segments.map(s=>({a:s.a,b:s.b,trips:s.visits.length}));
 export function historicalBookingReview(f,rs,today){
  const cycles=collectionCycles(rs),past=cycles.filter(c=>c.b<today),status=new Map(),entries=[],pending=[];
  if(!past.length)return {cycles,status,entries,pending};
@@ -351,7 +352,7 @@ export function historicalBookingReview(f,rs,today){
  const selected=new Map(cycles.map(c=>[cycleIdentity(c),candidates.find(x=>x.keys.has(cycleIdentity(c)))]));
  const byKey=new Map(cycles.map(c=>[cycleIdentity(c),c]));
  function add(group,q){
-  const e={a:group[0].a,b:group.at(-1).b,total:q.total,trips:group.reduce((n,c)=>n+cycleTrips(c),0),cycles:group.length,quote:q,periods:group.map(c=>({a:c.a,b:c.b}))};
+  const e={a:group[0].a,b:group.at(-1).b,total:q.total,trips:group.reduce((n,c)=>n+cycleTrips(c),0),cycles:group.length,quote:q,periods:group.map(c=>({a:c.a,b:c.b})),serviceSpans:group.flatMap(cycleServiceSpans)};
   entries.push(e);for(const c of group)status.set(cycleIdentity(c),{entry:e,quote:group.length===1?q:null});
  }
  for(const c of past){
@@ -366,7 +367,7 @@ export function historicalBookingReview(f,rs,today){
    if(group.length>1&&group.every(x=>x&&x.b<today&&selected.get(cycleIdentity(x))===candidate&&!status.has(cycleIdentity(x)))){add(group,candidate.q);continue;}
   }
   const reason=candidate?'合併報價尚無法分配，請核對本期金額':'尚無相符的確認報價';
-  pending.push({a:c.a,b:c.b,trips:cycleTrips(c),reason});status.set(key,{reason});
+  pending.push({a:c.a,b:c.b,trips:cycleTrips(c),reason,serviceSpans:cycleServiceSpans(c)});status.set(key,{reason});
  }
  return {cycles,status,entries,pending};
 }
@@ -374,6 +375,30 @@ export function historicalCycleStatus(review,cycle){return review.status.get(cyc
 export function previousYearDate(iso){
  const [y,m,d]=iso.split('-').map(Number),year=y-1,last=new Date(Date.UTC(year,m,0)).getUTCDate();
  return String(year).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(Math.min(d,last)).padStart(2,'0');
+}
+// Monthly visits use exact service dates, not the income recognition date.
+ // Only ended, deduplicated formal/historical records feed this view, including unpriced records.
+export function incomeMonthBounds(month,today){
+ if(!/^\d{4}-\d{2}$/.test(month)||!exactDate(month+'-01')||month+'-01'>today)return null;
+ const first=month+'-01',next=new Date(first+'T00:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);
+ const last=new Date(next.getTime()-86400000).toISOString().slice(0,10);
+ return {a:first,b:last<today?last:today};
+}
+function monthlyServiceReview(entries,pending,from,to){
+ const months=new Map(),monthFor=date=>{const key=date.slice(0,7);if(!months.has(key))months.set(key,{date:key,total:0,families:new Set(),trips:0,pendingTrips:0});return months.get(key);};
+ // Long custom ranges omit entirely empty months to avoid a huge table.
+ if(days(from,to)<=732)for(let t=new Date(from.slice(0,7)+'-01T00:00:00Z');t.toISOString().slice(0,10)<=to;t.setUTCMonth(t.getUTCMonth()+1))monthFor(t.toISOString().slice(0,10));
+ for(const e of entries)if(e.b>=from&&e.b<=to)monthFor(e.b).total+=e.total;
+ for(const [list,unpriced] of [[entries,false],[pending,true]])for(const e of list)for(const span of e.serviceSpans||[]){
+  const a=span.a>from?span.a:from,b=span.b<to?span.b:to;if(a>b)continue;
+  for(let t=new Date(a.slice(0,7)+'-01T00:00:00Z');t.toISOString().slice(0,10)<=b;t.setUTCMonth(t.getUTCMonth()+1)){
+   const first=t.toISOString().slice(0,10),next=new Date(t);next.setUTCMonth(next.getUTCMonth()+1);
+   const last=new Date(next.getTime()-86400000).toISOString().slice(0,10);
+   const n=days(a>first?a:first,b<last?b:last)*span.trips;
+   if(n){const m=monthFor(first);m.families.add(e.id);m.trips+=n;if(unpriced)m.pendingTrips+=n;}
+  }
+ }
+ return [...months.values()].sort((a,b)=>a.date.localeCompare(b.date)).map(m=>({...m,families:m.families.size}));
 }
 export function revenueReview(families,from,to,today){
  const entries=[],pending=[],issues=[];
@@ -403,7 +428,7 @@ export function revenueReview(families,from,to,today){
  // Include empty time buckets, but bound the visual to at most ~24 months or years.
  if(dayCount<=31){for(let t=Date.parse(from);t<=Date.parse(to);t+=86400000){const k=bucket({b:new Date(t).toISOString().slice(0,10)});if(!bins.has(k))bins.set(k,0);}}
  else if(dayCount<=732){for(let t=new Date(from.slice(0,7)+'-01T00:00:00Z');t.toISOString().slice(0,10)<=to;t.setUTCMonth(t.getUTCMonth()+1)){const k=t.toISOString().slice(0,7);if(!bins.has(k))bins.set(k,0);}}
- return {current,prior,total:sum(current),priorTotal:sum(prior),trips:current.reduce((n,e)=>n+e.trips,0),cycles:current.reduce((n,e)=>n+e.cycles,0),ranking,pending:pending.filter(e=>e.b>=from&&e.b<=to),issues,bins:[...bins].sort(([a],[b])=>a.localeCompare(b)).map(([date,total])=>({date,total}))};
+ return {current,prior,total:sum(current),priorTotal:sum(prior),trips:current.reduce((n,e)=>n+e.trips,0),cycles:current.reduce((n,e)=>n+e.cycles,0),ranking,pending:pending.filter(e=>e.b>=from&&e.b<=to),issues,monthly:monthlyServiceReview(entries,pending,from,to),bins:[...bins].sort(([a],[b])=>a.localeCompare(b)).map(([date,total])=>({date,total}))};
 }
 
 // Past-income records deliberately omit arrival times, plans and current rates.
@@ -439,7 +464,7 @@ export function savePastIncome(f,rs,item,today){
 }
 export function pastIncomeEntry(x){
  const periods=[];for(const d of x.days){const prev=periods.at(-1);if(prev&&Date.parse(d.date)-Date.parse(prev.b)===86400000)prev.b=d.date;else periods.push({a:d.date,b:d.date});}
- return {a:x.days[0].date,b:x.days.at(-1).date,total:x.total,trips:historyTrips(x),cycles:1,periods,history:true,historyId:x.id,source:x.source};
+ return {a:x.days[0].date,b:x.days.at(-1).date,total:x.total,trips:historyTrips(x),cycles:1,periods,history:true,historyId:x.id,source:x.source,serviceSpans:x.days.map(d=>({a:d.date,b:d.date,trips:d.trips}))};
 }
 export function planPastIncomeImport(packet,families,today){
  if(packet?.format!=='lili-past-income'||packet.version!==1||!Array.isArray(packet.families)||packet.families.length>200)throw Error('不是歷史收入增量匯入檔');
