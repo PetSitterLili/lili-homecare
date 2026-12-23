@@ -22,7 +22,7 @@ try{
  await send('Runtime.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await send('Emulation.setTouchEmulationEnabled',{enabled:true});
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['https://*','http://accounts.google.com/*']});await send('Page.navigate',{url:'http://127.0.0.1:18765/'});await waitFor("document.body?.innerText.includes('新增家庭')");
 
- const fId=await ev(`(async()=>{const {fresh,noteSpecs,writeNoteRows,whiteboardSpec}=await import('./workspace-model.mjs?v=2.0.1126.135');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.135');const f=fresh();f.name='QA留存家庭';const g=f.groups.cat;g.pets=[{id:'pet-1',name:'QA貓',longHealthStatus:'健康寶寶'}];g.wash.spongePresence='有';g.wash.spongeLocation='洗手台';g.wash.soapPresence='有';g.wash.soapLocation='櫃子';g.health.status='觀察即可';const row=(id,text)=>({id,text,flag:false,temp:false,cycle:'',closed:false});for(const [o,k,t] of [[g.wash,'spongePlace',''],[g.wash,'soapPlace','原洗劑位置'],[g.health,'note',''],[g.pets[0],'health',''],[g.food.wet,'location',''],[g.play,'toys','']])writeNoteRows(noteSpecs(f).find(s=>s.obj===o&&s.key===k),[row(k,t)]);writeNoteRows(whiteboardSpec(f),[row('board','QA速記')]);await storeDB(await openDB()).put('families',{id:f.id,f,rev:1,syncedRev:0});return f.id;})()`);
+ const fId=await ev(`(async()=>{const {fresh,noteSpecs,writeNoteRows,whiteboardSpec}=await import('./workspace-model.mjs?v=2.0.1126.136');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.136');const f=fresh();f.name='QA留存家庭';const g=f.groups.cat;g.pets=[{id:'pet-1',name:'QA貓',longHealthStatus:'健康寶寶'}];g.wash.spongePresence='有';g.wash.spongeLocation='洗手台';g.wash.soapPresence='有';g.wash.soapLocation='櫃子';g.health.status='觀察即可';const row=(id,text)=>({id,text,flag:false,temp:false,cycle:'',closed:false});for(const [o,k,t] of [[g.wash,'spongePlace',''],[g.wash,'soapPlace','原洗劑位置'],[g.health,'note',''],[g.pets[0],'health',''],[g.food.wet,'location',''],[g.play,'toys','']])writeNoteRows(noteSpecs(f).find(s=>s.obj===o&&s.key===k),[row(k,t)]);writeNoteRows(whiteboardSpec(f),[row('board','QA速記')]);await storeDB(await openDB()).put('families',{id:f.id,f,rev:1,syncedRev:0});return f.id;})()`);
  await send('Page.reload');await waitFor("document.body?.innerText.includes('QA留存家庭')");
  await ev("([...document.querySelectorAll('button')].find(b=>b.textContent.includes('QA留存家庭'))||[...document.querySelectorAll('strong')].find(b=>b.textContent==='QA留存家庭')).click()");
  await waitFor("document.body.innerText.includes('預約安排')");await click('照護資料');
@@ -47,7 +47,7 @@ try{
  await click('完成編輯',0,`document.querySelector('${health}')`);
  assert.ok(!await ev(`!!document.querySelector('${health}')`));
  await sleep(1500);
- const saved=await ev(`(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.135');return (await storeDB(await openDB()).all()).find(x=>x.id==='${fId}').f})()`);
+ const saved=await ev(`(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.136');return (await storeDB(await openDB()).all()).find(x=>x.id==='${fId}').f})()`);
  assert.equal(saved.groups.cat.wash.soapLocation,'櫃子');assert.equal(saved.groups.cat.wash.soapPlace,'');assert.equal(saved.groups.cat.health.status,'');assert.equal(saved.quickNotes,'QA速記');
  assert.ok(await ev("!!document.querySelector('.wb-host') && !!document.querySelector('[data-bookmark=醫療]')"));
  assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth'));
