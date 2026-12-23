@@ -35,14 +35,14 @@ try{
  await ev(`window.scrollTo(0,document.querySelector('${pet}').getBoundingClientRect().top+scrollY+30)`);
  await waitFor("!document.querySelector('.wb-float-tab').hidden");
  const pos=()=>ev(`(()=>{const t=document.querySelector('${tab}'),r=t.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height,bg:getComputedStyle(t).backgroundColor,expanded:t.getAttribute('aria-expanded'),viewH:innerHeight};})()`);
- let p=await pos();console.log('default grip',p);assert(Math.abs(p.left)<1);assert(Math.abs(p.width-18)<1);assert(Math.abs(p.height-56)<1);assert(p.top/p.viewH>.18&&p.top/p.viewH<.30);assert.match(p.bg,/rgba\(128, 113, 142, 0\.4/);
+ let p=await pos();console.log('default grip',p);assert(Math.abs(p.left)<1);assert(Math.abs(p.width-18)<1);assert(Math.abs(p.height-56)<1);assert(p.top/p.viewH>.18&&p.top/p.viewH<.30);assert.match(p.bg,/rgba\(130, 115, 93, 0\.4/);
  assert(await ev(`document.querySelector('${pet} input[aria-label="名字"]').getBoundingClientRect().left>=document.querySelector('${tab}').getBoundingClientRect().right`));
  async function touch(type,x,y){await send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,id:1}]});}
  async function gesture(x,y,endX,endY,wait=30){await touch('touchStart',x,y);await sleep(wait);for(let i=1;i<=5;i++){await touch('touchMove',x+(endX-x)*i/5,y+(endY-y)*i/5);await sleep(35);}await touch('touchEnd',endX,endY);await sleep(80);}
  await gesture(p.left+p.width-3,p.top+p.height/2,95,p.top+p.height/2);
  await waitFor("document.querySelector('#visitWhiteboard').classList.contains('wb-floating')");
  const drawer=await ev("(()=>{const r=document.querySelector('#visitWhiteboard').getBoundingClientRect();return {left:r.left,right:r.right,top:r.top};})()");
- assert(Math.abs(drawer.left-21)<1);assert(drawer.right<=390);p=await pos();assert.equal(p.expanded,'true');assert.match(p.bg,/rgb\(128, 113, 142\)/);
+ assert(Math.abs(drawer.left-21)<1);assert(drawer.right<=390);p=await pos();assert.equal(p.expanded,'true');assert.match(p.bg,/rgb\(130, 115, 93\)/);
  await gesture(drawer.left+130,drawer.top+20,drawer.left+40,drawer.top+20);await waitFor("!document.querySelector('#visitWhiteboard').classList.contains('wb-floating')");
  p=await pos();await gesture(p.left+p.width-3,p.top+p.height/2,p.left+p.width-3,p.top+p.height/2+160,370);
  const moved=await pos();const saved=await ev("localStorage.getItem('lili-whiteboard-handle-position-v1')");assert(moved.top>p.top+110);assert(Number(saved)>.35);
