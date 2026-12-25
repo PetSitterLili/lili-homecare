@@ -1,5 +1,5 @@
 // Local, read-only geographic planning. No geocoding, road requests or reservation writes.
-import {bookingSegments,readLineReservations,routeTarget,validServiceDate} from './workspace-model.mjs?v=2.0.1126.138';
+import {bookingSegments,readLineReservations,routeTarget,validServiceDate} from './workspace-model.mjs?v=2.0.1126.139';
 
 export function dailyRouteFamilies(records,date){
  if(!validServiceDate(date))return [];
@@ -70,13 +70,15 @@ export function routePinUrl(point){
 }
 
 // Equal-scale local lat/lon projection (km), north up, fitted to the viewing area.
-export function routeLayout(nodes,width,height){
+export function routeLayout(nodes,width,height,frame=[]){
  const valid=nodes.filter(x=>x.point);if(!valid.length)return {pins:[],scale:0};
  const lat=valid.reduce((s,x)=>s+x.point.lat,0)/valid.length,lon=valid[0].point.lng;
- const positions=valid.map(x=>({id:x.id,x:(x.point.lng-lon)*111.195*Math.cos(rad(lat)),y:-(x.point.lat-lat)*111.195}));
+ const offset=p=>({x:(p.lng-lon)*111.195*Math.cos(rad(lat)),y:-(p.lat-lat)*111.195});
+ const positions=[...valid.map(x=>x.point),...frame].map(offset);
  const minX=Math.min(...positions.map(x=>x.x)),maxX=Math.max(...positions.map(x=>x.x)),minY=Math.min(...positions.map(x=>x.y)),maxY=Math.max(...positions.map(x=>x.y));
  const scale=Math.min(Math.max(width-80,1)/Math.max(maxX-minX,.15),Math.max(height-80,1)/Math.max(maxY-minY,.15));
- return {scale,pins:positions.map(p=>({id:p.id,x:width/2+(p.x-(maxX+minX)/2)*scale,y:height/2+(p.y-(maxY+minY)/2)*scale}))};
+ const project=point=>{const p=offset(point);return {x:width/2+(p.x-(maxX+minX)/2)*scale,y:height/2+(p.y-(maxY+minY)/2)*scale};};
+ return {scale,project,pins:valid.map(x=>({id:x.id,...project(x.point)}))};
 }
 
 // Private, one-time coordinate packets only. The hash binds each coordinate to

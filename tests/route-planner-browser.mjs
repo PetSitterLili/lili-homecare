@@ -36,6 +36,15 @@ try{
  await ev("document.querySelector('#dailyRoute').click()");await waitFor("!!document.querySelector('.route-dialog[open] .route-pin')");
  assert.ok(await ev("document.querySelector('.route-summary').textContent.includes('7 戶｜7 趟已確認、1 戶趟次待核對｜6 戶有座標、1 戶未定位')"));
  assert.equal(await ev("document.querySelectorAll('.route-stop').length"),6);
+ await waitFor("document.querySelector('.route-map').dataset.outline==='chiayi'");
+ assert.ok(await ev("document.querySelector('.route-map-source').textContent.includes('國土測繪中心')"));
+ const orderBeforeZoom=await ev("[...document.querySelectorAll('.route-stop')].map(x=>x.dataset.routeStop)");
+ const pinsBeforeZoom=await ev("[...document.querySelectorAll('.route-pin')].map(x=>x.style.left+','+x.style.top)");
+ await click('路線放大',0,'document.querySelector(".route-dialog")');
+ assert.notDeepEqual(await ev("[...document.querySelectorAll('.route-pin')].map(x=>x.style.left+','+x.style.top)"),pinsBeforeZoom);
+ assert.deepEqual(await ev("[...document.querySelectorAll('.route-stop')].map(x=>x.dataset.routeStop)"),orderBeforeZoom);
+ await click('嘉義市全景',0,'document.querySelector(".route-dialog")');
+ assert.deepEqual(await ev("[...document.querySelectorAll('.route-pin')].map(x=>x.style.left+','+x.style.top)"),pinsBeforeZoom);
  assert.ok(await ev("document.querySelector('.route-unresolved').textContent.includes('QA路線家庭7')"));
  assert.ok(await ev("document.querySelector('.route-alert').textContent.includes('尚未納入抵達時段')"));
  assert.ok(await ev("document.querySelector('.route-stops').textContent.includes('09:00～10:00')"));

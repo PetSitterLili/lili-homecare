@@ -1,4 +1,39 @@
-import {dailyRouteFamilies,suggestedRoute,routeLength,routeGoogleGroups,routePinUrl,routeLayout} from './route-planner.mjs?v=2.0.1126.138';
+import {dailyRouteFamilies,suggestedRoute,routeLength,routeGoogleGroups,routePinUrl,routeLayout} from './route-planner.mjs?v=2.0.1126.139';
+
+import {chiayiAreas} from './chiayi-outline.mjs?v=2.0.1126.139';
+
+const cityPoints=chiayiAreas.filter(a=>a.city).flatMap(a=>a.rings.flat());
+const cityBounds={west:Math.min(...cityPoints.map(p=>p[0])),east:Math.max(...cityPoints.map(p=>p[0])),south:Math.min(...cityPoints.map(p=>p[1])),north:Math.max(...cityPoints.map(p=>p[1]))};
+export function chiayiCityFrame(nodes){
+ // Include the whole city for local routes; do not shrink distant county routes unnecessarily.
+ if(!nodes.length||!nodes.every(n=>n.point&&n.point.lng>=cityBounds.west-.08&&n.point.lng<=cityBounds.east+.08&&n.point.lat>=cityBounds.south-.08&&n.point.lat<=cityBounds.north+.08))return [];
+ return [{lng:cityBounds.west,lat:cityBounds.south},{lng:cityBounds.east,lat:cityBounds.north}];
+}
+function drawChiayi(context,layout,w,h){
+ const project=([lng,lat])=>layout.project({lng,lat}), visible=[];
+ // Public polygons share the route's projection and scale. No map service receives family coordinates.
+ for(const area of chiayiAreas){
+  const rings=area.rings.map(r=>r.map(project)),points=rings.flat();
+  if(!points.length||points.every(p=>p.x<0)||points.every(p=>p.x>w)||points.every(p=>p.y<0)||points.every(p=>p.y>h))continue;
+  visible.push(area);
+  context.beginPath();
+  for(const r of rings){r.forEach((p,i)=>i?context.lineTo(p.x,p.y):context.moveTo(p.x,p.y));context.closePath();}
+  context.fillStyle=area.city?(area.name==='東區'?'#e2e7df':'#e6e2ee'):'#f1eee6';context.fill('evenodd');
+  context.strokeStyle=area.city?'#827a90':'#c2bbaf';context.lineWidth=area.city?1.8:.85;context.stroke();
+ }
+ if(!visible.length)return false;
+ const labels=[];
+ for(const area of [...visible].sort((a,b)=>Number(b.city)-Number(a.city))){
+  const p=project(area.label);
+  context.font=area.city?'600 12px system-ui':'11px system-ui';context.textAlign='center';context.textBaseline='middle';
+  const tw=context.measureText(area.name).width+8;
+  if(p.x-tw/2<6||p.x+tw/2>w-6||p.y<12||p.y>h-12||(p.x>w-52&&p.y<32)||(p.x<110&&p.y>h-32))continue;
+  if(layout.pins.some(q=>Math.abs(p.x-q.x)<tw/2+16&&Math.abs(p.y-q.y)<23))continue;
+  if(labels.some(q=>Math.abs(p.x-q.x)<(tw+q.tw)/2+3&&Math.abs(p.y-q.y)<18))continue;
+  context.lineWidth=3;context.strokeStyle='#faf9f5';context.strokeText(area.name,p.x,p.y);context.fillStyle=area.city?'#635c70':'#79746a';context.fillText(area.name,p.x,p.y);labels.push({...p,tw});
+ }
+ return true;
+}
 
 const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e;};
 const btn=(text,fn,cls='')=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b;};
@@ -11,7 +46,7 @@ const risk=x=>x.risk==='blacklist'?'｜黑名單，請核對':x.risk==='watch'?'
 
 export function mountRoutePlanner(body,dialog,records,today){
  let date=today,all=[],selected=new Set(),added=new Set(),order=[],start='',active='',manualOrder=false;
- let observer=null;
+ let observer=null,cityContext=true;
  const dateBar=el('div','','route-date-bar'),dateInput=el('input');dateInput.type='date';dateInput.value=date;dateInput.setAttribute('aria-label','路線日期');
  dateBar.append(btn('‹',()=>setDate(dateShift(date,-1)),'route-day-button'),dateInput,btn('›',()=>setDate(dateShift(date,1)),'route-day-button'),btn('今天',()=>setDate(today)));
  dateBar.children[0].setAttribute('aria-label','前一天');dateBar.children[2].setAttribute('aria-label','後一天');
@@ -65,12 +100,14 @@ export function mountRoutePlanner(body,dialog,records,today){
   const w=map.clientWidth,h=map.clientHeight;if(!w||!h)return;
   const dpr=Math.min(window.devicePixelRatio||1,3);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   const context=canvas.getContext('2d');if(!context)return;context.scale(dpr,dpr);
-  const layout=routeLayout(order,w,h),ps=layout.pins;
+  const layout=routeLayout(order,w,h,cityContext?chiayiCityFrame(order):[]),ps=layout.pins;
   context.clearRect(0,0,w,h);
   if(!ps.length)return;
   const unit=[.05,.1,.25,.5,1,2,5,10,20,50,100,250,500,1000].filter(k=>k*layout.scale<=85).at(-1)||.05;
   const step=unit*layout.scale;
-  if(step>=12){
+  const hasOutline=drawChiayi(context,layout,w,h);
+  map.dataset.outline=hasOutline?'chiayi':'grid';
+  if(!hasOutline&&step>=12){
    context.strokeStyle='#dce2df';context.lineWidth=1;context.beginPath();
    for(let x=w/2%step;x<w;x+=step){context.moveTo(x,0);context.lineTo(x,h);}
    for(let y=h/2%step;y<h;y+=step){context.moveTo(0,y);context.lineTo(w,y);}
@@ -101,8 +138,13 @@ export function mountRoutePlanner(body,dialog,records,today){
   output.replaceChildren();
   if(!families.length){output.append(el('p','先選擇今天要前往的家庭。','route-empty'));return;}
   if(order.length){
-   const top=el('div','','route-map-heading');top.append(el('strong','位置總覽'),el('small','北向上 · 直線位置關係','muted'));output.append(top);
+   const top=el('div','','route-map-heading');top.append(el('strong','位置總覽'),el('small','北向上 · 行政區示意','muted'));output.append(top);
    const map=el('div','','route-map'),canvas=el('canvas'),pins=el('div','','route-pins');canvas.setAttribute('aria-hidden','true');map.append(canvas,pins,el('span','↑ 北','route-north'),el('span','','route-scale'));output.append(map);
+   const frame=chiayiCityFrame(order);
+   const tools=el('div','','route-map-heading');
+   const attribution=link('圖資：國土測繪中心 · 2023/03（簡化）','https://data.gov.tw/dataset/7441');attribution.className='route-map-source';tools.append(attribution);
+   if(frame.length){const toggle=btn(cityContext?'路線放大':'嘉義市全景',()=>{cityContext=!cityContext;toggle.textContent=cityContext?'路線放大':'嘉義市全景';toggle.setAttribute('aria-pressed',String(!cityContext));drawMap(map,canvas,pins);},'route-map-zoom');toggle.setAttribute('aria-pressed',String(!cityContext));tools.append(toggle);}
+   output.append(tools);
    const focus=el('div','點選地圖編號可查看家庭','route-active');focus.setAttribute('aria-live','polite');output.append(focus);
    observer=new ResizeObserver(()=>drawMap(map,canvas,pins));observer.observe(map);requestAnimationFrame(()=>{if(map.isConnected)drawMap(map,canvas,pins);});
    const controls=el('div','','route-order-controls'),select=el('select');select.setAttribute('aria-label','指定起點');select.append(option('','由系統建議起點'));for(const f of families.filter(x=>x.point))select.append(option(f.id,'從 '+f.name+' 開始'));select.value=start;

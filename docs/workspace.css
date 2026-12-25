@@ -608,3 +608,6 @@ header{background:#F2E9E1;border-bottom-color:#E5DED2;gap:10px}
 .coordinate-preview>p{margin:0;line-height:1.5;white-space:normal}
 .coordinate-list{border:1px solid #ded6df;border-radius:10px;padding:9px;max-height:260px;overflow:auto}
 .coordinate-list p{margin:6px 0;font-size:13px;line-height:1.4}
+
+.route-map-source{font-size:10px;color:var(--muted,#79746a);text-decoration:underline;text-underline-offset:2px}
+.route-map-zoom{font-size:11px;padding:5px 9px;min-height:28px}
