@@ -1,15 +1,16 @@
-import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.137';
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.137';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.137';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.137';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,money,overtimeText} from './quote.mjs?v=2.0.1126.137';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.137';
+import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.138';
+import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.138';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.138';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.138';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.138';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,money,overtimeText} from './quote.mjs?v=2.0.1126.138';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.138';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.137';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.137';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.137';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.137';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.137';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.138';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.138';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.138';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.138';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.138';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -1965,7 +1966,44 @@ function incomeComboPlot(rows){
  pick(Math.max(0,rows.findLastIndex(m=>m.total||m.trips||m.families)));return root;
 }
 function dailyRouteDialog(){
- const body=crmEl('div','','route-planner'),dlg=crmDialog('當日路線',body);dlg.classList.add('route-dialog');mountRoutePlanner(body,dlg,records,taipeiDate());dlg.showModal();
+ const body=crmEl('div','','route-planner'),dlg=crmDialog('當日路線',body);dlg.classList.add('route-dialog');
+ const tools=crmEl('div','','route-import-bar'),file=crmEl('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.setAttribute('aria-label','座標回填檔');
+ const choose=button('匯入座標回填檔',()=>file.click(),'route-import-button');
+ file.onchange=()=>{const picked=file.files?.[0];file.value='';if(picked)previewCoordinatePatch(picked,dlg);};
+ tools.append(choose,file);body.append(tools);mountRoutePlanner(body,dlg,records,taipeiDate());dlg.showModal();
+}
+async function previewCoordinatePatch(file,parent){
+ try{
+  if(file.size>512*1024)throw Error('座標回填檔過大');
+  const packet=JSON.parse(await file.text()),plan=await inspectCoordinatePatch(packet,records);
+  const body=crmEl('div','','coordinate-preview'),dlg=crmDialog('座標回填確認',body);
+  body.append(crmEl('p','只補入精準定位空欄；原圖釘、照護、預約及其他資料保持不變。原圖釘變更或已有座標的家庭會自動略過。','muted'),crmEl('strong','可補 '+plan.accepted.length+' 戶｜略過 '+plan.skipped.length+' 戶'));
+  const names=crmEl('details','','coordinate-list');names.append(crmEl('summary','可回填家庭名單'));
+  for(const x of plan.accepted)names.append(crmEl('p',x.name,''));
+  if(plan.accepted.length)body.append(names);
+  if(plan.skipped.length){const skip=crmEl('details','','coordinate-list');skip.append(crmEl('summary','略過原因'));for(const x of plan.skipped)skip.append(crmEl('p',x.name+'：'+x.reason));body.append(skip);}
+  const safe=()=>ready()&&!importingLegacy&&!draining&&!syncBusy&&!connecting&&!brandSyncActive&&!photoBusy&&!brandState.dirty&&!localFailure&&records.every(r=>r.remote&&r.rev===r.syncedRev&&!failures.has(r.id)&&!pending.get(r.id));
+  const warning=crmEl('p','請先確認 Google Drive 全域已同步；套用後系統會沿用原本有版本檢查及還原副本的同步。','muted');body.append(warning);
+  const apply=button('確認回填 '+plan.accepted.length+' 戶',async()=>{
+   apply.disabled=true;
+   let locked=false;
+   try{
+    await localChain;if(!safe())throw Error('目前尚未全域同步，請完成同步後重新開啟座標回填檔。');
+    importingLegacy=true;locked=true;status();
+    const latest=await inspectCoordinatePatch(packet,records);
+    const same=latest.accepted.length===plan.accepted.length&&latest.accepted.every((x,i)=>x.id===plan.accepted[i].id&&x.coordinate===plan.accepted[i].coordinate);
+    if(!same)throw Error('家庭或原圖釘已變更，請重新預覽');
+    const pairs=latest.accepted.map(item=>{const record=records.find(r=>r.id===item.id);return {record,previous:structuredClone(record),next:coordinateUpdate(record,item)};});
+    if(!pairs.length)throw Error('沒有需要補入的座標');
+    // One local transaction; none are applied if any family has changed.
+    if(!await db.replaceBatchUnchanged(pairs.map(({previous,next})=>({previous,next}))))throw Error('家庭資料已被其他視窗修改，整批未寫入；請重新開啟');
+    for(const pair of pairs)Object.assign(pair.record,pair.next);
+    pdf=null;undo=[];if(entry)render();else list();
+    dlg.close();parent.close();dailyRouteDialog();toast('已補入 '+pairs.length+' 戶的定位，請確認全域同步完成。');
+   }catch(e){toast(e.message);apply.disabled=false;}
+   finally{if(locked){importingLegacy=false;schedule();status();}}
+  },'primary');apply.disabled=!plan.accepted.length;body.append(apply);dlg.showModal();
+ }catch(e){toast(e.message||'無法讀取座標回填檔，未修改資料');}
 }
 function incomeReviewDialog(){
  const body=crmEl('div','','income-review'),dlg=crmDialog('營運回顧',body);dlg.classList.add('income-dialog');

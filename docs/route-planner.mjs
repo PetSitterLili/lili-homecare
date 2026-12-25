@@ -1,5 +1,5 @@
 // Local, read-only geographic planning. No geocoding, road requests or reservation writes.
-import {bookingSegments,readLineReservations,routeTarget,validServiceDate} from './workspace-model.mjs?v=2.0.1126.137';
+import {bookingSegments,readLineReservations,routeTarget,validServiceDate} from './workspace-model.mjs?v=2.0.1126.138';
 
 export function dailyRouteFamilies(records,date){
  if(!validServiceDate(date))return [];
@@ -77,4 +77,47 @@ export function routeLayout(nodes,width,height){
  const minX=Math.min(...positions.map(x=>x.x)),maxX=Math.max(...positions.map(x=>x.x)),minY=Math.min(...positions.map(x=>x.y)),maxY=Math.max(...positions.map(x=>x.y));
  const scale=Math.min(Math.max(width-80,1)/Math.max(maxX-minX,.15),Math.max(height-80,1)/Math.max(maxY-minY,.15));
  return {scale,pins:positions.map(p=>({id:p.id,x:width/2+(p.x-(maxX+minX)/2)*scale,y:height/2+(p.y-(maxY+minY)/2)*scale}))};
+}
+
+// Private, one-time coordinate packets only. The hash binds each coordinate to
+// the exact saved original map link without including the link or family name.
+export async function routeMapHash(mapUrl){
+ const value=String(mapUrl||'').trim();
+ const data=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ return Array.from(new Uint8Array(data),b=>b.toString(16).padStart(2,'0')).join('');
+}
+export async function inspectCoordinatePatch(packet,records){
+ if(packet?.format!=='lili-route-coordinate-patch'||packet.version!==1||!Array.isArray(packet.rows)||!packet.rows.length||packet.rows.length>200)
+  throw Error('請選擇 ㄌㄌ保姆座標回填 JSON 檔');
+ const seen=new Set(),accepted=[],skipped=[];
+ for(const row of packet.rows){
+  if(!row||typeof row.familyId!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(row.familyId)||seen.has(row.familyId)||!(/^[a-f0-9]{64}$/).test(row.mapHash||'')||typeof row.coordinate!=='string'||!(/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/).test(row.coordinate)||row.coordinate.length>60||!['resolved_selected_pin','explicit_original','original_pin'].includes(row.method))
+   throw Error('座標回填檔格式異常或家庭重複，未儲存任何資料');
+  seen.add(row.familyId);
+  const [lat,lng]=row.coordinate.split(',').map(Number);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<21.8||lat>26.5||lng<118.5||lng>122.5)throw Error('回填座標超出台灣服務範圍，未儲存任何資料');
+  const matches=records.filter(r=>r.id===row.familyId&&r.f?.id===row.familyId);
+  const record=matches.length===1?matches[0]:null;
+  const skip=reason=>skipped.push({name:record?.f.name||'無法辨識的家庭',reason});
+  if(!record||records.filter(r=>r.id===row.familyId).length!==1){skip('家庭識別碼不唯一或不存在');continue;}
+  if(record.f.archived){skip('已刪除家庭');continue;}
+  const profile=record.f.profile||{},mapUrl=String(profile.mapUrl||'').trim();
+  if(String(profile.routeDestination||'').trim()){skip('已存在精準定位，不覆蓋');continue;}
+  if(!mapUrl||await routeMapHash(mapUrl)!==row.mapHash){skip('原圖釘已變更或缺失');continue;}
+  const original=routeTarget(record.f);
+  if(original.source==='coordinate'){
+   const [oldLat,oldLng]=original.destination.split(',').map(Number);
+   if(Math.abs(lat-oldLat)>0.000001||Math.abs(lng-oldLng)>0.000001){skip('原有座標不一致');continue;}
+  }
+  accepted.push({id:record.id,name:record.f.name||'未命名家庭',coordinate:row.coordinate});
+ }
+ return {accepted,skipped};
+}
+export function coordinateUpdate(record,item,now=new Date().toISOString()){
+ if(record.id!==item.id||record.f.id!==item.id||record.f.archived||String(record.f.profile?.routeDestination||'').trim())throw Error('家庭已變更，請重新核對座標');
+ const next=structuredClone(record);
+ next.f.profile={...next.f.profile,routeDestination:item.coordinate};
+ next.f.updatedAt=now;
+ next.rev=(next.rev||0)+1;
+ return next;
 }

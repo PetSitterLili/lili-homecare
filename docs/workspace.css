@@ -601,3 +601,10 @@ header{background:#F2E9E1;border-bottom-color:#E5DED2;gap:10px}
  .route-stop-actions button{min-width:25px;padding:3px}
  .route-stop-actions .route-link{padding:6px}
 }
+.route-import-bar{display:flex;justify-content:flex-end;align-items:center}
+.route-import-bar .route-import-button{font-size:12px;color:#5c526b;background:#f0e9f3;border-color:#d8cde0;padding:7px 11px;margin:0}
+.route-import-bar input[hidden]{display:none!important}
+.coordinate-preview{display:grid;gap:10px}
+.coordinate-preview>p{margin:0;line-height:1.5;white-space:normal}
+.coordinate-list{border:1px solid #ded6df;border-radius:10px;padding:9px;max-height:260px;overflow:auto}
+.coordinate-list p{margin:6px 0;font-size:13px;line-height:1.4}
