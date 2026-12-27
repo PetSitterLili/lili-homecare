@@ -1,6 +1,6 @@
-import {dailyRouteFamilies,suggestedRoute,routeLength,routeGoogleGroups,routePinUrl,routeLayout} from './route-planner.mjs?v=2.0.1126.141';
+import {dailyRouteFamilies,suggestedRoute,routeLength,routeGoogleGroups,routePinUrl,routeLayout} from './route-planner.mjs?v=2.0.1126.142';
 
-import {chiayiAreas} from './chiayi-outline.mjs?v=2.0.1126.141';
+import {chiayiAreas} from './chiayi-outline.mjs?v=2.0.1126.142';
 
 const cityPoints=chiayiAreas.filter(a=>a.city).flatMap(a=>a.rings.flat());
 const cityBounds={west:Math.min(...cityPoints.map(p=>p[0])),east:Math.max(...cityPoints.map(p=>p[0])),south:Math.min(...cityPoints.map(p=>p[1])),north:Math.max(...cityPoints.map(p=>p[1]))};

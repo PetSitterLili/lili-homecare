@@ -32,7 +32,7 @@ try{
  await send('Page.reload');await waitFor("document.body?.innerText.includes('QA溢付款家庭')");
  await ev("([...document.querySelectorAll('button')].find(b=>b.textContent.includes('QA溢付款家庭'))||[...document.querySelectorAll('[role=button]')].find(b=>b.textContent.includes('QA溢付款家庭'))||[...document.querySelectorAll('strong')].find(b=>b.textContent==='QA溢付款家庭')).click()");
  await waitFor("document.body.innerText.includes('已建立的預約')");
- const scope="document.querySelector('dialog[open]')";
+ const scope="[...document.querySelectorAll('dialog[open]')].at(-1)";
  await click('查看／調整本期收款',0);
  await waitFor("document.querySelector('dialog[open] textarea')");
  let msg=await ev(scope+".querySelector('textarea').value");assert.match(msg,/折抵（上期多付77元）：−\$77/);assert.match(msg,/本次合計 \$723/);assert.doesNotMatch(msg,/優惠折抵/);

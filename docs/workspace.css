@@ -627,3 +627,6 @@ header{background:#F2E9E1;border-bottom-color:#E5DED2;gap:10px}
 .income-service-family-name{padding:0;border:0;background:transparent;min-height:30px;text-align:left;white-space:normal;overflow-wrap:anywhere;font-weight:600}
 .income-service-family-amount{text-align:right;align-content:start;font-variant-numeric:tabular-nums}
 .income-service-family-amount strong{overflow-wrap:anywhere}
+
+.income-local-back{align-self:flex-start;margin:0 0 .4rem;min-height:2.2rem;}
+.income-local-back[hidden]{display:none!important;}

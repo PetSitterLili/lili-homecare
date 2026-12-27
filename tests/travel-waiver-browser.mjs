@@ -26,7 +26,7 @@ try{
  await send('Page.reload');await waitFor("document.body?.innerText.includes('QA免車程家庭')");
  await ev("([...document.querySelectorAll('button')].find(b=>b.textContent.includes('QA免車程家庭'))||[...document.querySelectorAll('strong')].find(b=>b.textContent==='QA免車程家庭')).click()");await waitFor("document.body.innerText.includes('預約安排')");
  await click('確認本期報價',0);await waitFor("document.querySelector('dialog[open] .quote-status strong')?.textContent==='NT$1,000'");
- const dialog="document.querySelector('dialog[open]')",waive="([...document.querySelectorAll('dialog[open] input[type=checkbox]')].find(i=>i.parentElement.textContent.includes('每趟免收車程費')))";
+ const dialog="[...document.querySelectorAll('dialog[open]')].at(-1)",waive="([...document.querySelectorAll('dialog[open] input[type=checkbox]')].find(i=>i.parentElement.textContent.includes('每趟免收車程費')))";
  const show="([...document.querySelectorAll('dialog[open] input[type=checkbox]')].find(i=>i.parentElement.textContent.includes('對家長顯示減免明細')))";
  await ev(waive+".click()");await waitFor("document.querySelector('dialog[open] .quote-status strong')?.textContent==='NT$800'");assert(await ev(dialog+".innerText.includes('共減免 NT$200')"));assert.equal(await ev(show+".checked"),false);
  await send('Emulation.setDeviceMetricsOverride',{width:320,height:600,deviceScaleFactor:1,mobile:true});await sleep(150);assert(await ev(dialog+".scrollWidth<="+dialog+".clientWidth+2"));

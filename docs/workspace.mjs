@@ -1,16 +1,16 @@
-import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.141';
-import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.141';
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.141';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.141';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.141';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.141';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.141';
+import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.142';
+import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.142';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.142';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.142';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.142';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.142';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.142';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.141';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.141';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.141';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.141';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.141';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.142';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.142';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.142';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.142';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.142';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -112,14 +112,60 @@ function detailKeys(root){const counts=new Map(),keys=new Map();for(const el of 
 function captureView(){const details=new Map();for(const [el,key] of detailKeys($('main')))details.set(key,el.open);const directoryScroll=renderedViewKey.startsWith('directory:')?Array.from($('families').children,el=>el.scrollTop):null;return {...capturePosition(),details,directoryScroll};}
 function restoreView(pos){if(!pos)return;for(const [el,key] of detailKeys($('main')))if(pos.details?.has(key))el.open=pos.details.get(key);$('main').querySelectorAll('.care-note-body textarea').forEach(t=>{if(t.getClientRects().length)resizeCareNote(t);});if(!entry&&pos.directoryScroll){Array.from($('families').children).forEach((el,i)=>{el.scrollTop=pos.directoryScroll[i]||0;});alignFamilyPage();}restorePosition(pos);}
 function keepDialogPosition(d){const show=d.showModal.bind(d),close=d.close.bind(d);let before=null,key=null;d.showModal=()=>{if(!d.open){before=capturePosition();key=currentViewKey();}return show();};d.close=(...args)=>{const wasOpen=d.open;const result=close(...args);if(wasOpen&&key===currentViewKey())restorePosition(before);return result;};return d;}
-// One same-document history entry protects the CRM's internal navigation.
+// Browser back is a guard; the in-memory CRM stack determines the actual previous layer.
 // Keep customer data and draft contents out of history.state and the URL.
 const navTag='lili-crm-nav-v1';
 let navFamilyId=null,navViews=[],navLastView='service',navApplying=false,navRetiring=false,navBusy=false,navSyncTimer;
 const navDialogs=[],navTouched=new WeakSet(),navWired=new WeakSet();
+// Dialog subviews and suspended page origins are session memory only (no customer data in history).
+const navLocal=new WeakMap(),navReadOnly=new WeakSet(),navSuspended=new WeakSet(),navPageOrigins=[];
+function navLayer(d,back){navLocal.set(d,back);}
+function navUI(b){b.dataset.navUi='true';return b;}
+function navDetails(d){return new Map([...detailKeys(d)].map(([el,key])=>[key,el.open]));}
+function navRestoreDetails(d,states){for(const [el,key] of detailKeys(d))if(states.has(key))el.open=states.get(key);}
+function navRefresh(d,fn){const top=d.scrollTop,left=d.scrollLeft,details=navDetails(d);fn();navRestoreDetails(d,details);d.scrollTop=top;d.scrollLeft=left;}
+function navHoldDialogs(){
+ return navOpenDialogs().map(d=>({d,top:d.scrollTop,left:d.scrollLeft,touched:navTouched.has(d)}));
+}
+function navSuspend(items){
+ for(const {d} of [...items].reverse()){navSuspended.add(d);d.close();if(!d.id)d.remove();const i=navDialogs.indexOf(d);if(i>=0)navDialogs.splice(i,1);}
+}
+function navResume(items){
+ for(const {d,top,left,touched} of items){navSuspended.delete(d);d.showModal();if(touched)navTouched.add(d);d.scrollTop=top;d.scrollLeft=left;d.dispatchEvent(new Event('crm-nav-resume'));}
+}
+function navForgetOrigins(){
+ for(const x of navPageOrigins.splice(0))for(const {d} of x.dialogs){navSuspended.delete(d);if(!d.id&&!d.open)d.remove();}
+}
+async function navEnterPage(destination,action){
+ if(navBusy||photoBusy||importingLegacy||connecting)return toast('請先完成目前作業');
+ const origin={kind:destination,id:entry?.id||null,view,archive:archiveView,views:[...navViews],petIndex,animalKind:kind,position:captureView(),dialogs:navHoldDialogs()};
+ navPageOrigins.push(origin);navBusy=true;
+ try{navSuspend(origin.dialogs);await action();if(destination==='family')navViews=[];}
+ catch(e){navPageOrigins.pop();navResume(origin.dialogs);toast('無法開啟畫面：'+e.message);}
+ finally{navBusy=false;navSchedule();}
+}
+function navOriginReady(){const x=navPageOrigins.at(-1);return x&&(x.kind==='family'?!!entry:!entry&&archiveView);}
+async function navRestoreOrigin(){
+ const x=navPageOrigins.at(-1);if(!x)return false;
+ if(photoBusy||importingLegacy||connecting){toast('資料正在處理，請完成後再返回。');return true;}
+ document.activeElement?.blur?.();await localChain;
+ if(entry&&failures.has(entry.id)){toast('目前家庭本機儲存失敗，請先下載備份。');return true;}
+ navPageOrigins.pop();navApplying=true;
+ try{
+  if(x.id&&records.some(r=>r.id===x.id)){
+   archiveView=x.archive;$('archive').textContent=archiveView?'返回家庭檔案':'已刪除家庭';
+   await openRecord(x.id);view=x.view;kind=x.animalKind;petIndex=x.petIndex;render();navViews=x.views;
+  }else await returnDirectory({archive:x.archive,preserveOrigins:true});
+  restoreView(x.position);navResume(x.dialogs);return true;
+ }finally{navApplying=false;navSchedule();}
+}
+async function navReturnFamily(){
+ if(navOriginReady())return navRestoreOrigin();
+ return returnDirectory({preserveOrigins:true});
+}
 const navState=()=>history.state?.[navTag];
 function navOpenDialogs(){return navDialogs.filter(d=>d.isConnected&&d.open);}
-function navHasContext(){return !!entry||archiveView||navOpenDialogs().length>0;}
+function navHasContext(){return !!entry||archiveView||navOpenDialogs().length>0||navPageOrigins.length>0;}
 function navArm(){
  if(navState()!=='inside')history.pushState({[navTag]:'inside'},'');
 }
@@ -138,7 +184,7 @@ function navTrackView(){
  else if(id&&view!==navLastView&&!navApplying){navViews.push(navLastView);if(navViews.length>30)navViews.shift();}
  navLastView=view;navSync();
 }
-function navProtectedDialog(d){return d.id!=='confirm'&&d.id!=='appMenu'&&d.id!=='lightbox'&&!d.classList.contains('route-dialog')&&!d.querySelector('.sync-detail');}
+function navProtectedDialog(d){return !navReadOnly.has(d)&&d.id!=='confirm'&&d.id!=='appMenu'&&d.id!=='lightbox'&&!d.classList.contains('route-dialog')&&!d.querySelector('.sync-detail');}
 function navAskDiscard(d){
  if(d.id==='confirm')return true;
  if(photoBusy||importingLegacy||connecting||[...pending.values()].some(Boolean)){toast('資料正在處理或保存，請完成後再返回。');return false;}
@@ -165,10 +211,13 @@ function navWireDialogs(){
  document.addEventListener('change',touch,true);
  document.addEventListener('click',e=>{
   const b=e.target?.closest?.('button');
-  if(b&&!b.matches('.dialog-close-x,.filter-close,#menuClose,#closePhoto,#cancelConfirm')&&!/^(關閉|取消|×)/.test(b.textContent.trim()))touch(e);
+  if(b&&!b.matches('[data-nav-ui],.dialog-close-x,.filter-close,#menuClose,#closePhoto,#cancelConfirm,.number-wheel-trigger')&&!/^(關閉|取消|×)/.test(b.textContent.trim()))touch(e);
  },true);
  // Android may dispatch a native cancel event rather than popstate for a modal.
- document.addEventListener('cancel',e=>{const d=e.target;if(d instanceof HTMLDialogElement&&!navAskDiscard(d)){e.preventDefault();e.stopImmediatePropagation();}},true);
+ document.addEventListener('cancel',e=>{const d=e.target;if(!(d instanceof HTMLDialogElement))return;
+  // Both system modal cancellation and browser history back use the same local layer.
+  if((d.id!=='confirm'&&navLocal.get(d)?.())||!navAskDiscard(d)){e.preventDefault();e.stopImmediatePropagation();}
+ },true);
 }
 async function navBack(e){
  if(e.state?.[navTag]!=='root'){
@@ -196,8 +245,9 @@ async function navBack(e){
   if(entry&&failures.has(entry.id)){toast('目前家庭本機儲存失敗，請先下載備份。');return;}
   if(entry&&navViews.length){
    navApplying=true;try{view=navViews.pop();editingCareBlock='';render();}finally{navApplying=false;}
-  }else if(entry){await returnDirectory();}
-  else if(archiveView){await returnDirectory({archive:false});}
+  }else if(navOriginReady()){await navRestoreOrigin();}
+  else if(entry){await returnDirectory({preserveOrigins:true});}
+  else if(archiveView){await returnDirectory({archive:false,preserveOrigins:true});}
  }finally{navBusy=false;navSchedule();}
 }
 function initNavigation(){
@@ -359,7 +409,7 @@ function memoEditor(f,memo=null){if(f.archived)return;const body=crmEl('div','',
 function familyMemoPanel(f){const rows=readFamilyMemos(f),active=rows.filter(x=>!x.done),done=rows.filter(x=>x.done),panel=crmEl('section','','family-memos'),top=crmEl('div','','family-memo-head');top.append(crmEl('strong',active.length?'便利貼・'+active.length+' 項待確認':'便利貼'));if(!f.archived)top.append(button('＋ 新增',()=>memoEditor(f),'memo-add'));panel.append(top);
  const makeRow=r=>{const row=crmEl('div','','family-memo-row'+(r.done?' memo-done':'')),label=crmEl('label','','memo-check'),check=crmEl('input');check.type='checkbox';check.checked=r.done;check.disabled=!!f.archived;check.setAttribute('aria-label',r.done?'重新開啟便利貼':'完成便利貼');check.onchange=()=>mutateFamilyMemo(f,'toggle',{id:r.id});label.append(check,crmEl('span',r.text,'memo-text'));row.append(label);if(!f.archived){const controls=crmEl('div','','memo-actions'),edit=button('編輯',()=>memoEditor(f,r)),del=button('刪除',async()=>{if(await confirmAction('刪除便利貼？','只會刪除這張內部便利貼。','刪除'))mutateFamilyMemo(f,'delete',{id:r.id});});controls.append(edit,del);row.append(controls);}return row;};
  for(const r of [...active].reverse())panel.append(makeRow(r));if(done.length){const completed=section('已完成（'+done.length+'）',false);completed.e.classList.add('memo-completed');for(const r of [...done].reverse())completed.body.append(makeRow(r));panel.append(completed.e);}return panel;}
-function frame(){const f=entry.f;$('main').innerHTML='<div id="familyReturn" class="family-return"></div><div class="filehead"><div><h1>'+esc(f.name||'未命名家庭')+'</h1><span class="muted">'+esc((bookingSegments(f.booking).length?bookingSegments(f.booking).map(r=>r.a+(r.a===r.b?'':'～'+r.b)).join('、'):f.booking.dates)||'本次預約尚未填寫')+'</span></div><div class="badge" id="mediaBadge"></div></div><span id="saveState" class="save" role="status"></span><div id="nav" class="nav"></div><div id="content"></div><div id="foot" class="foot"></div>';$('familyReturn').append(button('‹ 返回家庭列表',()=>returnDirectory(),'directory-back'));showConsent();const wb=button('家訪小白板',async()=>{if(photoBusy)return toast('照片正在保存，請稍候。');await localChain;if(entry?.f!==f)return;if(view!=='edit'){view='edit';editingCareBlock='';render();}closeFloatingWhiteboard();requestAnimationFrame(()=>document.getElementById('visitWhiteboard')?.scrollIntoView({block:'start',behavior:'instant'}));},'whiteboard-shortcut');$('familyReturn').append(wb);const more=button('⋯',()=>riskMenu(entry,true),'family-card-more');more.setAttribute('aria-label',f.pendingAction===true?'家庭設定，待處理':'家庭設定');more.title=f.pendingAction===true?'待處理・家庭設定':'家庭設定';more.setAttribute('aria-haspopup','dialog');$('main').querySelector('.filehead').append(more);$('main').querySelector('.filehead').after(familyMemoPanel(f));const risk=f.clientRisk||{status:'normal',note:''};$('main').dataset.risk=risk.status;if(risk.status!=='normal'){const notice=crmEl('div','','client-risk-banner');notice.dataset.risk=risk.status;notice.append(crmEl('strong',riskLabel[risk.status]),crmEl('p',risk.note||'尚未填寫內部原因。'));$('saveState').before(notice);}for(const [v,t]of[['service','預約與到府'],['edit','照護資料'],['photos','內部照片'],['plan','A4 計畫書']])$('nav').append(button(t,async()=>{if(photoBusy){toast('照片正在保存，請稍候。');return;}await localChain;if(view!==v)editingCareBlock='';view=v;render();},view===v?'active':''));status();}
+function frame(){const f=entry.f;$('main').innerHTML='<div id="familyReturn" class="family-return"></div><div class="filehead"><div><h1>'+esc(f.name||'未命名家庭')+'</h1><span class="muted">'+esc((bookingSegments(f.booking).length?bookingSegments(f.booking).map(r=>r.a+(r.a===r.b?'':'～'+r.b)).join('、'):f.booking.dates)||'本次預約尚未填寫')+'</span></div><div class="badge" id="mediaBadge"></div></div><span id="saveState" class="save" role="status"></span><div id="nav" class="nav"></div><div id="content"></div><div id="foot" class="foot"></div>';$('familyReturn').append(button(navOriginReady()?'‹ 返回上一頁':'‹ 返回家庭列表',()=>navReturnFamily(),'directory-back'));showConsent();const wb=button('家訪小白板',async()=>{if(photoBusy)return toast('照片正在保存，請稍候。');await localChain;if(entry?.f!==f)return;if(view!=='edit'){view='edit';editingCareBlock='';render();}closeFloatingWhiteboard();requestAnimationFrame(()=>document.getElementById('visitWhiteboard')?.scrollIntoView({block:'start',behavior:'instant'}));},'whiteboard-shortcut');$('familyReturn').append(wb);const more=button('⋯',()=>riskMenu(entry,true),'family-card-more');more.setAttribute('aria-label',f.pendingAction===true?'家庭設定，待處理':'家庭設定');more.title=f.pendingAction===true?'待處理・家庭設定':'家庭設定';more.setAttribute('aria-haspopup','dialog');$('main').querySelector('.filehead').append(more);$('main').querySelector('.filehead').after(familyMemoPanel(f));const risk=f.clientRisk||{status:'normal',note:''};$('main').dataset.risk=risk.status;if(risk.status!=='normal'){const notice=crmEl('div','','client-risk-banner');notice.dataset.risk=risk.status;notice.append(crmEl('strong',riskLabel[risk.status]),crmEl('p',risk.note||'尚未填寫內部原因。'));$('saveState').before(notice);}for(const [v,t]of[['service','預約與到府'],['edit','照護資料'],['photos','內部照片'],['plan','A4 計畫書']])$('nav').append(button(t,async()=>{if(photoBusy){toast('照片正在保存，請稍候。');return;}await localChain;if(view!==v)editingCareBlock='';view=v;render();},view===v?'active':''));status();}
 async function resolveConflict(){
  const r=entry;if(!ready()||!r.remote)return toast('請先連接 Drive');
  if(!await confirmAction('保留兩份家庭資料？','將目前填寫的內容留下獨立副本，原家庭重新載入雲端版本。','保留兩份'))return;
@@ -445,9 +495,9 @@ function originalCareSections(original,type){
  return sections.filter(s=>headings.includes(s.title));
 }
 function showCareOriginal(f,type){
- const body=crmEl('div'),dlg=crmDialog('舊家訪原文・內部',body);
+ const body=crmEl('div'),dlg=crmDialog('舊家訪原文・內部',body);navReadOnly.add(dlg);
  const sections=originalCareSections(f.importOriginal,type);
- const add=(root,value)=>{const pre=crmEl('pre',value,'legacy-original');root.append(pre);if(root===body){let selected='';const read=()=>{const sel=window.getSelection();if(sel?.toString().trim()&&pre.contains(sel.anchorNode)&&pre.contains(sel.focusNode))selected=sel.toString();};const copy=button('選取原文後複製到照護欄位',()=>{read();if(!selected.trim())return toast('請先反白這段原文中要複製的文字');dlg.close();careMoveDialog(f,{copyText:selected});});copy.addEventListener('pointerdown',read);copy.addEventListener('mousedown',e=>e.preventDefault());root.append(copy);}};
+ const add=(root,value)=>{const pre=crmEl('pre',value,'legacy-original');root.append(pre);if(root===body){let selected='';const read=()=>{const sel=window.getSelection();if(sel?.toString().trim()&&pre.contains(sel.anchorNode)&&pre.contains(sel.focusNode))selected=sel.toString();};const copy=button('選取原文後複製到照護欄位',()=>{read();if(!selected.trim())return toast('請先反白這段原文中要複製的文字');careMoveDialog(f,{copyText:selected});});copy.addEventListener('pointerdown',read);copy.addEventListener('mousedown',e=>e.preventDefault());root.append(copy);}};
  if(sections.length){body.append(crmEl('p','依原問卷標題呈現完整相關段落；可能同時涵蓋其他照護欄位，未經 AI 刪減。','muted'));for(const s of sections){body.append(heading(s.title));add(body,s.lines.join('\n'));}const all=section('查看完整原始家訪',false);add(all.body,f.importOriginal);body.append(all.e);}
  else{body.append(crmEl('p','沒有可靠的對應標題，以下呈現完整原始家訪，不自行挑選。','muted'));add(body,f.importOriginal);}
  dlg.showModal();
@@ -1237,12 +1287,13 @@ async function importLegacy(file){
  }catch(e){importError=String(e.message||e);toast('匯入未完成：'+e.message);}finally{importingLegacy=false;$('legacyImportFile').value='';status();}
 }
 async function backup(){if(!entry)return;try{await localChain;const f=structuredClone(entry.f),originals={};for(const p of f.photos)originals[p.id]=await dataURL(await photoBlob(p));download(new Blob([JSON.stringify({format:'lili-homecare-backup',version:2,family:f,originals,brand})],{type:'application/json'}),(f.name||'家庭')+'_完整內部備份.json');toast('完整備份已交給瀏覽器下載，內含原始照片，請勿傳給家長。');}catch(e){toast('備份未完成：'+e.message);}}
-async function restore(file){try{const b=JSON.parse(await file.text());if(b.format!=='lili-homecare-backup'||![1,2].includes(b.version)||!b.originals)throw Error('不是完整備份');const f=b.version===2?normalize(b.family):migrate(b.family,legacyText(b.family));const staged=[];for(const p of f.photos){const data=b.originals[p.id];if(typeof data!=='string'||!data.startsWith('data:'+p.mime+';base64,'))throw Error('照片原檔缺漏：'+p.name);const bytes=Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0));if(bytes.length!==p.size)throw Error('照片原檔大小不符');const newId=crypto.randomUUID();staged.push([newId,new Blob([bytes],{type:p.mime})]);p.id=newId;delete p.driveId;}if(!await confirmAction('還原成獨立家庭副本？','會保留現有資料，不會覆蓋同名家庭。','確認還原'))return;for(const[id,blob]of staged)await db.put('photos',blob,id);f.id=crypto.randomUUID();f.name+='（還原副本）';const r={id:f.id,f,remote:null,rev:1,syncedRev:0};records.push(r);await persist(r);await openRecord(r.id);if(b.brand&&['service','promise','contact'].every(k=>typeof b.brand[k]==='string')&&await confirmAction('也還原共用品牌設定？','這會更新本機及後續同步的全家庭共用設定。','還原品牌設定')){brand=readBrand({service:b.brand.service,promise:b.brand.promise,contact:b.brand.contact,rates:b.brand.rates||brandDefaults.rates});brandState.dirty=true;await db.put('settings',brandState,'brandSync');await db.put('settings',brand,'brand');}schedule();toast('已還原為原瀏覽器草稿，請確認內容後同步 Drive。');}catch(e){toast('還原失敗：'+e.message);}finally{$('restoreFile').value='';}}
+async function restore(file){try{const b=JSON.parse(await file.text());if(b.format!=='lili-homecare-backup'||![1,2].includes(b.version)||!b.originals)throw Error('不是完整備份');const f=b.version===2?normalize(b.family):migrate(b.family,legacyText(b.family));const staged=[];for(const p of f.photos){const data=b.originals[p.id];if(typeof data!=='string'||!data.startsWith('data:'+p.mime+';base64,'))throw Error('照片原檔缺漏：'+p.name);const bytes=Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0));if(bytes.length!==p.size)throw Error('照片原檔大小不符');const newId=crypto.randomUUID();staged.push([newId,new Blob([bytes],{type:p.mime})]);p.id=newId;delete p.driveId;}if(!await confirmAction('還原成獨立家庭副本？','會保留現有資料，不會覆蓋同名家庭。','確認還原'))return;for(const[id,blob]of staged)await db.put('photos',blob,id);f.id=crypto.randomUUID();f.name+='（還原副本）';const r={id:f.id,f,remote:null,rev:1,syncedRev:0};records.push(r);await persist(r);if($('appMenu').open)$('appMenu').close();await openRecord(r.id);if(b.brand&&['service','promise','contact'].every(k=>typeof b.brand[k]==='string')&&await confirmAction('也還原共用品牌設定？','這會更新本機及後續同步的全家庭共用設定。','還原品牌設定')){brand=readBrand({service:b.brand.service,promise:b.brand.promise,contact:b.brand.contact,rates:b.brand.rates||brandDefaults.rates});brandState.dirty=true;await db.put('settings',brandState,'brandSync');await db.put('settings',brand,'brand');}schedule();toast('已還原為原瀏覽器草稿，請確認內容後同步 Drive。');}catch(e){toast('還原失敗：'+e.message);}finally{$('restoreFile').value='';}}
 
-async function returnDirectory({archive=archiveView}={}){
+async function returnDirectory({archive=archiveView,preserveOrigins=false}={}){
  if(photoBusy){toast('照片正在保存，請稍候。');return;}
  await localChain;
  if(entry&&failures.has(entry.id)){toast('目前家庭本機儲存失敗，請先下載備份。');return;}
+ if(!preserveOrigins)navForgetOrigins();
  if(archiveView!==archive){familyPage=0;delete familyFilters.booking;}archiveView=archive;$('archive').textContent=archiveView?'返回家庭檔案':'已刪除家庭';
  entry=null;undo=[];pdf=null;view='service';
  try{await db.put('settings','','lastFamily');}catch(e){toast('未能保存上次瀏覽位置：'+e.message);}
@@ -1451,17 +1502,19 @@ function wireMenu(){
  $('lineBookingImport').onclick=()=>$('lineBookingFile').click();$('lineBookingFile').onchange=e=>{if(e.target.files[0])importLineBookings(e.target.files[0]);};
  $('carePatchImport').onclick=()=>$('carePatchFile').click();$('carePatchFile').onchange=e=>{if(e.target.files[0])importCareFields(e.target.files[0]);};
  const menu=$('appMenu');
+ navLayer(menu,()=>{const d=$('advancedMaintenance');if(!d.open)return false;d.open=false;return true;});
  $('menuOpen').onclick=()=>{if(!menu.open){$('advancedMaintenance').open=false;menu.showModal();}};
  $('menuClose').onclick=()=>menu.close();
  // Close the navigation dialog before existing action handlers open their own dialogs/file pickers.
- menu.addEventListener('click',e=>{if(e.target.closest('.menu-items button')&&menu.open)menu.close();},true);
+ const keepMenu=new Set(['menuQuote','menuIncome','menuRoute','batchKm','brandEdit','rateEdit','archive','restore','legacyImport','lineHistoryImport','carePatchImport','relocateHospital','tidySupplies','dedupeSupplies','clearCareFlags','lineBookingImport','profileImport']);
+ menu.addEventListener('click',e=>{const b=e.target.closest('.menu-items button');if(b&&menu.open&&!keepMenu.has(b.id))menu.close();},true);
  $('menuDirectory').onclick=()=>returnDirectory({archive:false});
  $('menuQuote').onclick=()=>quickInquiry();$('menuIncome').onclick=$('incomeReview').onclick=()=>incomeReviewDialog();$('batchKm').onclick=()=>batchKmDialog();$('menuRoute').onclick=$('dailyRoute').onclick=()=>dailyRouteDialog();
 }
 
 initNavigation();wireStaticCloseHeaders();wireMenu();wireFamilyPages();$('familyPrev').onclick=()=>turnFamilyPage(-1);$('familyNext').onclick=()=>turnFamilyPage(1);$('syncIndicator').onclick=openSyncDetail;$('quickQuote').onclick=()=>quickInquiry();$('new').onclick=()=>profileDialog(null);$('filterFamilies').onclick=filterDialog;$('clearFamilyFilters').onclick=()=>{familyFilters=defaultFamilyFilters();list();};$('upcomingFamilies').onclick=()=>{const current=familyFilters.booking;const only=Array.isArray(current)?current.length===1&&current[0]==='upcoming':current==='upcoming';if(only)delete familyFilters.booking;else familyFilters.booking=['upcoming'];list();};$('profileImport').onclick=()=>$('profileFile').click();$('profileFile').onchange=e=>{if(e.target.files[0])importProfiles(e.target.files[0]);};$('demo').onclick=()=>newRecord(true);$('familySort').onchange=()=>{familySort=$('familySort').value;list();};wireFamilySearch();$('families').onclick=e=>{settleFamilyPage();const menu=e.target.closest('[data-risk-menu]');if(menu){e.stopPropagation();riskMenu(records.find(r=>r.id===menu.dataset.riskMenu));return;}const b=e.target.closest('[data-id]');if(b){if(photoBusy){toast('請等待照片保存完成');return;}if(!archiveView&&$('search').value.trim())saveRecentSearch(b.dataset.id);openRecord(b.dataset.id);}};$('cloud').onclick=()=>{$('clientId').value=window.LILI_CONFIG?.googleClientId||localStorage.getItem('liliOAuthClientId')||'';$('setup').showModal();};$('closeSetup').onclick=()=>$('setup').close();$('connectSetup').onclick=()=>connect();$('lineHistoryImport').onclick=()=>$('lineHistoryFile').click();$('lineHistoryFile').onchange=e=>{if(e.target.files[0])importLineHistory(e.target.files[0]);};$('legacyImport').onclick=()=>$('legacyImportFile').click();$('legacyImportFile').onchange=e=>{if(e.target.files[0])importLegacy(e.target.files[0]);};$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);};$('photoFiles').onchange=e=>addPhotos([...e.target.files]);$('closePhoto').onclick=()=>$('lightbox').close();$('lightbox').onclose=()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=null;$('fullPhoto').removeAttribute('src');};window.addEventListener('online',()=>{if(ready())schedule();else resumeConnection();status();});window.addEventListener('offline',status);window.addEventListener('beforeunload',e=>{if(localFailure||photoBusy||[...pending.values()].some(Boolean)||navOpenDialogs().some(d=>navProtectedDialog(d)&&navTouched.has(d))){e.preventDefault();e.returnValue='';}});list();const last=await db.get('settings','lastFamily');if(last&&records.some(r=>r.id===last&&!r.f.archived))await openRecord(last);else navSync();
 
-$('archive').onclick=()=>returnDirectory({archive:!archiveView});
+$('archive').onclick=()=>{if(navOriginReady()&&!entry&&archiveView)return navRestoreOrigin();if($('appMenu').open&&!archiveView)return navEnterPage('archive',()=>returnDirectory({archive:true,preserveOrigins:true}));$('appMenu').close();return returnDirectory({archive:!archiveView});};
 $('brandEdit').onclick=()=>{for(const key of Object.keys(brandDefaults))$(key).value=brand[key];$('brandStatus').textContent=brandState.error|| (brandState.dirty?'已存本機，等待雲端同步':brandState.remote?'已同步至 Drive':'此裝置的設定');$('brandDialog').showModal();};
 $('brandClose').onclick=()=>$('brandDialog').close();
 async function syncBrand(pull=false){
@@ -1594,7 +1647,7 @@ function wireStaticCloseHeaders(){
   const header=dialogCloseHeader(d,title,$(cancelId));d.prepend(header);
  }
 }
-function crmDialog(title,body){const d=crmEl('dialog','','crm-modal'),cancel=button('關閉／取消',()=>d.close());d.append(dialogCloseHeader(d,heading(title),cancel),body,cancel);d.addEventListener('close',()=>{if(!d.open)d.remove();});const show=d.showModal.bind(d);d.showModal=()=>{if(!d.isConnected)document.body.append(d);show();};return keepDialogPosition(d);}
+function crmDialog(title,body){const d=crmEl('dialog','','crm-modal'),cancel=button('關閉／取消',()=>d.close());d.append(dialogCloseHeader(d,heading(title),cancel),body,cancel);d.addEventListener('close',()=>{if(!d.open&&!navSuspended.has(d))d.remove();});const show=d.showModal.bind(d);d.showModal=()=>{if(!d.isConnected)document.body.append(d);show();};return keepDialogPosition(d);}
 function numericWheel(input,label){
  const wrap=crmEl('div','','number-wheel-field');const trigger=button('↕',()=>openNumericWheel(input,label),'number-wheel-trigger');trigger.setAttribute('aria-label','滾動選擇 '+label);trigger.title='滾動選擇 '+label;wrap.append(input,trigger);return wrap;
 }
@@ -1623,8 +1676,8 @@ function crmInput(parent,label,value='',type='number',step='1'){const l=labelTex
 function crmCheck(parent,label,value){const l=crmEl('label');const i=crmEl('input');i.type='checkbox';i.checked=value;l.append(i,document.createTextNode(label));parent.append(l);return i;}
 
 function quickInquiry(f=null){
- const body=crmEl('div','','quick-inquiry'),dlg=crmDialog('快速詢價・LINE 回覆',body);
- const studio=crmEl('div','','custom-quote-studio'),studioToggle=button('進階',()=>{studio.hidden=!studio.hidden;studioToggle.setAttribute('aria-expanded',String(!studio.hidden));studioToggle.textContent=studio.hidden?'進階':'返回快速';draw();if(!studio.hidden)requestAnimationFrame(()=>studio.scrollIntoView({block:'start',behavior:'smooth'}));},'quote-studio-toggle');studio.hidden=true;studioToggle.setAttribute('aria-expanded','false');dlg.querySelector('.dialog-close-header').insertBefore(studioToggle,dlg.querySelector('.dialog-close-x'));
+ const body=crmEl('div','','quick-inquiry'),dlg=crmDialog('快速詢價・LINE 回覆',body);let quickScroll=0;
+ const studio=crmEl('div','','custom-quote-studio'),studioToggle=navUI(button('進階',()=>{if(studio.hidden)quickScroll=dlg.scrollTop;studio.hidden=!studio.hidden;studioToggle.setAttribute('aria-expanded',String(!studio.hidden));studioToggle.textContent=studio.hidden?'進階':'返回快速';draw();if(!studio.hidden)requestAnimationFrame(()=>{if(!studio.hidden)studio.scrollIntoView({block:'start',behavior:'smooth'});});else dlg.scrollTop=quickScroll;},'quote-studio-toggle'));studio.hidden=true;studioToggle.setAttribute('aria-expanded','false');dlg.querySelector('.dialog-close-header').insertBefore(studioToggle,dlg.querySelector('.dialog-close-x'));
  body.append(crmEl('p',f?(f.name||'未命名家庭')+'｜獨立依現行費率試算，不會帶入正式預約日期；若要收已建立預約的費用，請從上方該週期卡片操作。':'不用建立家庭、預約或連接 Drive；只試算，不保存客戶資料。','muted'));
  const form=crmEl('div','','crm-fields');body.append(form);
  const count=(label)=>{const block=crmEl('div','','quick-count'),head=crmEl('label',label),row=crmEl('div','','quick-stepper'),i=crmEl('input');i.type='number';i.min='0';i.step='1';i.value='0';i.setAttribute('aria-label',label);
@@ -1659,6 +1712,7 @@ function quickInquiry(f=null){
  const periodBox=crmEl('div','','booking-visit quick-period-box'),periodList=crmEl('div','','quick-period-list'),periodSummary=crmEl('p','','muted');
  body.append(periodBox);periodBox.append(heading('照護日期（選填）'),crmEl('p','不填日期即可試算常態單趟費用；不同日期的每日趟數可分段設定。','muted'),periodList);
  const periods=[];
+ navLayer(dlg,()=>{const p=periods.find(p=>!p.calendar.hidden);if(p){closeCalendar(p);return true;}if(!studio.hidden){studioToggle.click();return true;}return false;});
  const today=taipeiDate(),startMonth=()=>new Date(Number(today.slice(0,4)),Number(today.slice(5,7))-1,1);
  const dateLabel=p=>p.a?(p.a.replace(/-/g,'/')+(p.b&&p.b!==p.a?' ～ '+p.b.replace(/-/g,'/'):'')):'選擇照護日期';
  function closeCalendar(p){p.calendar.hidden=true;p.pick.setAttribute('aria-expanded','false');p.anchor='';}
@@ -1671,7 +1725,7 @@ function quickInquiry(f=null){
  function updatePeriod(p){p.pick.textContent=dateLabel(p);p.wheelWrap.hidden=!p.a;p.remove.hidden=!p.a&&periods.length===1;}
  function paintCalendar(p){
   const nav=crmEl('div','','quick-calendar-nav'),year=p.month.getFullYear(),month=p.month.getMonth(),holidays=currentRates().holiday;
-  const prev=button('‹',()=>{p.month.setMonth(month-1);paintCalendar(p);}),next=button('›',()=>{p.month.setMonth(month+1);paintCalendar(p);});
+  const prev=navUI(button('‹',()=>{p.month.setMonth(month-1);paintCalendar(p);})),next=navUI(button('›',()=>{p.month.setMonth(month+1);paintCalendar(p);}));
   prev.setAttribute('aria-label','上個月');next.setAttribute('aria-label','下個月');
   nav.append(prev,crmEl('strong',year+' 年 '+(month+1)+' 月'),next);
   const cal=crmEl('div','','booking-calendar');
@@ -1691,13 +1745,13 @@ function quickInquiry(f=null){
    cal.append(cell);
   }
   const hint=crmEl('small',p.anchor?'再點結束日期，單日可直接完成。':'點選開始日期，再點結束日期。','muted');
-  const done=button('完成',()=>closeCalendar(p));done.disabled=!p.a;
+  const done=navUI(button('完成',()=>closeCalendar(p)));done.disabled=!p.a;
   const foot=crmEl('div','','quick-calendar-foot');foot.append(hint,done);
   p.calendar.replaceChildren(nav,cal,foot);
  }
  function addPeriod(open=false){
   const row=crmEl('div','','quick-period-row'),top=crmEl('div','','quick-period-top'),rec={row,a:'',b:'',n:1,anchor:'',month:startMonth()};
-  rec.pick=button('選擇照護日期',()=>rec.calendar.hidden?showCalendar(rec):closeCalendar(rec),'quick-date-pick');rec.pick.setAttribute('aria-expanded','false');
+  rec.pick=navUI(button('選擇照護日期',()=>rec.calendar.hidden?showCalendar(rec):closeCalendar(rec),'quick-date-pick'));rec.pick.setAttribute('aria-expanded','false');
   rec.remove=button('×',()=>{periods.splice(periods.indexOf(rec),1);row.remove();if(!periods.length)addPeriod();for(const p of periods)updatePeriod(p);draw();},'clear');rec.remove.setAttribute('aria-label','清除日期區間');
   rec.calendar=crmEl('div','','quick-calendar-panel');rec.calendar.hidden=true;
   const wheel=crmEl('div','','booking-wheel quick-count-wheel'),sc=crmEl('div','','booking-scroll');
@@ -1891,7 +1945,7 @@ function buildCustomStudio(root,conditions){
 function currentRates(){try{return readRates(brand.rates);}catch{return structuredClone(defaultRates);}}
 function collectionSettings(){try{const v=JSON.parse(localStorage.getItem('lili-collection-bank-v1')||'null');if(collectionBankValid(v?.bank,v?.account))return v;}catch{}return {bank:'',account:''};}
 function collectionRecipient(f){try{return localStorage.getItem('lili-collection-recipient-v1:'+f.id)==='爸爸'?'爸爸':'媽媽';}catch{return '媽媽';}}
-function openCycleQuote(f,cycle){quoteDialog(f,cycle,()=>openCycleCollection(f,cycle,false));}
+function openCycleQuote(f,cycle,parent=null){quoteDialog(f,cycle,()=>{if(parent?.open)parent.close();openCycleCollection(f,cycle,false);});}
 function openCycleCollection(f,cycle,direct){
  if(entry?.f!==f)return toast('家庭已切換');const owner=entry,revision=owner.rev,rs=bookingSegments(f.booking),q=confirmedCycleQuote(f,rs,cycle);
  if(!q)return openCycleQuote(f,cycle);
@@ -1903,18 +1957,18 @@ function openCycleCollection(f,cycle,direct){
  settings.body.append(crmEl('p','與快速試算共用，僅保存於此瀏覽器，不上傳 Drive。','muted'),button('儲存本機收款帳號',()=>{const next={bank:bank.value.trim(),account:account.value.trim()};if(!collectionBankValid(next.bank,next.account))return toast('請輸入銀行代碼與名稱，以及正確純數字帳號');try{localStorage.setItem('lili-collection-bank-v1',JSON.stringify(next));saved=next;settings.e.open=false;draw();toast('已儲存本機收款帳號');}catch{toast('本機儲存失敗');}},'primary'));
  const info=crmEl('p','','muted'),preview=crmEl('textarea');preview.rows=9;preview.readOnly=true;preview.setAttribute('aria-label','本期 LINE 收款訊息');
  const copy=button('複製收款訊息',async()=>{if(!valid())return toast('預約已變動，請重新開啟');if(copy.disabled||!preview.value)return;try{await navigator.clipboard.writeText(preview.value);toast('已複製本期收款訊息，可貼到 LINE');}catch{preview.focus({preventScroll:true});preview.select();try{if(document.execCommand('copy'))return toast('已複製本期收款訊息');}catch{}toast('已選取文字，請使用手機複製功能');}},'primary');
- body.append(settings.e,info,preview,copy,button('調整本期報價',()=>{if(!valid())return toast('預約已變動，請重新開啟');dlg.close();openCycleQuote(f,cycle);}));
+ body.append(settings.e,info,preview,navUI(copy),navUI(button('調整本期報價',()=>{if(!valid())return toast('預約已變動，請重新開啟');if(bank.value.trim()!==saved.bank||account.value.trim()!==saved.account)return toast('請先儲存或還原收款帳號修改，再調整報價。');openCycleQuote(f,cycle,dlg);})));
  function draw(){const result=confirmedCollectionMessage(q,cycle,{...saved,recipient:who.value}),changed=bank.value.trim()!==saved.bank||account.value.trim()!==saved.account;info.textContent=changed?'帳號修改尚未儲存。':result.error||'請核對日期、費用與收款帳號。';preview.value=changed?'':result.message;copy.disabled=changed||!result.ready;}
  who.onchange=()=>{try{localStorage.setItem('lili-collection-recipient-v1:'+f.id,who.value);}catch{}draw();};bank.oninput=account.oninput=draw;draw();dlg.showModal();
 }
 function openHistoricalQuote(f,cycle,q){
- const body=crmEl('div','','income-review'),dlg=crmDialog('歷史預約報價',body),owner=entry,rev=owner.rev;
+ const body=crmEl('div','','income-review'),dlg=crmDialog('歷史預約報價',body),owner=entry,rev=owner.rev;navReadOnly.add(dlg);
  body.append(crmEl('p',cycle.a.replace(/-/g,'/')+'～'+cycle.b.replace(/-/g,'/')),crmEl('strong',money(quoteServiceTotal(q)),'income-big'),crmEl('small','已認列收入｜確認日期 '+q.date.slice(0,10),'muted'));
  for(const row of q.rows)body.append(crmEl('p',displayQuoteLabel(row)+'｜'+money(row.unit)+' × '+row.n+' 趟'));
  if(!q.exclude)for(const h of q.holidays)body.append(crmEl('p',h.name+'｜'+money(h.fee)+' × '+h.n+' 趟'));
  if(q.adjust)body.append(crmEl('p',quoteAdjustmentText(q)));if(quotePriorCredit(q))body.append(crmEl('small','當期應收餘額 '+money(q.total),'muted'));
  if(q.travelWaived)body.append(crmEl('p',travelWaiverText(q,{internal:true})||'本期免車程費', 'muted'),crmEl('small',q.showTravelWaiver?'已設定對家長顯示車程費減免':'已設定不對家長顯示車程費減免','muted'));
- body.append(button('修正歷史報價',async()=>{if(entry!==owner||owner.rev!==rev)return toast('家庭資料已變動，請重新開啟');if(!await confirmAction('修正已結束週期的報價？','只在當時金額有誤時修改；修正後營運回顧會依新確認金額更新。','修正'))return;if(entry!==owner||owner.rev!==rev)return toast('家庭資料已變動');dlg.close();quoteDialog(f,cycle);}));
+ body.append(button('修正歷史報價',async()=>{if(entry!==owner||owner.rev!==rev)return toast('家庭資料已變動，請重新開啟');if(!await confirmAction('修正已結束週期的報價？','只在當時金額有誤時修改；修正後營運回顧會依新確認金額更新。','修正'))return;if(entry!==owner||owner.rev!==rev)return toast('家庭資料已變動');quoteDialog(f,cycle,()=>{if(dlg.open)dlg.close();const next=historicalCycleStatus(historicalBookingReview(f,bookingSegments(f.booking),taipeiDate()),cycle)?.quote;if(next)openHistoricalQuote(f,cycle,next);});}));
  dlg.showModal();
 }
 // Display-only dual-axis chart. Reuse monthly report figures without repricing or estimating.
@@ -2010,19 +2064,43 @@ function incomeReviewDialog(){
  const today=taipeiDate(),monthStart=today.slice(0,7)+'-01',yearStart=today.slice(0,4)+'-01-01',lastEnd=new Date(Date.parse(monthStart)-86400000).toISOString().slice(0,10),lastStart=lastEnd.slice(0,7)+'-01';
  const filters=crmEl('div','','income-filters'),presets=crmEl('div','','income-presets');
  let from=monthStart,to=today,anchor='',calendarMonth=monthStart,trendMode='combined',revenueMode='service';
- const actions=[['今天',today,today],['本月',monthStart,today],['上月',lastStart,lastEnd],['今年',yearStart,today],['去年',previousYearDate(yearStart),previousYearDate(today.slice(0,4)+'-12-31')],['全部',([...(records.flatMap(r=>pastIncomeRecords(r.f).map(x=>x.days[0].date))),...(records.flatMap(r=>bookingSegments(r.f.booking||{}).map(x=>x.a))),yearStart].sort()[0]),today]];
- const monthOpts=[['','自訂／跨月區間']],oldest=[actions[5][1],previousYearDate(yearStart)].sort()[0].slice(0,7)+'-01';
- for(let t=new Date(monthStart+'T00:00:00Z');t.toISOString().slice(0,10)>=oldest;t.setUTCMonth(t.getUTCMonth()-1)){
-  const k=t.toISOString().slice(0,7);monthOpts.push([k,k.slice(0,4)+' 年 '+Number(k.slice(5))+' 月']);
+ const trail=[];
+ const backButton=navUI(button('‹ 返回上一層',()=>localBack(),'income-local-back'));
+ backButton.hidden=true;navReadOnly.add(dlg);
+ const state=()=>({from,to,trendMode,revenueMode,scroll:dlg.scrollTop,details:navDetails(dlg)});
+ function remember(){trail.push(state());if(trail.length>40)trail.shift();}
+ function updateBack(){backButton.hidden=calendar.hidden&&!trail.length;}
+ function localBack(){
+  if(!calendar.hidden){closeCalendar();updateBack();return true;}
+  const prev=trail.pop();if(!prev)return false;
+  ({from,to,trendMode,revenueMode}=prev);draw();navRestoreDetails(dlg,prev.details);dlg.scrollTop=prev.scroll;return true;
  }
- const monthSelect=profileSelect(filters,'快速選月份',monthOpts,monthStart.slice(0,7));
+ navLayer(dlg,localBack);
+ dlg.addEventListener('crm-nav-resume',()=>navRefresh(dlg,draw));
+ const earliest=()=>[...(records.flatMap(r=>pastIncomeRecords(r.f).map(x=>x.days[0].date))),...(records.flatMap(r=>bookingSegments(r.f.booking||{}).map(x=>x.a))),yearStart].sort()[0];
+ const actions=[['今天',today,today],['本月',monthStart,today],['上月',lastStart,lastEnd],['今年',yearStart,today],['去年',previousYearDate(yearStart),previousYearDate(today.slice(0,4)+'-12-31')],['全部',earliest(),today]];
+ let oldest='';
+ function monthOptions(first){
+  const options=[['','自訂／跨月區間']];
+  for(let t=new Date(monthStart+'T00:00:00Z');t.toISOString().slice(0,10)>=first;t.setUTCMonth(t.getUTCMonth()-1)){
+   const k=t.toISOString().slice(0,7);options.push([k,k.slice(0,4)+' 年 '+Number(k.slice(5))+' 月']);
+  }return options;
+ }
+ const firstMonth=()=>[actions[5][1],previousYearDate(yearStart)].sort()[0].slice(0,7)+'-01';
+ oldest=firstMonth();
+ const monthSelect=profileSelect(filters,'快速選月份',monthOptions(oldest),monthStart.slice(0,7));
+ function refreshRangeBounds(){
+  actions[5][1]=earliest();const first=firstMonth();
+  if(oldest===first)return;oldest=first;monthSelect.replaceChildren();
+  for(const [v,label] of monthOptions(oldest)){const option=crmEl('option',label);option.value=v;monthSelect.append(option);}
+ }
  monthSelect.className='income-month-select';
  const rangeBox=crmEl('div','','income-range-control'),rangeLabel=crmEl('small','自訂區間','muted');
- const rangeButton=button('',()=>{if(!calendar.hidden){closeCalendar();return;}anchor='';calendarMonth=to.slice(0,7)+'-01';calendar.hidden=false;rangeButton.setAttribute('aria-expanded','true');paintCalendar();},'income-range-button');
+ const rangeButton=button('',()=>{if(!calendar.hidden){closeCalendar();return;}anchor='';calendarMonth=to.slice(0,7)+'-01';calendar.hidden=false;rangeButton.setAttribute('aria-expanded','true');paintCalendar();updateBack();},'income-range-button');
  rangeButton.setAttribute('aria-expanded','false');rangeBox.append(rangeLabel,rangeButton);filters.append(rangeBox);
  const calendar=crmEl('section','','quick-calendar-panel income-range-calendar');calendar.hidden=true;
- function closeCalendar(){anchor='';calendar.hidden=true;rangeButton.setAttribute('aria-expanded','false');const m=incomeMonthBounds(from.slice(0,7),today);monthSelect.value=m&&from===m.a&&to===m.b?from.slice(0,7):'';}
- function choose(a,b){from=a;to=b;closeCalendar();draw();}
+ function closeCalendar(){anchor='';calendar.hidden=true;rangeButton.setAttribute('aria-expanded','false');const m=incomeMonthBounds(from.slice(0,7),today);monthSelect.value=m&&from===m.a&&to===m.b?from.slice(0,7):'';updateBack();}
+ function choose(a,b){if(a!==from||b!==to)remember();from=a;to=b;closeCalendar();draw();}
  function paintCalendar(){
   const dt=new Date(calendarMonth+'T00:00:00Z'),nav=crmEl('div','','quick-calendar-nav'),year=dt.getUTCFullYear(),month=dt.getUTCMonth();
   const move=delta=>{const t=new Date(dt);t.setUTCMonth(month+delta);calendarMonth=t.toISOString().slice(0,10);paintCalendar();};
@@ -2040,13 +2118,13 @@ function incomeReviewDialog(){
   single.disabled=!anchor;foot.append(hint,single,button('取消',closeCalendar));calendar.replaceChildren(nav,grid,foot);
  }
  monthSelect.onchange=()=>{const m=incomeMonthBounds(monthSelect.value,today);if(m)choose(m.a,m.b);else if(calendar.hidden)rangeButton.click();};
- for(const [label,a,b] of actions)presets.append(button(label,()=>choose(a,b)));
+ for(const action of actions)presets.append(button(action[0],()=>choose(action[1],action[2])));
  const output=crmEl('div','','income-results');
  const familyData=()=>records.map(r=>({id:r.id,f:r.f,rs:bookingSegments(r.f.booking||{}),recorded:readLineReservations(r.f)}));
  const fmt=date=>date.replace(/-/g,'/'),row=(label,value)=>{const el=crmEl('div','','income-stat');el.append(crmEl('small',label),crmEl('strong',value));return el;};
- const go=id=>{if(photoBusy)return toast('請等待照片保存完成');dlg.close();openRecord(id);};
- const views=crmEl('div','','income-trend-switch income-view-switch'),viewButtons=[['服務日營收','service'],['週期認列','period']].map(([label,mode])=>button(label,()=>{revenueMode=mode;draw();},'income-trend-tab'));views.append(...viewButtons);
- body.append(button('歷史收入補登／匯入',()=>{dlg.close();pastIncomeDialog();},'income-entry'),views,presets,filters,calendar,output);
+ const go=id=>{if(!records.some(r=>r.id===id))return toast('找不到家庭');return navEnterPage('family',()=>openRecord(id));};
+ const views=crmEl('div','','income-trend-switch income-view-switch'),viewButtons=[['服務日營收','service'],['週期認列','period']].map(([label,mode])=>button(label,()=>{if(revenueMode!==mode){remember();revenueMode=mode;draw();}},'income-trend-tab'));views.append(...viewButtons);
+ body.append(backButton,button('歷史收入補登／匯入',()=>pastIncomeDialog('','',()=>navRefresh(dlg,draw)),'income-entry'),views,presets,filters,calendar,output);
  const serviceAmount=x=>x.knownEntries?money(x.total):x.pendingEntries||x.issues?.length?'待確認':money(0);
  const serviceNotice=x=>[x.estimatedEntries?'含分攤估算 '+money(x.estimatedAmount):'',x.pendingTrips?'金額待確認 '+x.pendingTrips+' 趟':'',x.unknownTrips?'另有 '+x.unknownTrips+' 筆趟次待確認':'',x.overlaps?'另有 '+x.overlaps+' 筆重疊預約未重複計入':''].filter(Boolean).join('｜');
  function serviceTable(items,isMonth=false){
@@ -2094,7 +2172,7 @@ function incomeReviewDialog(){
  }
 
  function draw(){
-  output.replaceChildren();rangeButton.textContent=fmt(from)+'～'+fmt(to);const mb=incomeMonthBounds(from.slice(0,7),today);monthSelect.value=mb&&from===mb.a&&to===mb.b?from.slice(0,7):'';for(let i=0;i<actions.length;i++){const active=from===actions[i][1]&&to===actions[i][2];presets.children[i].classList.toggle('active',active);presets.children[i].setAttribute('aria-pressed',String(active));}
+  refreshRangeBounds();updateBack();output.replaceChildren();rangeButton.textContent=fmt(from)+'～'+fmt(to);const mb=incomeMonthBounds(from.slice(0,7),today);monthSelect.value=mb&&from===mb.a&&to===mb.b?from.slice(0,7):'';for(let i=0;i<actions.length;i++){const active=from===actions[i][1]&&to===actions[i][2];presets.children[i].classList.toggle('active',active);presets.children[i].setAttribute('aria-pressed',String(active));}
   viewButtons.forEach((b,i)=>{const active=(i===0?'service':'period')===revenueMode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   if(!validServiceDate(from)||!validServiceDate(to)||from>to||to>today){output.append(crmEl('p','請選擇有效日期，結束日期不可晚於今天。','issue'));return;}
   if(revenueMode==='service'){drawService();return;}
@@ -2108,7 +2186,7 @@ function incomeReviewDialog(){
   const stats=crmEl('div','','income-stats');stats.append(row('已認列家庭',data.ranking.length+' 戶'),row('已結束週期',data.cycles+' 期'),row('已認列趟次',data.trips+' 趟'),row('平均每趟',data.trips?money(Math.round(data.total/data.trips)):'—'));output.append(stats);
   const trend=crmEl('section','','income-section');trend.append(heading('營運趨勢'));
   const switcher=crmEl('div','','income-trend-switch'),incomeOnly=crmEl('div','','income-only-plot'),combo=incomeComboPlot(data.monthly);
-  const tabs=[['三項疊圖','combined'],['單看收入','income']].map(([label,mode])=>button(label,()=>{trendMode=mode;paintTrend();},'income-trend-tab'));
+  const tabs=[['三項疊圖','combined'],['單看收入','income']].map(([label,mode])=>button(label,()=>{if(trendMode!==mode){remember();trendMode=mode;paintTrend();updateBack();}},'income-trend-tab'));
   function paintTrend(){combo.hidden=trendMode!=='combined';incomeOnly.hidden=trendMode!=='income';tabs.forEach((b,i)=>{const active=(i===0?'combined':'income')===trendMode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});}
   switcher.append(...tabs);trend.append(switcher,combo,incomeOnly);paintTrend();
   const max=Math.max(1,...data.bins.map(x=>x.total));
@@ -2134,7 +2212,7 @@ function incomeReviewDialog(){
   output.append(ranking);
   if(data.pending.length||data.issues.length){
    const missing=section('待確認與資料核對（'+data.pending.length+' 期'+(data.issues.length?'・'+data.issues.length+' 戶':'')+'）',false);missing.e.className='income-section';missing.body.append(crmEl('p','未計入收入：'+data.pending.reduce((n,e)=>n+e.trips,0)+' 趟待補金額或核對；可保留已知日期與趟次，金額不自行推算。','muted'));
-   for(const e of data.pending)missing.body.append(button(e.name+'｜'+fmt(e.a)+'～'+fmt(e.b)+'｜'+e.reason,()=>{if(e.history){dlg.close();pastIncomeDialog(e.id,e.historyId);}else go(e.id);},'income-pending'));
+   for(const e of data.pending)missing.body.append(button(e.name+'｜'+fmt(e.a)+'～'+fmt(e.b)+'｜'+e.reason,()=>{if(e.history){pastIncomeDialog(e.id,e.historyId,()=>navRefresh(dlg,draw));}else go(e.id);},'income-pending'));
    for(const e of data.issues)missing.body.append(button(e.name+'｜'+e.reason,()=>go(e.id),'income-pending'));
    output.append(missing.e);
   }
@@ -2142,8 +2220,8 @@ function incomeReviewDialog(){
  }
  draw();dlg.showModal();
 }
-function pastIncomeDialog(initialId='',editId=''){
- const body=crmEl('div','','income-review'),dlg=crmDialog('歷史收入補登',body);dlg.classList.add('income-dialog');
+function pastIncomeDialog(initialId='',editId='',onReturn=null){
+ const body=crmEl('div','','income-review'),dlg=crmDialog('歷史收入補登',body);dlg.classList.add('income-dialog');if(onReturn)dlg.addEventListener('close',onReturn);
  const today=taipeiDate(),options=records.filter(r=>r.f.name.trim()).sort((a,b)=>a.f.name.localeCompare(b.f.name,'zh-Hant')),family=profileSelect(body,'家庭',[['','請選家庭'],...options.map(r=>[r.id,r.f.name+(r.f.archived?'（已封存）':'')])],initialId);
  const saved=crmEl('div','','income-section'),sources=crmEl('div'),editor=crmEl('div','','income-section');
  let id='',dateRows=[],provenance='',busy=false;
@@ -2164,7 +2242,7 @@ function pastIncomeDialog(initialId='',editId=''){
   }catch(e){toast(e.message);}finally{busy=false;confirm.disabled=false;}
  },'primary');
  editor.append(info,confirm);
- const file=crmEl('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.onchange=async()=>{if(file.files[0]){try{const packet=JSON.parse(await file.files[0].text());dlg.close();pastIncomeImportDialog(packet);}catch(e){toast(e.message);}}};
+ const file=crmEl('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.onchange=async()=>{if(file.files[0]){try{const packet=JSON.parse(await file.files[0].text());pastIncomeImportDialog(packet,()=>navRefresh(dlg,()=>{const draft={id,days:structuredClone(dateRows),total:amount.value,note:note.value,source:provenance,start:start.value,end:end.value,trips:trips.value};load();id=draft.id;dateRows=draft.days;amount.value=draft.total;note.value=draft.note;provenance=draft.source;start.value=draft.start;end.value=draft.end;trips.value=draft.trips;drawDates();}));}catch(e){toast(e.message);}}};
  body.prepend(button('匯入歷史整理檔',()=>file.click(),'primary'),file);body.append(saved,sources,editor);
  function drawDates(){summary.replaceChildren();let groups=[];for(const d of dateRows){const prev=groups.at(-1);if(prev&&prev.trips===d.trips&&days(prev.b,d.date)===2)prev.b=d.date;else groups.push({a:d.date,b:d.date,trips:d.trips});}
   for(const g of groups){const r=crmEl('div','','row');r.append(crmEl('small',g.a+(g.a===g.b?'':'～'+g.b)+'｜每日 '+g.trips+' 趟'),button('移除',()=>{dateRows=dateRows.filter(d=>d.date<g.a||d.date>g.b);drawDates();},'clear'));summary.append(r);}
@@ -2184,7 +2262,7 @@ function pastIncomeDialog(initialId='',editId=''){
  }
  family.onchange=()=>load();load(editId);dlg.showModal();
 }
-function pastIncomeImportDialog(packet){
+function pastIncomeImportDialog(packet,onImported=null){
  const body=crmEl('div','','income-review'),dlg=crmDialog('歷史收入增量匯入',body);dlg.classList.add('income-dialog');
  const today=taipeiDate(),data=()=>records.map(r=>({id:r.id,f:r.f,rs:bookingSegments(r.f.booking||{})}));
  let rows;try{rows=planPastIncomeImport(packet,data(),today);}catch(e){return toast(e.message);}
@@ -2199,7 +2277,7 @@ function pastIncomeImportDialog(packet){
    const by=new Map();for(const x of selected){const a=by.get(x.familyId)||[];a.push(x);by.set(x.familyId,a);}
    const pairs=[];for(const [id,items] of by){const r=records.find(x=>x.id===id);if(!r||pending.get(id)||failures.has(id)||blocked.has(id))throw Error('家庭保存／同步需先處理');const previous=structuredClone(r),next=structuredClone(r);for(const x of items)savePastIncome(next.f,bookingSegments(next.f.booking),x.item,today);next.f.updatedAt=new Date().toISOString();next.rev++;pairs.push({previous,next,r});}
    if(!await db.replaceBatchUnchanged(pairs))throw Error('資料已在其他視窗變動；未寫入任何紀錄');
-   for(const {r,next} of pairs)Object.assign(r,next);pdf=null;undo=[];dlg.close();render();toast('已保存 '+selected.length+' 筆歷史紀錄');
+   for(const {r,next} of pairs)Object.assign(r,next);pdf=null;undo=[];dlg.close();render();onImported?.();toast('已保存 '+selected.length+' 筆歷史紀錄');
   }catch(e){toast(e.message);}finally{busy=false;importingLegacy=false;schedule();apply.disabled=false;}
  },'primary');
  const draw=()=>{const picked=checks.filter(([,c])=>c.checked&&!c.disabled).map(([r])=>r.item);summary.textContent='選取 '+picked.length+' 筆｜已知金額 '+money(picked.reduce((n,x)=>n+(x.total??0),0))+'｜'+picked.filter(x=>x.total===null).length+' 筆金額待補';apply.disabled=busy||!picked.length;};for(const [,c] of checks)c.onchange=draw;
