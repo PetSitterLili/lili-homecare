@@ -611,3 +611,19 @@ header{background:#F2E9E1;border-bottom-color:#E5DED2;gap:10px}
 
 .route-map-source{font-size:10px;color:var(--muted,#79746a);text-decoration:underline;text-underline-offset:2px}
 .route-map-zoom{font-size:11px;padding:5px 9px;min-height:28px}
+
+/* Service-date view is separate from the original completed-cycle report. */
+.income-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+.income-presets button.active{background:#E5E0EC;color:#584A71;border-color:#B3A5C5;font-weight:700}
+.income-view-switch .income-trend-tab.active{background:#E5E0EC;color:#584A71;border-color:#B3A5C5}
+.income-range-calendar .booking-calendar button.income-calendar-today{background:#79698D!important;color:#fff!important;border:1px solid #79698D!important;font-weight:700}
+.income-range-calendar .booking-calendar button.income-calendar-today.booking-selected{box-shadow:inset 0 0 0 2px #FFFDF9}
+.income-service-hero{background:#ECE8F0;color:#544A66}
+.income-service-notice{color:#655473;font-weight:600;overflow-wrap:anywhere}
+.income-service-date{font:inherit;color:inherit;min-width:0;min-height:32px;padding:4px 3px;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
+.income-service-family{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;border-bottom:1px solid #E5DED2;padding:5px 0 9px}
+.income-service-family:last-child{border-bottom:0}
+.income-service-family>div{min-width:0;display:grid;gap:3px}
+.income-service-family-name{padding:0;border:0;background:transparent;min-height:30px;text-align:left;white-space:normal;overflow-wrap:anywhere;font-weight:600}
+.income-service-family-amount{text-align:right;align-content:start;font-variant-numeric:tabular-nums}
+.income-service-family-amount strong{overflow-wrap:anywhere}

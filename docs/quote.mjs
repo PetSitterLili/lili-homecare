@@ -336,7 +336,12 @@ const cycleIdentity=c=>JSON.stringify(c.segments);
 const cycleTrips=c=>c.segments.reduce((n,s)=>n+days(s.a,s.b)*s.visits.length,0);
 const cycleServiceSpans=c=>c.segments.map(s=>({a:s.a,b:s.b,trips:s.visits.length}));
 export function historicalBookingReview(f,rs,today){
- const cycles=collectionCycles(rs),past=cycles.filter(c=>c.b<today),status=new Map(),entries=[],pending=[];
+ return bookingQuoteReview(f,rs,c=>c.b<today);
+}
+// A separate service-date view can resolve prices for open cycles without
+// changing the historical recognition cutoff or persisting any new state.
+function bookingQuoteReview(f,rs,eligible){
+ const cycles=collectionCycles(rs),past=cycles.filter(eligible),status=new Map(),entries=[],pending=[];
  if(!past.length)return {cycles,status,entries,pending};
  const b=f.booking||{},candidates=[];
  for(const raw of [...(Array.isArray(b.quoteHistory)?b.quoteHistory:[]),b.quote,...(Array.isArray(b.cycleQuotes)?b.cycleQuotes:[])]){
@@ -364,7 +369,7 @@ export function historicalBookingReview(f,rs,today){
    // An indivisible whole-booking discount/add-on is recognized once, only when
    // every original cycle survives unchanged, has ended, and uses the same quote.
    const group=candidate.original.map(x=>byKey.get(cycleIdentity(x)));
-   if(group.length>1&&group.every(x=>x&&x.b<today&&selected.get(cycleIdentity(x))===candidate&&!status.has(cycleIdentity(x)))){add(group,candidate.q);continue;}
+   if(group.length>1&&group.every(x=>x&&eligible(x)&&selected.get(cycleIdentity(x))===candidate&&!status.has(cycleIdentity(x)))){add(group,candidate.q);continue;}
   }
   const reason=candidate?'合併報價尚無法分配，請核對本期金額':'尚無相符的確認報價';
   pending.push({a:c.a,b:c.b,trips:cycleTrips(c),reason,serviceSpans:cycleServiceSpans(c)});status.set(key,{reason});
@@ -429,6 +434,115 @@ export function revenueReview(families,from,to,today){
  if(dayCount<=31){for(let t=Date.parse(from);t<=Date.parse(to);t+=86400000){const k=bucket({b:new Date(t).toISOString().slice(0,10)});if(!bins.has(k))bins.set(k,0);}}
  else if(dayCount<=732){for(let t=new Date(from.slice(0,7)+'-01T00:00:00Z');t.toISOString().slice(0,10)<=to;t.setUTCMonth(t.getUTCMonth()+1)){const k=t.toISOString().slice(0,7);if(!bins.has(k))bins.set(k,0);}}
  return {current,prior,total:sum(current),priorTotal:sum(prior),trips:current.reduce((n,e)=>n+e.trips,0),cycles:current.reduce((n,e)=>n+e.cycles,0),ranking,pending:pending.filter(e=>e.b>=from&&e.b<=to),issues,monthly:monthlyServiceReview(entries,pending,from,to),bins:[...bins].sort(([a],[b])=>a.localeCompare(b)).map(([date,total])=>({date,total}))};
+}
+
+// Service-date revenue: confirmed booking prices, not receipts or attendance.
+// Whole-quote adjustments are apportioned by gross charged value, with an
+// integer cumulative rounding rule so all days add back to the confirmed total.
+// Historical totals with no unit prices use trip-count allocation, labeled estimated.
+const dayBefore=date=>new Date(Date.parse(date)-86400000).toISOString().slice(0,10);
+function eachServiceDate(a,b,from,to,fn){
+ const start=a>from?a:from,end=b<to?b:to;
+ for(let t=Date.parse(start);t<=Date.parse(end);t+=86400000)fn(new Date(t).toISOString().slice(0,10));
+}
+function apportioned(total,before,through,weight){
+ if(![total,before,through,weight].every(Number.isSafeInteger)||total<0||before<0||through<before||weight<through||weight<=0)return null;
+ const w=BigInt(weight),round=n=>Number((2n*BigInt(total)*BigInt(n)+w)/(2n*w));
+ return round(through)-round(before);
+}
+function dailyQuoteAmount(entry,segments,date){
+ const q=entry.quote,units=new Map(q.rows.map(r=>[r.k,r.unit]));
+ const grossUntil=limit=>segments.reduce((sum,s)=>{
+  if(s.a>limit)return sum;
+  const end=s.b<limit?s.b:limit;
+  const unitsTotal=s.visits.reduce((n,v)=>n+units.get(v.service+'|'+v.minutes),0);
+  let gross=unitsTotal*days(s.a,end);
+  if(!q.exclude)for(const h of q.holidays){
+   const a=s.a>h.a?s.a:h.a,b=end<h.b?end:h.b;
+   if(a<=b)gross+=days(a,b)*s.visits.length*h.fee;
+  }
+  return sum+gross;
+ },0);
+ const tripsUntil=limit=>segments.reduce((sum,s)=>sum+(s.a>limit?0:days(s.a,s.b<limit?s.b:limit)*s.visits.length),0);
+ const prev=dayBefore(date),base=q.total-(q.adjust??0),before=grossUntil(prev),through=grossUntil(date);
+ if(![base,before,through].every(Number.isSafeInteger)||base<0||before<0||through<before||through>base)return {amount:null,estimated:false,reason:'報價分配需核對'};
+ if(!q.adjust)return {amount:through-before,estimated:false,reason:''};
+ const weight=base||entry.trips,a=base?before:tripsUntil(prev),b=base?through:tripsUntil(date);
+ const amount=apportioned(q.total,a,b,weight);
+ return {amount,estimated:amount!==null&&!(a===0&&b===weight)&&q.total!==0,reason:amount===null?'報價分配需核對':''};
+}
+function serviceAggregate(rows){
+ const known=rows.filter(r=>r.amount!==null),pending=rows.filter(r=>r.amount===null),estimated=known.filter(r=>r.estimated);
+ return {total:known.reduce((n,r)=>n+r.amount,0),knownEntries:known.length,estimatedAmount:estimated.reduce((n,r)=>n+r.amount,0),estimatedEntries:estimated.length,families:new Set(rows.map(r=>r.id)).size,trips:rows.reduce((n,r)=>n+(r.trips??0),0),pendingTrips:pending.reduce((n,r)=>n+(r.trips??0),0),pendingEntries:pending.length,unknownTrips:rows.filter(r=>r.trips===null).length,overlaps:rows.filter(r=>r.overlap).length};
+}
+export function serviceRevenueReview(families,from,to,today){
+ if(!exactDate(from)||!exactDate(to)||!exactDate(today)||from>to||to>today)throw Error('服務日期區間無效');
+ const rows=[],issues=[];
+ for(const {id,f,rs,recorded=[]} of families){
+  const name=f.name?.trim()||'未命名家庭',meta={id,name,archived:!!f.archived},byDay=new Map();
+  const put=(date,row)=>byDay.set(date,{...meta,date,...row});
+  const issue=reason=>issues.push({...meta,reason});
+  const inRange=d=>d>=from&&d<=to;
+  try{
+   if(rs.some(s=>!exactDate(s.a)||!exactDate(s.b))||(Array.isArray(f.booking?.segments)&&f.booking.segments.length!==rs.length))throw Error('部分正式預約格式需核對');
+   // Resolve open and closed quotes using the same exact-cycle and latest-quote
+   // checks as the existing period recognition logic.
+   const h=bookingQuoteReview(f,rs,()=>true),groupSegments=new Map();
+   for(const cycle of h.cycles){
+    const e=historicalCycleStatus(h,cycle)?.entry;
+    if(e){if(!groupSegments.has(e))groupSegments.set(e,[]);groupSegments.get(e).push(...cycle.segments);}
+   }
+   for(const c of h.cycles){
+    const status=historicalCycleStatus(h,c),entry=status?.entry;
+    for(const s of c.segments)eachServiceDate(s.a,s.b,from,to,date=>{
+     const value=entry?dailyQuoteAmount(entry,groupSegments.get(entry),date):{amount:null,estimated:false,reason:status?.reason||'尚無相符的確認報價'};
+     put(date,{trips:s.visits.length,source:'formal',...value});
+    });
+   }
+   for(const item of pastIncomeRecords(f)){
+    if(!item.days.some(d=>inRange(d.date)))continue;
+    const d=pastIncomeDecision(f,rs,item,today,h);
+    if(!d.ok){if(d.reason!=='已有確認正式報價，避免重複計入')issue(d.reason);continue;}
+    const weight=historyTrips(item);let before=0;
+    for(const day of item.days){
+     const through=before+day.trips;
+     if(inRange(day.date)){
+      const existing=byDay.get(day.date);
+      if(!existing||existing.amount===null&&item.total!==null){
+       const amount=item.total===null?null:apportioned(item.total,before,through,weight);
+       put(day.date,{trips:day.trips,amount,estimated:amount!==null&&item.total!==0&&item.days.length>1,reason:amount===null?'歷史金額待補':'',source:'history'});
+      }
+     }
+     before=through;
+    }
+   }
+  }catch(e){issue(e.message||'預約日期或資料需核對');}
+  // Confirmed but not yet adopted LINE/manual reservations are visible as
+  // unpriced work. Adopted records already live in formal segments.
+  const extra=new Map();
+  for(const r of recorded.filter(r=>r.state==='confirmed'))for(const d of r.days||[])if(inRange(d.date)){
+   if(!extra.has(d.date))extra.set(d.date,[]);extra.get(d.date).push(d);
+  }
+  for(const [date,items] of extra){
+   const existing=byDay.get(date);
+   if(existing){existing.overlap=true;continue;}
+   const ambiguous=items.length!==1;
+   put(date,{trips:!ambiguous&&Array.isArray(items[0].visits)?items[0].visits.length:null,amount:null,estimated:false,reason:ambiguous?'重疊預約待核對':'已記錄預約，待確認正式報價',source:'recorded',overlap:ambiguous});
+  }
+  rows.push(...byDay.values());
+ }
+ rows.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'zh-Hant')||String(a.id).localeCompare(String(b.id)));
+ const dailyMap=new Map(),monthlyMap=new Map();
+ for(const row of rows){
+  const month=row.date.slice(0,7);
+  if(!dailyMap.has(row.date))dailyMap.set(row.date,[]);
+  if(!monthlyMap.has(month))monthlyMap.set(month,[]);
+  dailyMap.get(row.date).push(row);monthlyMap.get(month).push(row);
+ }
+ if(days(from,to)<=31)eachServiceDate(from,to,from,to,date=>{if(!dailyMap.has(date))dailyMap.set(date,[]);});
+ if(days(from,to)<=732)for(let t=new Date(from.slice(0,7)+'-01T00:00:00Z');t.toISOString().slice(0,10)<=to;t.setUTCMonth(t.getUTCMonth()+1)){const month=t.toISOString().slice(0,7);if(!monthlyMap.has(month))monthlyMap.set(month,[]);}
+ const group=map=>[...map].sort(([a],[b])=>a.localeCompare(b)).map(([date,list])=>({date,...serviceAggregate(list)}));
+ return {...serviceAggregate(rows),rows,days:group(dailyMap),monthly:group(monthlyMap),issues};
 }
 
 // Past-income records deliberately omit arrival times, plans and current rates.
