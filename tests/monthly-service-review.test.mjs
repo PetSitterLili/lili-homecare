@@ -30,3 +30,5 @@ test('months handle leap year and current month cap, reject invalid/future',()=>
  assert.deepEqual(incomeMonthBounds('2026-12',today),{a:'2026-12-01',b:'2026-12-22'});
  assert.equal(incomeMonthBounds('2027-01',today),null);assert.equal(incomeMonthBounds('2026-13',today),null);assert.equal(incomeMonthBounds('2026-2',today),null);
 });
+
+test('full month option includes future and leap-year months while preserving legacy as-of-today bounds',()=>{assert.deepEqual(incomeMonthBounds('2026-12','2026-12-22',true),{a:'2026-12-01',b:'2026-12-31'});assert.deepEqual(incomeMonthBounds('2028-02','2026-12-22',true),{a:'2028-02-01',b:'2028-02-29'});assert.equal(incomeMonthBounds('2027-13','2026-12-22',true),null);});

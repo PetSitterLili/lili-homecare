@@ -1,16 +1,16 @@
-import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.142';
-import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.142';
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.142';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.142';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.142';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.142';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.142';
+import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.143';
+import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.143';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.143';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.143';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.143';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.143';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.143';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.142';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.142';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.142';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.142';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.142';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.143';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.143';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.143';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.143';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.143';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -2077,38 +2077,43 @@ function incomeReviewDialog(){
  }
  navLayer(dlg,localBack);
  dlg.addEventListener('crm-nav-resume',()=>navRefresh(dlg,draw));
- const earliest=()=>[...(records.flatMap(r=>pastIncomeRecords(r.f).map(x=>x.days[0].date))),...(records.flatMap(r=>bookingSegments(r.f.booking||{}).map(x=>x.a))),yearStart].sort()[0];
- const actions=[['今天',today,today],['本月',monthStart,today],['上月',lastStart,lastEnd],['今年',yearStart,today],['去年',previousYearDate(yearStart),previousYearDate(today.slice(0,4)+'-12-31')],['全部',earliest(),today]];
- let oldest='';
- function monthOptions(first){
+ const earliest=()=>[...(records.flatMap(r=>pastIncomeRecords(r.f).map(x=>x.days[0].date))),...(records.flatMap(r=>bookingSegments(r.f.booking||{}).map(x=>x.a))),...(records.flatMap(r=>readLineReservations(r.f).filter(x=>x.state==='confirmed').flatMap(x=>x.days.map(d=>d.date)))),yearStart].sort()[0];
+ const latest=()=>[today,...records.flatMap(r=>bookingSegments(r.f.booking||{}).map(x=>x.b)),...records.flatMap(r=>readLineReservations(r.f).filter(x=>x.state==='confirmed').flatMap(x=>x.days.map(d=>d.date)))].filter(validServiceDate).sort().at(-1);
+ const allAction=['全部',earliest(),latest()],fullMonth=incomeMonthBounds(monthStart.slice(0,7),today,true),nextMonth=new Date(Date.parse(fullMonth.b)+86400000).toISOString().slice(0,7),nextBounds=incomeMonthBounds(nextMonth,today,true);
+ const actions=[['今天',today,today],['本月',monthStart,today],['上月',lastStart,lastEnd],['今年',yearStart,today],['去年',previousYearDate(yearStart),previousYearDate(today.slice(0,4)+'-12-31')],allAction,['本月全月',fullMonth.a,fullMonth.b],['下月',nextBounds.a,nextBounds.b]];
+ let oldest='',newest='';
+ function monthOptions(first,last){
   const options=[['','自訂／跨月區間']];
-  for(let t=new Date(monthStart+'T00:00:00Z');t.toISOString().slice(0,10)>=first;t.setUTCMonth(t.getUTCMonth()-1)){
+  for(let t=new Date(last+'T00:00:00Z');t.toISOString().slice(0,10)>=first;t.setUTCMonth(t.getUTCMonth()-1)){
    const k=t.toISOString().slice(0,7);options.push([k,k.slice(0,4)+' 年 '+Number(k.slice(5))+' 月']);
+   if(k===first.slice(0,7))break;
   }return options;
  }
- const firstMonth=()=>[actions[5][1],previousYearDate(yearStart)].sort()[0].slice(0,7)+'-01';
- oldest=firstMonth();
- const monthSelect=profileSelect(filters,'快速選月份',monthOptions(oldest),monthStart.slice(0,7));
+ const firstMonth=()=>[allAction[1],previousYearDate(yearStart),from].sort()[0].slice(0,7)+'-01';
+ const horizon=new Date(monthStart+'T00:00:00Z');horizon.setUTCMonth(horizon.getUTCMonth()+12);
+ const lastMonth=()=>[allAction[2],horizon.toISOString().slice(0,10),to,calendarMonth].sort().at(-1).slice(0,7)+'-01';
+ oldest=firstMonth();newest=lastMonth();
+ const monthSelect=profileSelect(filters,'快速選月份',monthOptions(oldest,newest),'');
  function refreshRangeBounds(){
-  actions[5][1]=earliest();const first=firstMonth();
-  if(oldest===first)return;oldest=first;monthSelect.replaceChildren();
-  for(const [v,label] of monthOptions(oldest)){const option=crmEl('option',label);option.value=v;monthSelect.append(option);}
+  allAction[1]=earliest();allAction[2]=latest();const first=firstMonth(),last=lastMonth();
+  if(oldest===first&&newest===last)return;oldest=first;newest=last;monthSelect.replaceChildren();
+  for(const [v,label] of monthOptions(oldest,newest)){const option=crmEl('option',label);option.value=v;monthSelect.append(option);}
  }
  monthSelect.className='income-month-select';
  const rangeBox=crmEl('div','','income-range-control'),rangeLabel=crmEl('small','自訂區間','muted');
  const rangeButton=button('',()=>{if(!calendar.hidden){closeCalendar();return;}anchor='';calendarMonth=to.slice(0,7)+'-01';calendar.hidden=false;rangeButton.setAttribute('aria-expanded','true');paintCalendar();updateBack();},'income-range-button');
  rangeButton.setAttribute('aria-expanded','false');rangeBox.append(rangeLabel,rangeButton);filters.append(rangeBox);
  const calendar=crmEl('section','','quick-calendar-panel income-range-calendar');calendar.hidden=true;
- function closeCalendar(){anchor='';calendar.hidden=true;rangeButton.setAttribute('aria-expanded','false');const m=incomeMonthBounds(from.slice(0,7),today);monthSelect.value=m&&from===m.a&&to===m.b?from.slice(0,7):'';updateBack();}
+ function closeCalendar(){anchor='';calendar.hidden=true;rangeButton.setAttribute('aria-expanded','false');const m=incomeMonthBounds(from.slice(0,7),today,true);monthSelect.value=m&&from===m.a&&to===m.b?from.slice(0,7):'';updateBack();}
  function choose(a,b){if(a!==from||b!==to)remember();from=a;to=b;closeCalendar();draw();}
  function paintCalendar(){
   const dt=new Date(calendarMonth+'T00:00:00Z'),nav=crmEl('div','','quick-calendar-nav'),year=dt.getUTCFullYear(),month=dt.getUTCMonth();
   const move=delta=>{const t=new Date(dt);t.setUTCMonth(month+delta);calendarMonth=t.toISOString().slice(0,10);paintCalendar();};
-  const prev=button('‹',()=>move(-1)),next=button('›',()=>move(1));prev.setAttribute('aria-label','上個月');next.setAttribute('aria-label','下個月');prev.disabled=calendarMonth<=oldest;next.disabled=calendarMonth>=monthStart;
+  const prev=button('‹',()=>move(-1)),next=button('›',()=>move(1));prev.setAttribute('aria-label','上個月');next.setAttribute('aria-label','下個月');prev.disabled=calendarMonth<=oldest;next.disabled=calendarMonth==='9999-12-01';
   nav.append(prev,crmEl('strong',year+' 年 '+(month+1)+' 月'),next);
   const grid=crmEl('div','','booking-calendar');for(const d of ['日','一','二','三','四','五','六'])grid.append(crmEl('small',d));
   for(let i=0;i<dt.getUTCDay();i++)grid.append(crmEl('span'));
-  const bounds=incomeMonthBounds(calendarMonth.slice(0,7),today);
+  const bounds=incomeMonthBounds(calendarMonth.slice(0,7),today,true);
   for(let d=1;d<=Number(bounds.b.slice(8));d++){
    const iso=calendarMonth.slice(0,8)+String(d).padStart(2,'0'),selected=anchor?iso===anchor:iso>=from&&iso<=to;
    const cell=button(String(d),()=>{if(!anchor){anchor=iso;paintCalendar();}else{const pair=[anchor,iso].sort();choose(pair[0],pair[1]);}},selected?'booking-selected':'');
@@ -2117,7 +2122,7 @@ function incomeReviewDialog(){
   const foot=crmEl('div','','quick-calendar-foot'),hint=crmEl('small',anchor?'已選 '+anchor.replace(/-/g,'/')+'，再點結束日。':'先點開始日期，再點結束日期。','muted'),single=button('單日查詢',()=>choose(anchor,anchor));
   single.disabled=!anchor;foot.append(hint,single,button('取消',closeCalendar));calendar.replaceChildren(nav,grid,foot);
  }
- monthSelect.onchange=()=>{const m=incomeMonthBounds(monthSelect.value,today);if(m)choose(m.a,m.b);else if(calendar.hidden)rangeButton.click();};
+ monthSelect.onchange=()=>{const m=incomeMonthBounds(monthSelect.value,today,true);if(m)choose(m.a,m.b);else if(calendar.hidden)rangeButton.click();};
  for(const action of actions)presets.append(button(action[0],()=>choose(action[1],action[2])));
  const output=crmEl('div','','income-results');
  const familyData=()=>records.map(r=>({id:r.id,f:r.f,rs:bookingSegments(r.f.booking||{}),recorded:readLineReservations(r.f)}));
@@ -2133,7 +2138,7 @@ function incomeReviewDialog(){
   const tbody=crmEl('tbody');for(const item of items){
    const line=crmEl('tr'),date=crmEl('th');date.scope='row';
    if(isMonth)date.textContent=item.date;else{const pick=button((from.slice(0,4)!==to.slice(0,4)?item.date.slice(2):item.date.slice(5)).replace(/-/g,'/'),()=>choose(item.date,item.date),'income-service-date');pick.setAttribute('aria-label','查詢 '+item.date+' 當日營收');date.append(pick);}
-   const amount=crmEl('td',serviceAmount(item));if(item.estimatedEntries)amount.append(crmEl('small','含分攤','muted'));if(item.pendingEntries&&item.knownEntries)amount.append(crmEl('small','另有待確認','muted'));
+   const amount=crmEl('td',serviceAmount(item));if(isMonth&&item.future.knownEntries&&item.date===today.slice(0,7)&&from<=today)amount.append(crmEl('small','含預計 '+money(item.future.total),'muted'));else if((isMonth?item.date>today.slice(0,7)||item.date===today.slice(0,7)&&from>today:item.date>today))amount.append(crmEl('small','預計','muted'));if(item.estimatedEntries)amount.append(crmEl('small','含分攤','muted'));if(item.pendingEntries&&item.knownEntries)amount.append(crmEl('small','另有待確認','muted'));
    const trips=crmEl('td',item.trips+' 趟'+(item.unknownTrips?' + ?':''));if(item.pendingTrips)trips.append(crmEl('small','待金額 '+item.pendingTrips+' 趟','muted'));
    line.append(date,amount,crmEl('td',item.families+' 戶'),trips);tbody.append(line);
   }table.append(tbody);return table;
@@ -2141,11 +2146,14 @@ function incomeReviewDialog(){
  function drawService(){
   const data=serviceRevenueReview(familyData(),from,to,today),single=from===to;
   const hero=crmEl('div','','income-hero income-service-hero');
-  const label=(single?(from===today?'今日營收':'當日營收'):'區間服務日營收')+(data.pendingEntries||data.issues.length?'（已知小計）':'');
+  const label=(single?(from===today?'今日營收':from>today?'預計當日營收':'當日營收'):from>today?'區間預計營收':to>today?'區間服務日營收（含預計）':'區間服務日營收')+(data.pendingEntries||data.issues.length?'（已知小計）':'');
   hero.append(crmEl('small',label),crmEl('strong',serviceAmount(data),'income-big'),crmEl('small',single?fmt(from):fmt(from)+'～'+fmt(to)));
   const notice=serviceNotice(data);if(notice)hero.append(crmEl('small',notice,'income-service-notice'));
-  hero.append(crmEl('small','按服務日期加總已確認報價，不等週期結束；尚未到服務日的款項不列入。服務日含已排預約、非實際出勤或收款證明；未扣成本，不等於可支用餘額。','muted'));
-  if(to===today)hero.append(crmEl('small','包含今天尚未執行的已排趟次。','muted'));
+  if(from<=today&&to>today){
+   const split=crmEl('div','','income-stats');split.append(row('截至今天的已排服務',serviceAmount(data.elapsed)),row('未來已排服務（預計）',serviceAmount(data.future)));hero.append(split);
+  }
+  hero.append(crmEl('small','按選取的服務日期加總已確認報價，不等週期結束。未來為已排服務的預計營收，非實際出勤或收款證明；未扣成本，不等於可支用餘額。','muted'));
+  if(from<=today&&to>=today)hero.append(crmEl('small','包含今天尚未執行的已排趟次。','muted'));
   output.append(hero);
   const stats=crmEl('div','','income-stats');stats.append(row('服務家庭',data.families+' 戶'),row('已知趟次',data.trips+' 趟'+(data.unknownTrips?' + 待確認':'')));output.append(stats);
   if(single){
@@ -2172,11 +2180,11 @@ function incomeReviewDialog(){
  }
 
  function draw(){
-  refreshRangeBounds();updateBack();output.replaceChildren();rangeButton.textContent=fmt(from)+'～'+fmt(to);const mb=incomeMonthBounds(from.slice(0,7),today);monthSelect.value=mb&&from===mb.a&&to===mb.b?from.slice(0,7):'';for(let i=0;i<actions.length;i++){const active=from===actions[i][1]&&to===actions[i][2];presets.children[i].classList.toggle('active',active);presets.children[i].setAttribute('aria-pressed',String(active));}
+  refreshRangeBounds();updateBack();output.replaceChildren();rangeButton.textContent=fmt(from)+'～'+fmt(to);const mb=incomeMonthBounds(from.slice(0,7),today,true);monthSelect.value=mb&&from===mb.a&&to===mb.b?from.slice(0,7):'';for(let i=0;i<actions.length;i++){const active=from===actions[i][1]&&to===actions[i][2];presets.children[i].classList.toggle('active',active);presets.children[i].setAttribute('aria-pressed',String(active));}
   viewButtons.forEach((b,i)=>{const active=(i===0?'service':'period')===revenueMode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
-  if(!validServiceDate(from)||!validServiceDate(to)||from>to||to>today){output.append(crmEl('p','請選擇有效日期，結束日期不可晚於今天。','issue'));return;}
+  if(!validServiceDate(from)||!validServiceDate(to)||from>to){output.append(crmEl('p','請選擇有效的開始和結束日期。','issue'));return;}
   if(revenueMode==='service'){drawService();return;}
-  output.append(crmEl('small','以已結束週期的結束日及確認報價認列收入，不另勾收款。實際入帳仍以你的 Google 日曆紀錄為準。','muted'));
+  output.append(crmEl('small','以已結束週期的結束日及確認報價認列收入，不另勾收款。未來服務請切換至服務日營收查詢。實際入帳仍以你的 Google 日曆紀錄為準。','muted'));
   const data=revenueReview(familyData(),from,to,today),hero=crmEl('div','','income-hero');
   hero.append(crmEl('small','區間已認列收入'),crmEl('strong',money(data.total),'income-big'),crmEl('small',fmt(from)+'～'+fmt(to)));
   const diff=data.total-data.priorTotal,comparison=crmEl('div','','income-comparison');

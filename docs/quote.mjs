@@ -401,11 +401,11 @@ export function previousYearDate(iso){
 }
 // Monthly visits use exact service dates, not the income recognition date.
  // Only ended, deduplicated formal/historical records feed this view, including unpriced records.
-export function incomeMonthBounds(month,today){
- if(!/^\d{4}-\d{2}$/.test(month)||!exactDate(month+'-01')||month+'-01'>today)return null;
+export function incomeMonthBounds(month,today,fullMonth=false){
+ if(!/^\d{4}-\d{2}$/.test(month)||!exactDate(month+'-01')||(!fullMonth&&month+'-01'>today))return null;
  const first=month+'-01',next=new Date(first+'T00:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);
  const last=new Date(next.getTime()-86400000).toISOString().slice(0,10);
- return {a:first,b:last<today?last:today};
+ return {a:first,b:fullMonth||last<today?last:today};
 }
 function monthlyServiceReview(entries,pending,from,to){
  const months=new Map(),monthFor=date=>{const key=date.slice(0,7);if(!months.has(key))months.set(key,{date:key,total:0,families:new Set(),trips:0,pendingTrips:0});return months.get(key);};
@@ -494,7 +494,7 @@ function serviceAggregate(rows){
  return {total:known.reduce((n,r)=>n+r.amount,0),knownEntries:known.length,estimatedAmount:estimated.reduce((n,r)=>n+r.amount,0),estimatedEntries:estimated.length,families:new Set(rows.map(r=>r.id)).size,trips:rows.reduce((n,r)=>n+(r.trips??0),0),pendingTrips:pending.reduce((n,r)=>n+(r.trips??0),0),pendingEntries:pending.length,unknownTrips:rows.filter(r=>r.trips===null).length,overlaps:rows.filter(r=>r.overlap).length};
 }
 export function serviceRevenueReview(families,from,to,today){
- if(!exactDate(from)||!exactDate(to)||!exactDate(today)||from>to||to>today)throw Error('服務日期區間無效');
+ if(!exactDate(from)||!exactDate(to)||!exactDate(today)||from>to)throw Error('服務日期區間無效');
  const rows=[],issues=[];
  for(const {id,f,rs,recorded=[]} of families){
   const name=f.name?.trim()||'未命名家庭',meta={id,name,archived:!!f.archived},byDay=new Map();
@@ -559,8 +559,8 @@ export function serviceRevenueReview(families,from,to,today){
  }
  if(days(from,to)<=31)eachServiceDate(from,to,from,to,date=>{if(!dailyMap.has(date))dailyMap.set(date,[]);});
  if(days(from,to)<=732)for(let t=new Date(from.slice(0,7)+'-01T00:00:00Z');t.toISOString().slice(0,10)<=to;t.setUTCMonth(t.getUTCMonth()+1)){const month=t.toISOString().slice(0,7);if(!monthlyMap.has(month))monthlyMap.set(month,[]);}
- const group=map=>[...map].sort(([a],[b])=>a.localeCompare(b)).map(([date,list])=>({date,...serviceAggregate(list)}));
- return {...serviceAggregate(rows),rows,days:group(dailyMap),monthly:group(monthlyMap),issues};
+ const group=map=>[...map].sort(([a],[b])=>a.localeCompare(b)).map(([date,list])=>({date,...serviceAggregate(list),future:serviceAggregate(list.filter(r=>r.date>today))}));
+ return {...serviceAggregate(rows),elapsed:serviceAggregate(rows.filter(r=>r.date<=today)),future:serviceAggregate(rows.filter(r=>r.date>today)),rows,days:group(dailyMap),monthly:group(monthlyMap),issues};
 }
 
 // Past-income records deliberately omit arrival times, plans and current rates.

@@ -15,7 +15,7 @@ function quote(f,segments,{adjust=0,travel=50,exclude=false,holiday=[],date='202
  return {key:quoteKey({...f,booking:{segments:segments.map(JSON.stringify)}}),date,travel,adjust,exclude,rows,holidays,total:rows.reduce((n,r)=>n+r.n*r.unit,0)+adjust+(exclude?0:holidays.reduce((n,h)=>n+h.total,0))};
 }
 const makeHistory=(id,dates,total)=>({id,days:dates.map(([date,trips])=>({date,trips})),total,source:'QA',note:''});
-test('open cycle includes only elapsed service dates and differing same-day visits, holidays and charged travel',()=>{
+test('open cycle honors selected service dates, including future, mixed visits, holidays and travel',()=>{
  const rs=[seg('2026-12-26'),seg(today,today,[normal,long]),seg('2026-12-28')],f=family('QA',rs);
  f.booking.quote=JSON.stringify(quote(f,rs,{holiday:[{a:today,b:'2026-12-28',fee:200,name:'QA檔期',active:true}]}));
  const input=[datum(f)],before=JSON.stringify(input);
@@ -23,12 +23,14 @@ test('open cycle includes only elapsed service dates and differing same-day visi
  const m=serviceRevenueReview(input,'2026-12-01',today,today);assert.equal(m.total,2000);assert.equal(m.trips,3);assert.equal(m.estimatedEntries,0);
  assert.equal(revenueReview(input,'2026-12-01',today,today).total,0);
  assert.equal(JSON.stringify(input),before);
- assert.throws(()=>serviceRevenueReview(input,today,'2026-12-28',today));
+ const forecast=serviceRevenueReview(input,today,'2026-12-28',today);assert.equal(forecast.total,2200);assert.equal(forecast.elapsed.total,1550);assert.equal(forecast.future.total,650);assert.equal(forecast.future.trips,1);assert.equal(forecast.monthly[0].future.total,650);
+ assert.equal(serviceRevenueReview(input,'2026-12-28','2026-12-28',today).total,650);assert.equal(revenueReview(input,today,'2026-12-28',today).total,0);
+ assert.throws(()=>serviceRevenueReview(input,'2026-12-28',today,today));assert.throws(()=>serviceRevenueReview(input,today,'2027-02-30',today));assert.equal(JSON.stringify(input),before);
 });
 test('whole quote adjustment allocation conserves amount across open cycles and dates, no future pull-forward',()=>{
  const rs=[seg('2026-12-25'),seg('2026-12-27','2026-12-28',[long])],f=family('合併週期',rs);
  const q=quote(f,rs,{travel:0,adjust:-101});f.booking.quote=JSON.stringify(q);const input=[datum(f)];
- const full=serviceRevenueReview(input,'2026-12-25','2026-12-28','2026-12-29');
+ const full=serviceRevenueReview(input,'2026-12-25','2026-12-28',today);
  assert.equal(full.total,q.total);assert.equal(full.trips,3);assert.equal(full.estimatedEntries,3);
  const partial=serviceRevenueReview(input,'2026-12-25',today,today);
  assert.equal(partial.total,full.days.filter(d=>d.date<=today).reduce((n,d)=>n+d.total,0));assert.ok(partial.total<q.total);
@@ -59,4 +61,14 @@ test('newer quotes supersede, holiday exclusion and travel waiver are honored wi
  const rs=[seg(today)],f=family('更新',rs),old=quote(f,rs,{travel:50}),newer=quote(f,rs,{travel:0,date:'2026-12-02T00:00:00Z',exclude:true,holiday:[{a:today,b:today,name:'QA',active:true,fee:200}]});
  f.booking.quoteHistory=[JSON.stringify(old)];f.booking.cycleQuotes=[JSON.stringify({...newer,travelWaived:true,originalTravel:50,showTravelWaiver:false})];
  const r=serviceRevenueReview([datum(f)],today,today,today);assert.equal(r.total,400);assert.equal(r.estimatedEntries,0);
+});
+
+test('future cross-year service date forecast retains credit, unquoted and overlapping records; zero dates remain zero',()=>{
+ const rs=[seg('2026-12-31'),seg('2027-01-01','2027-01-01',[long])],f=family('跨年',rs),pending=family('未報價',[seg('2027-01-02')]);
+ f.booking.quote=JSON.stringify({...quote(f,rs,{adjust:-73,holiday:[{a:'2027-01-01',b:'2027-01-01',fee:200,name:'QA',active:true}]}),adjustKind:'credit'});
+ const recorded=[{state:'confirmed',days:[{date:'2027-01-01',visits:[long]},{date:'2027-01-03',visits:[normal]}]},{state:'cancelled',days:[{date:'2027-01-04',visits:[normal]}]}],input=[datum(f,recorded),datum(pending)],before=JSON.stringify(input);
+ const r=serviceRevenueReview(input,'2026-12-31','2027-01-04',today);
+ assert.equal(r.total,1350);assert.equal(r.elapsed.total,0);assert.equal(r.future.total,1350);assert.equal(r.trips,4);assert.equal(r.pendingTrips,2);assert.equal(r.overlaps,1);assert.equal(r.estimatedEntries,0);
+ assert.deepEqual(r.days.map(x=>x.total),[450,900,0,0,0]);assert.deepEqual(r.monthly.map(x=>x.total),[450,900]);
+ assert.equal(serviceRevenueReview(input,'2028-02-29','2028-02-29',today).total,0);assert.equal(revenueReview(input,'2026-12-31','2027-01-04',today).total,0);assert.equal(JSON.stringify(input),before);
 });
