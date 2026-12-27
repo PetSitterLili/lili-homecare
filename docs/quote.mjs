@@ -29,7 +29,21 @@ export function travelWaiverText(q,{internal=false,format=money}={}){
  if(!Number.isSafeInteger(trips)||trips<=0||!Number.isSafeInteger(amount))return '';
  return '本期車程費全額減免：'+format(q.originalTravel)+' × '+trips+' 趟，共 '+format(amount)+'（已反映於上述費用）';
 }
-export function quoteLines(f){const q=savedQuote(f);if(!q||q.key!==quoteKey(f))return [];return [...q.rows.map(x=>(f.groups.cat&&f.groups.dog&&mixedService(x.k?.split('|')[0])?x.min+' 分鐘'+mixedPlan:displayQuoteLabel(x))+'｜'+money(x.unit)+' × '+x.n+' 趟 = '+money(x.unit*x.n)),...(q.adjust?[q.adjust<0?'優惠折抵：'+money(-q.adjust):'額外服務費：'+money(q.adjust)]:[]),...(!q.exclude?q.holidays.map(h=>h.name+' '+(h.spans?.join('、')||h.a+'～'+h.b)+'｜'+money(h.fee)+' × '+h.n+' 趟 = '+money(h.total)):[]),...(travelWaiverText(q)?[travelWaiverText(q)]:[]),'本次照護費用合計：'+money(q.total),...(!q.travelWaived?['以上費用已含車程費用。']:[])];}
+// A confirmed prior-payment credit changes the amount to collect, not the
+// value of today's service. Old quotes without an explicit kind stay unchanged.
+export const quotePriorCredit=q=>q?.adjustKind==='credit'&&Number.isSafeInteger(q.adjust)&&q.adjust<0?-q.adjust:0;
+export const quoteServiceTotal=q=>q.total+quotePriorCredit(q);
+export function quoteAdjustmentText(q,{format=money}={}){
+ if(!q?.adjust)return '';
+ const reason=typeof q.reason==='string'?q.reason.trim().replace(/\s+/g,' '):'';
+ const label=quotePriorCredit(q)?'前期溢付款折抵':q.adjust>0?'額外加收':q.adjustKind==='discount'||!reason?'優惠折抵':'折抵';
+ return label+(reason?'（'+reason+'）':'')+'：'+(q.adjust<0?'−':'+')+format(Math.abs(q.adjust));
+}
+function validQuoteAdjustment(q){
+ const a=q.adjust??0,k=q.adjustKind;
+ return Number.isSafeInteger(a)&&(k===undefined||k==='none'&&a===0||k==='add'&&a>0||['discount','credit'].includes(k)&&a<0)&&Number.isSafeInteger(quoteServiceTotal(q));
+}
+export function quoteLines(f){const q=savedQuote(f);if(!q||q.key!==quoteKey(f))return [];return [...q.rows.map(x=>(f.groups.cat&&f.groups.dog&&mixedService(x.k?.split('|')[0])?x.min+' 分鐘'+mixedPlan:displayQuoteLabel(x))+'｜'+money(x.unit)+' × '+x.n+' 趟 = '+money(x.unit*x.n)),...(q.adjust&&!quotePriorCredit(q)?[quoteAdjustmentText(q)]:[]),...(!q.exclude?q.holidays.map(h=>h.name+' '+(h.spans?.join('、')||h.a+'～'+h.b)+'｜'+money(h.fee)+' × '+h.n+' 趟 = '+money(h.total)):[]),...(travelWaiverText(q)?[travelWaiverText(q)]:[]),...(quotePriorCredit(q)?['本次照護費用合計：'+money(quoteServiceTotal(q)),quoteAdjustmentText(q),'本次應收餘額：'+money(q.total)]:['本次照護費用合計：'+money(q.total)]),...(!q.travelWaived?['以上費用已含車程費用。']:[])];}
 export function overtimeText(b){return b.overtime===true&&Number(b.overtimeFee)>0?'每趟照護皆以完成雙方原先約定的照護內容為原則。若因毛寶突發嘔吐、環境需額外清整、健康異常或其他臨時狀況，而有必要延長照護時間，將視現場情況與家長聯繫，並依每 15 分鐘 NT$'+Number(b.overtimeFee).toLocaleString('en-US')+' 計收加時照護費用。如遇緊急狀況，將優先以毛寶的健康與安全為考量。':'';}
 
 export function addonQuote(input={},r=defaultRates){
@@ -290,7 +304,7 @@ export function cycleQuotes(f){return (Array.isArray(f.booking.cycleQuotes)?f.bo
 // Only use a confirmed quote if the exact rows, quantities, and totals reconcile.
 function allocatedQuote(q,whole,selected){
  const fail=()=>null;
- if(!q||!Array.isArray(q.rows)||!Array.isArray(q.holidays)||!Number.isSafeInteger(q.travel)||q.travel<0||!Number.isSafeInteger(q.adjust??0))return fail();
+ if(!q||!Array.isArray(q.rows)||!Array.isArray(q.holidays)||!Number.isSafeInteger(q.travel)||q.travel<0||!validQuoteAdjustment(q))return fail();
  if(q.travelWaived===true&&(q.travel!==0||!Number.isSafeInteger(q.originalTravel)||q.originalTravel<0||typeof q.showTravelWaiver!=='boolean'))return fail();
  const counts=rs=>{const m=new Map();for(const s of rs)for(const v of s.visits){const k=v.service+'|'+v.minutes;m.set(k,(m.get(k)||0)+days(s.a,s.b));}return m;};
  const all=counts(whole),part=counts(selected);if(all.size!==q.rows.length||new Set(q.rows.map(x=>x.k)).size!==all.size||q.rows.some(x=>!all.has(x.k)||x.n!==all.get(x.k)||!Number.isSafeInteger(x.unit)||!Number.isSafeInteger(x.fee)||x.fee<0||x.unit!==x.fee+q.travel))return fail();
@@ -323,10 +337,14 @@ export function confirmedCollectionMessage(q,cycle,{bank='',account='',recipient
  const lines=['這邊一起幫'+who+'整理費用部分','', '照護日期：'+collectionDates(cycle.segments,true),''];
  for(const x of q.rows)lines.push(displayQuoteLabel(x)+'（'+x.n+'趟）',calc(x.unit,x.n),'');
  if(!q.exclude)for(const h of q.holidays)lines.push(h.name+'加成（'+h.spans.map(x=>x.replace(/-/g,'/')).join('、')+'）：'+calc(h.fee,h.n));
- if(q.adjust)lines.push((q.adjust<0?'優惠折抵：−':'額外加收：+')+$(Math.abs(q.adjust)));
+ if(q.adjust&&!quotePriorCredit(q))lines.push(quoteAdjustmentText(q,{format:$}));
  const waiver=travelWaiverText(q,{format:$});if(waiver)lines.push(waiver);
- lines.push('本次合計 '+$(q.total),'');
- const ready=collectionBankValid(bank,account);if(ready)lines.push('再麻煩'+who+'於服務前幫我完成款項至',bank.trim(),account.trim(),'','謝謝泥');
+ const credit=quotePriorCredit(q),settled=credit>0&&q.total===0;
+ if(credit)lines.push('本次照護費用合計 '+$(quoteServiceTotal(q)),quoteAdjustmentText(q,{format:$}),'本次應收餘額 '+$(q.total),'');
+ else lines.push('本次合計 '+$(q.total),'');
+ const ready=settled||collectionBankValid(bank,account);
+ if(settled)lines.push('本次已由前期款項全額折抵，無須另外匯款。','','謝謝泥');
+ else if(ready)lines.push('再麻煩'+who+'於服務前幫我完成款項至',bank.trim(),account.trim(),'','謝謝泥');
  return {ready,message:lines.join('\n').trim(),total:q.total,error:ready?'':'請先在本機設定收款帳號。'};
 }
 
@@ -357,7 +375,7 @@ function bookingQuoteReview(f,rs,eligible){
  const selected=new Map(cycles.map(c=>[cycleIdentity(c),candidates.find(x=>x.keys.has(cycleIdentity(c)))]));
  const byKey=new Map(cycles.map(c=>[cycleIdentity(c),c]));
  function add(group,q){
-  const e={a:group[0].a,b:group.at(-1).b,total:q.total,trips:group.reduce((n,c)=>n+cycleTrips(c),0),cycles:group.length,quote:q,periods:group.map(c=>({a:c.a,b:c.b})),serviceSpans:group.flatMap(cycleServiceSpans)};
+  const e={a:group[0].a,b:group.at(-1).b,total:quoteServiceTotal(q),trips:group.reduce((n,c)=>n+cycleTrips(c),0),cycles:group.length,quote:q,periods:group.map(c=>({a:c.a,b:c.b})),serviceSpans:group.flatMap(cycleServiceSpans)};
   entries.push(e);for(const c of group)status.set(cycleIdentity(c),{entry:e,quote:group.length===1?q:null});
  }
  for(const c of past){
@@ -466,7 +484,7 @@ function dailyQuoteAmount(entry,segments,date){
  const tripsUntil=limit=>segments.reduce((sum,s)=>sum+(s.a>limit?0:days(s.a,s.b<limit?s.b:limit)*s.visits.length),0);
  const prev=dayBefore(date),base=q.total-(q.adjust??0),before=grossUntil(prev),through=grossUntil(date);
  if(![base,before,through].every(Number.isSafeInteger)||base<0||before<0||through<before||through>base)return {amount:null,estimated:false,reason:'報價分配需核對'};
- if(!q.adjust)return {amount:through-before,estimated:false,reason:''};
+ if(!q.adjust||quotePriorCredit(q))return {amount:through-before,estimated:false,reason:''};
  const weight=base||entry.trips,a=base?before:tripsUntil(prev),b=base?through:tripsUntil(date);
  const amount=apportioned(q.total,a,b,weight);
  return {amount,estimated:amount!==null&&!(a===0&&b===weight)&&q.total!==0,reason:amount===null?'報價分配需核對':''};
