@@ -1,0 +1,128 @@
+import {bookingSegments,readLineReservations,validServiceDate} from './workspace-model.mjs?v=2.0.1126.144';
+
+export const CALENDAR_ACCOUNT='petsitterlili2025@gmail.com';
+export const CALENDAR_SCOPE='https://www.googleapis.com/auth/calendar.events.owned.readonly';
+const API='https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(CALENDAR_ACCOUNT)+'/events';
+const dayMs=86400000, dateFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}), timeFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const dateAt=d=>{const p=Object.fromEntries(dateFmt.formatToParts(d).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
+export const addCalendarDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*dayMs).toISOString().slice(0,10);
+const checkRange=(a,b)=>{if(!validServiceDate(a)||!validServiceDate(b)||a>b||!validServiceDate(addCalendarDays(b,1)))throw Error('請選擇有效的查詢起訖日期。');};
+
+export class CalendarAuditReader {
+ #token='';#expires=0;#generation=0;
+ get connected(){return !!this.#token&&Date.now()+5000<this.#expires;}
+ forget(){this.#token='';this.#expires=0;this.#generation++;}
+ async authorize(clientId,oauth=globalThis.google?.accounts?.oauth2){
+  this.forget();const generation=this.#generation;
+  if(!clientId?.endsWith('.apps.googleusercontent.com')||!oauth?.initTokenClient)throw Error('Google 授權元件尚未就緒，請確認網路後再試。');
+  const auth=await new Promise((resolve,reject)=>{
+   const c=oauth.initTokenClient({client_id:clientId,scope:CALENDAR_SCOPE,include_granted_scopes:false,login_hint:CALENDAR_ACCOUNT,callback:r=>r?.error?reject(Error('Google 行事曆授權未完成。')):resolve(r),error_callback:()=>reject(Error('Google 授權視窗未完成，請再試一次。'))});
+   c.requestAccessToken({prompt:'',include_granted_scopes:false});
+  });
+  if(generation!==this.#generation)throw Error('本次授權已取消。');
+  const scopes=String(auth?.scope||'').trim().split(/\s+/).filter(Boolean);
+  if(!auth?.access_token||scopes.length!==1||scopes[0]!==CALENDAR_SCOPE||!Number.isFinite(Number(auth.expires_in))||Number(auth.expires_in)<=5)throw Error('未取得獨立的行事曆唯讀授權，已停止讀取。');
+  this.#token=auth.access_token;this.#expires=Date.now()+Number(auth.expires_in)*1000;
+ }
+ async events(from,to,{signal,fetcher=globalThis.fetch}={}){
+  checkRange(from,to);
+  if(!this.connected)throw Error('行事曆尚未授權，請重新連接。');
+  const token=this.#token,all=new Map(),pages=new Set();let pageToken='';
+  do{
+   if(!this.connected||this.#token!==token)throw Error('行事曆授權已變更，請重新查詢。');
+   const params=new URLSearchParams({timeMin:from+'T00:00:00+08:00',timeMax:addCalendarDays(to,1)+'T00:00:00+08:00',timeZone:'Asia/Taipei',singleEvents:'true',showDeleted:'false',eventTypes:'default',maxResults:'250',fields:'nextPageToken,accessRole,items(id,summary,status,eventType,start(date,dateTime),end(date,dateTime),endTimeUnspecified)',...(pageToken?{pageToken}:{})});
+   const response=await fetcher(API+'?'+params,{method:'GET',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:signal||AbortSignal.timeout(30000),headers:{Authorization:'Bearer '+token}});
+   if(!response.ok){
+    if(response.status===401){this.forget();throw Error('行事曆授權已到期，請重新連接。');}
+    if(response.status===403){let reason='';try{const e=(await response.json()).error;reason=(e?.errors||[]).map(x=>x.reason).join(' ')+' '+(e?.details||[]).map(x=>x.reason).join(' ');}catch{}
+     if(/accessNotConfigured|SERVICE_DISABLED/i.test(reason))throw Error('Google Calendar API 尚未啟用，需在原 CRM 的 Google Cloud 專案啟用後再查詢。');
+     throw Error('Google 拒絕行事曆讀取。請確認保姆帳號已同意唯讀存取；若仍失敗，需核對 Google Cloud 的 API／授權設定。');}
+    throw Error('行事曆讀取未完成（'+response.status+'），沒有使用部分結果。');
+   }
+   const data=await response.json();
+   if(data?.accessRole!=='owner'){this.forget();throw Error('無法確認保姆主日曆的擁有者身分，已停止讀取。');}
+   if(!Array.isArray(data.items)||data.items.some(e=>!e||typeof e.id!=='string'||!e.id))throw Error('行事曆回傳不完整，請重新查詢。');
+   for(const e of data.items){if(all.has(e.id)&&JSON.stringify(all.get(e.id))!==JSON.stringify(e))throw Error('行事曆資料於查詢中變動，請重新查詢。');all.set(e.id,e);}
+   pageToken=data.nextPageToken||'';
+   if(pageToken){if(typeof pageToken!=='string'||pages.has(pageToken))throw Error('行事曆分頁異常，請重新查詢。');pages.add(pageToken);}
+  }while(pageToken);
+  return [...all.values()];
+ }
+}
+
+const compact=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const noFamilySuffix=s=>String(s??'').trim().replace(/家$/u,'');
+const stripTitle=s=>String(s??'').normalize('NFKC').trim().replace(/(?:[0-9#*]\uFE0F?\u20E3|[\p{Extended_Pictographic}\uFE0F\s])+$/u,'').replace(/^(?:(?:[vV](?=\s|[\d\p{Script=Han}\p{Extended_Pictographic}]))|[警藏信]|[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D]|\s|\d{1,4}(?=[:：\s\p{Script=Han}\p{L}])[:：]?)+/u,'').trim();
+const notCare=/家訪|初訪|面談|諮詢|取鑰匙|拿鑰匙|歸還鑰匙|還鑰匙|交接鑰匙|取消|暫定|待確認|休假|請假|不接案|停接|休息/u;
+function aliasList(f){
+ const names=[noFamilySuffix(f.name),...String(noFamilySuffix(f.name)).split(/[、,，＋+／/＆&]/u),...Object.values(f.groups||{}).flatMap(g=>Array.isArray(g?.pets)?g.pets.map(p=>p.name):[])];
+ return [...new Set(names.map(compact).filter(x=>x&&x!=='未命名家庭'&&x!=='未命名'))];
+}
+function aliasHit(title,alias,strong=false){
+ if(title===alias||title===alias+'家')return true;
+ if(alias.length<2)return false;
+ if(/^[a-z0-9]+$/.test(alias)){let at=title.indexOf(alias);while(at>=0){if(!/[a-z0-9]/.test(title[at-1]||'')&&!/[a-z0-9]/.test(title[at+alias.length]||'')&&(!strong||at+alias.length===title.length||title.slice(at+alias.length)==='家'))return true;at=title.indexOf(alias,at+1);}return false;}
+ return strong?title.endsWith(alias)||title.endsWith(alias+'家'):title.includes(alias);
+}
+function eventInfo(e){
+ const title=String(e.summary||'（未命名事項）'),start=e.start?.dateTime,end=e.end?.dateTime,allDay=!!e.start?.date;
+ if(allDay){const date=validServiceDate(e.start.date);return {id:e.id,title,date,time:'全日'+(date&&e.end?.date&&e.end.date!==addCalendarDays(date,1)?'／跨日':''),reason:'全日事項，無法判定趟次'};}
+ const s=new Date(start),t=new Date(end);
+ if(!/T.*(?:Z|[+-]\d{2}:\d{2})$/i.test(start||'')||!/T.*(?:Z|[+-]\d{2}:\d{2})$/i.test(end||'')||!Number.isFinite(s.getTime())||!Number.isFinite(t.getTime())||s>=t)return {id:e.id,title,date:'',time:'時間待確認',reason:'日期或時間無法辨識'};
+ const date=dateAt(s),last=dateAt(new Date(t.getTime()-1));
+ return {id:e.id,title,date,time:timeFmt.format(s)+'～'+timeFmt.format(t),start:s.toISOString(),end:t.toISOString(),reason:date!==last?'跨日事項，無法判定趟次':e.endTimeUnspecified?'結束時間未定，需確認是否為單趟':''};
+}
+function familyName(f){return f.name?.trim()||'未命名家庭';}
+function inactive(f){return f.archived?'已刪除家庭':f.clientRisk?.status==='blacklist'?'不接案家庭':'';}
+const visitLabel=v=>v.start&&v.end?v.start+'～'+v.end:v.period||'時段未指定';
+
+export function reviewCalendar(families,events,from,to,choices=new Map()){
+ checkRange(from,to);
+ const index=families.map(f=>({f,id:f.id,name:familyName(f),aliases:aliasList(f),inactive:inactive(f)})),byId=new Map(index.map(x=>[x.id,x])),groups=new Map(),uncertain=[],excluded=[],issues=[];
+ const inRange=d=>d>=from&&d<=to,key=(id,date)=>JSON.stringify([id,date]);
+ const group=(item,date)=>{const k=key(item.id,date);if(!groups.has(k))groups.set(k,{id:item.id,name:item.name,date,events:[],formal:[],sources:[],invalid:false});return groups.get(k);};
+ for(const item of index){
+  const f=item.f;
+  const rs=bookingSegments(f.booking||{}),valid=rs.filter(s=>validServiceDate(s.a)&&validServiceDate(s.b)),bad=(Array.isArray(f.booking?.segments)&&f.booking.segments.length!==valid.length)||(!Array.isArray(f.booking?.segments)&&f.booking?.segments!==undefined)||(!valid.length&&!!(f.booking?.dates||f.booking?.times));
+  if(bad&&!item.inactive){item.invalid=true;issues.push({id:item.id,name:item.name,reason:'有舊式或異常預約，缺漏結果須人工確認'});}
+  if(item.inactive)continue;
+  for(const s of valid){const a=s.a>from?s.a:from,b=s.b<to?s.b:to;
+   for(let t=Date.parse(a);t<=Date.parse(b);t+=dayMs){const date=new Date(t).toISOString().slice(0,10),g=group(item,date);if(g.formal.length)g.invalid=true;g.formal.push(...s.visits);}
+  }
+  for(const source of readLineReservations(f))for(const d of source.days)if(inRange(d.date)){
+   const g=group(item,d.date);
+   if(source.state==='confirmed'||source.state==='adopted'&&!g.formal.length)g.sources.push({id:source.id,state:source.state,visits:d.visits});
+  }
+  if(Array.isArray(f.lineReservations)&&f.lineReservations.some(r=>['confirmed','adopted'].includes(r?.state)&&!readLineReservations(f).includes(r))){
+   item.invalid=true;issues.push({id:item.id,name:item.name,reason:'有異常的預約來源紀錄，需確認'});
+  }
+ }
+ const seen=new Set();
+ for(const e of events){
+  if(!e||typeof e.id!=='string'||seen.has(e.id)||e.status==='cancelled'||e.eventType&&e.eventType!=='default')continue;seen.add(e.id);
+  const info=eventInfo(e),title=compact(stripTitle(info.title)),candidates=index.filter(x=>x.aliases.some(a=>aliasHit(title,a)||compact(info.title)===a)),strong=candidates.filter(x=>x.aliases.some(a=>aliasHit(title,a,true)||compact(info.title)===a)),choice=choices.get(info.id);
+  if(!info.date){uncertain.push({...info,reason:info.reason,candidates:[],assignable:false});continue;}
+  // Overlapping multi-day events are returned by Google even if their start precedes the window.
+  if(!inRange(info.date)){if(info.reason)uncertain.push({...info,reason:'跨入查詢區間的事項，需人工確認',candidates:[],assignable:false});continue;}
+  if(choice==='ignore'){excluded.push({...info,reason:'本次核對標為非照護'});continue;}
+  if(notCare.test(info.title)){excluded.push({...info,reason:'標題可能非正式照護，未計入；請核對'});continue;}
+  if(info.reason||e.status!=='confirmed'||/(?:[2-9２-９]|兩|二|三|四|多)\s*趟|早晚各/u.test(info.title)){uncertain.push({...info,reason:info.reason||(e.status!=='confirmed'?'月曆事項尚未確認':'一筆事項可能包含多趟，需確認'),candidates:candidates.map(({id,name})=>({id,name})),assignable:false});continue;}
+  const chosen=choice&&byId.get(choice),target=chosen||(!choice&&candidates.length===1&&strong.length===1?strong[0]:null);
+  if(!target||target.inactive){uncertain.push({...info,reason:target?.inactive||(candidates.length>1?'多戶名稱相符':candidates.length===1?'名稱僅部分相符，需確認':'未找到唯一家庭'),candidates:candidates.map(({id,name})=>({id,name})),assignable:true});continue;}
+  group(target,info.date).events.push({...info,manual:!!chosen});
+ }
+ const unresolvedDates=new Set(uncertain.map(x=>x.date));
+ const rows=[...groups.values()].map(g=>{
+  const item=byId.get(g.id),cal=g.events.length,formal=g.formal.length,source=g.sources.length===1&&Array.isArray(g.sources[0].visits)?g.sources[0].visits.length:null,duplicate=new Set(g.events.map(x=>x.start)).size!==cal;
+  const crm=formal||source||0;let kind,reason='';
+  if(g.invalid||item.invalid||duplicate||g.sources.length>1||formal&&g.sources.length){kind='review';reason=g.invalid?'正式日期重疊':item.invalid?'CRM 原資料需確認':duplicate?'月曆同時段重複事項':'正式與預約來源重疊／多組來源，未加總';}
+  else if(g.sources.length){kind='recorded';reason=g.sources[0].state==='adopted'?'來源已採用，但未找到正式趟次':'CRM 已記錄預約，未轉為正式趟次';if(source===null)reason+='；趟次未定';}
+  else if(cal&&formal===0){kind='missing';reason='月曆有照護，CRM 未見該日正式預約';}
+  else if(!cal&&formal){kind='crmOnly';reason=unresolvedDates.has(g.date)?'同日有未辨識事項，請先核對':'CRM 有預約，月曆尚未對上';}
+  else if(cal!==formal){kind='count';reason='同戶同日趟次不同';}
+  else{kind='match';}
+  return {id:g.id,name:g.name,date:g.date,kind,reason,calendar:cal,formal,recorded:source,crm,events:g.events,visits:g.formal.map(visitLabel)};
+ }).sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'zh-Hant'));
+ const totals=Object.fromEntries(['match','missing','crmOnly','count','recorded','review'].map(k=>[k,rows.filter(x=>x.kind===k).length]));
+ return {rows,totals,uncertain,excluded,issues,matchedTrips:rows.filter(x=>x.kind==='match').reduce((n,x)=>n+x.calendar,0)};
+}

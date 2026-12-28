@@ -630,3 +630,24 @@ header{background:#F2E9E1;border-bottom-color:#E5DED2;gap:10px}
 
 .income-local-back{align-self:flex-start;margin:0 0 .4rem;min-height:2.2rem;}
 .income-local-back[hidden]{display:none!important;}
+
+/* Calendar audit: independent read-only view, no editor controls. */
+.directory-quick-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+#calendarAudit{background:#E9E6F0;color:#5A5069;border-color:#D8D0E3}
+@media(max-width:600px){.directory-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.calendar-audit-dialog{width:min(680px,94vw)}
+.calendar-audit-body,.calendar-audit-results{display:grid;gap:11px;min-width:0}
+.calendar-audit-body p{margin:0;overflow-wrap:anywhere}
+.calendar-audit-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.calendar-audit-dates label,.calendar-audit-filters label{min-width:0;margin:0!important}
+.calendar-audit-dates input,.calendar-audit-filters select,.calendar-audit-item select{width:100%;min-width:0}
+.calendar-audit-controls{display:grid;gap:6px}
+.calendar-audit-status{border:1px solid #D8D0E3;background:#F2EEF5;border-radius:10px;padding:9px;color:#5A5069}
+.calendar-audit-summary .missing,.calendar-audit-summary .count{background:#F8EFE7;border-color:#DECCB9}
+.calendar-audit-summary .review,.calendar-audit-summary .recorded{background:#F2EEF5;border-color:#D8D0E3}
+.calendar-audit-summary .match{background:#E8EFE9;border-color:#CCDCD0}
+.calendar-audit-item{display:grid;gap:5px;padding:7px 0 10px;border-bottom:1px solid #E5DED2;min-width:0;overflow-wrap:anywhere}
+.calendar-audit-item:last-child{border-bottom:0;padding-bottom:2px}
+.calendar-audit-item-top{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.calendar-audit-event{color:#625772}
+.calendar-audit-item label{margin:3px 0!important;min-width:0}

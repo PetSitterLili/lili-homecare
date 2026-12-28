@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CalendarAuditReader,CALENDAR_SCOPE,CALENDAR_ACCOUNT,reviewCalendar,addCalendarDays} from '../docs/calendar-audit.mjs';
+import {fresh,manualReservation} from '../docs/workspace-model.mjs';
+const d='2026-12-29',n='2026-12-30',y='2027-01-01',v={service:'生活照顧',minutes:'30',start:'',end:'',note:'',period:'下午'};
+const seg=(a,b=a,visits=[v])=>JSON.stringify({a,b,visits});
+const family=(name,pets=[],segments=[])=>{const f=fresh();f.name=name;f.groups.cat.pets=pets.map(name=>({name}));f.booking.segments=segments;return f;};
+const timed=(id,summary,date=d,time='14:00',end='15:30',extra={})=>({id,summary,status:'confirmed',eventType:'default',start:{dateTime:date+'T'+time+':00+08:00'},end:{dateTime:date+'T'+end+':00+08:00'},...extra});
+const response=(items,nextPageToken,accessRole='owner')=>({ok:true,json:async()=>({accessRole,items,nextPageToken})});
+function authFor(scope=CALENDAR_SCOPE){
+ let config,overrides;
+ return {oauth:{initTokenClient:c=>(config=c,{requestAccessToken:o=>{overrides=o;c.callback({access_token:'mock-only',scope,expires_in:3600});}})},get:()=>({config,overrides})};
+}
+test('OAuth token asks only for owned calendar event read access and never combines Drive',async()=>{
+ const reader=new CalendarAuditReader(),a=authFor();await reader.authorize('fixture.apps.googleusercontent.com',a.oauth);
+ assert.equal(a.get().config.scope,CALENDAR_SCOPE);assert.equal(a.get().config.login_hint,CALENDAR_ACCOUNT);assert.equal(a.get().config.include_granted_scopes,false);assert.equal(a.get().overrides.include_granted_scopes,false);assert.equal(reader.connected,true);
+ const calls=[];const result=await reader.events(d,y,{fetcher:async(url,o)=>{calls.push([new URL(url),o]);return calls.length===1?response([timed('a','QA')],'pageB'):response([timed('b','QA',y)]);}});
+ assert.equal(result.length,2);assert.equal(calls.length,2);
+ for(const [u,o] of calls){assert.equal(u.origin,'https://www.googleapis.com');assert.equal(decodeURIComponent(u.pathname),'/calendar/v3/calendars/'+CALENDAR_ACCOUNT+'/events');assert.equal(u.searchParams.get('timeMin'),d+'T00:00:00+08:00');assert.equal(u.searchParams.get('timeMax'),'2027-01-02T00:00:00+08:00');assert.equal(u.searchParams.get('singleEvents'),'true');assert.equal(u.searchParams.get('showDeleted'),'false');assert.doesNotMatch(u.searchParams.get('fields'),/description|location|attendees/);assert.equal(o.method,'GET');assert.equal(o.cache,'no-store');assert.equal(o.credentials,'omit');assert.equal(o.redirect,'error');assert.equal(o.headers.Authorization,'Bearer mock-only');}
+ assert.equal(calls[1][0].searchParams.get('pageToken'),'pageB');reader.forget();assert.equal(reader.connected,false);await assert.rejects(reader.events(d,y),/尚未授權/);
+ const broad=authFor(CALENDAR_SCOPE+' https://www.googleapis.com/auth/drive.file');await assert.rejects(reader.authorize('fixture.apps.googleusercontent.com',broad.oauth),/獨立/);assert.equal(reader.connected,false);
+});
+test('wrong account, missing authorization, denied API, partial pages and repeated page tokens fail closed',async()=>{
+ const r=new CalendarAuditReader(),a=authFor();await r.authorize('fixture.apps.googleusercontent.com',a.oauth);await assert.rejects(r.events(d,y,{fetcher:async()=>response([],null,'reader')}),/擁有者/);assert.equal(r.connected,false);
+ await r.authorize('fixture.apps.googleusercontent.com',a.oauth);await assert.rejects(r.events(d,y,{fetcher:async()=>({ok:false,status:403,json:async()=>({error:{details:[{reason:'SERVICE_DISABLED'}]}})})}),/尚未啟用/);
+ let i=0;await assert.rejects(r.events(d,y,{fetcher:async()=>++i===1?response([timed('a','QA')],'next'):{ok:false,status:500}}),/沒有使用部分結果/);
+ await assert.rejects(r.events(d,y,{fetcher:async()=>response([],'same')}),/分頁異常/);
+ await assert.rejects(r.events(y,d),/有效/);await assert.rejects(r.events(d,y,{fetcher:async()=>({ok:false,status:401})}),/到期/);assert.equal(r.connected,false);
+});
+test('cancelled authorization and stale authorization cannot become a connected token',async()=>{
+ const r=new CalendarAuditReader();let cb;const oauth={initTokenClient:c=>{cb=c.callback;return{requestAccessToken:()=>{}};}};
+ const task=r.authorize('fixture.apps.googleusercontent.com',oauth);r.forget();cb({scope:CALENDAR_SCOPE,access_token:'mock',expires_in:3600});await assert.rejects(task,/取消/);assert.equal(r.connected,false);
+ const denied={initTokenClient:c=>({requestAccessToken:()=>c.callback({error:'access_denied'})})};await assert.rejects(r.authorize('fixture.apps.googleusercontent.com',denied),/未完成/);
+});
+test('known multi-pet titles, time prefixes, administrative emoji, road prefixes and multi-day dates compare by family-date',()=>{
+ const a=family('小米、栗子家',['小米','栗子'],[seg(d,n),seg(y,y,[v,v])]),b=family('Amber家',['Amber'],[seg(d)]),c=family('灰灰家',['灰灰'],[seg(d)]);
+ const events=[timed('1','v警🔑2030福星路栗子',d),timed('2','✅️15栗子小米',n),timed('3','08小米',y,'08:00','09:00'),timed('4','18福星路栗子',y,'18:00','19:00'),timed('5','1630 Amber',d),timed('6','16灰灰',d),timed('7','18灰灰',d,'18:00','19:00'),timed('7','18灰灰',d,'18:00','19:00')];
+ const before=JSON.stringify([a,b,c,events]),r=reviewCalendar([a,b,c],events,d,y);
+ assert.equal(r.totals.match,4);assert.equal(r.matchedTrips,5);assert.equal(r.totals.count,1);assert.equal(r.rows.find(x=>x.kind==='count').calendar,2);assert.equal(r.rows.find(x=>x.kind==='count').formal,1);assert.equal(r.uncertain.length,0);assert.equal(JSON.stringify([a,b,c,events]),before);
+});
+test('exact date differences, source-only recorded appointments, uncertain names, cancellations, all-day/long events and manual comparison',()=>{
+ const a=family('小星家',['小星'],[seg(d)]),b=family('豆皮家',['豆皮'],[]),c=family('雪球家',['雪球'],[seg(n)]),same=family('另戶',['雪球']);
+ b.lineReservations=[manualReservation('b-source',[d],[v])];const archived=family('早安家',['早安']);archived.archived=true;
+ const e=[timed('1','14小星',n),timed('2','16豆皮'),timed('3','18雪球',n),timed('4','20早安'),timed('5','14新村兩貓'),timed('6','小星家訪'),timed('7','小星取消'),timed('8','豆皮',d,'19:00','20:00',{status:'cancelled'}),{id:'9',summary:'小星',status:'confirmed',start:{date:d},end:{date:n}},timed('10','小星',d,'23:00','23:59',{end:{dateTime:n+'T01:00:00+08:00'}})];
+ const before=JSON.stringify([a,b,c,same,archived,e]);
+ const r=reviewCalendar([a,b,c,same,archived],e,d,n);
+ assert.equal(r.totals.missing,1);assert.equal(r.totals.crmOnly,2);assert.equal(r.totals.recorded,1);assert.equal(r.uncertain.length,5);assert.equal(r.excluded.length,2);
+ const chosen=reviewCalendar([a,b,c,same,archived],e,d,n,new Map([['3',c.id],['5','ignore']]));assert.equal(chosen.totals.match,1);assert.equal(chosen.uncertain.length,3);assert.equal(chosen.excluded.length,3);
+ assert.equal(JSON.stringify([a,b,c,same,archived,e]),before);
+});
+test('duplicate same-start and overlapping source entries flag review instead of summing',()=>{
+ const f=family('月月家',['月月'],[seg(d)]);f.lineReservations=[manualReservation('src',[d],[v])];
+ const r=reviewCalendar([f],[timed('1','月月'),timed('2','月月')],d,d);assert.equal(r.totals.review,1);assert.equal(r.totals.match,0);assert.equal(r.rows[0].formal,1);assert.equal(r.rows[0].recorded,1);
+ const noSource=family('月月家',['月月'],[seg(d)]);assert.equal(reviewCalendar([noSource],[timed('1','月月'),timed('2','月月')],d,d).totals.review,1);
+ const malformed=family('星星家',['星星'],['bad']);assert.equal(reviewCalendar([malformed],[timed('3','星星')],d,d).totals.review,1);
+});
+test('Taipei date, inclusive end, UTC conversion, future leap day and empty results',()=>{
+ const f=family('泡泡家',['泡泡'],[seg(y)]),e=timed('t','泡泡',y,'00:10','01:00',{start:{dateTime:'2026-12-31T16:10:00Z'},end:{dateTime:'2026-12-31T17:00:00Z'}});
+ assert.equal(reviewCalendar([f],[e],y,y).totals.match,1);assert.equal(reviewCalendar([f],[e],d,d).rows.length,0);assert.equal(addCalendarDays('2028-02-28',1),'2028-02-29');assert.equal(reviewCalendar([],[],'2028-02-29','2028-02-29').matchedTrips,0);
+});
+
+test('only suffix or exact family aliases are automatic; keycap reminders are ignored and multiple-visit titles stay uncertain',()=>{
+ const f=family('麻糬、芝麻家',['麻糬','芝麻'],[seg(d)]),single=family('布丁家',['布丁']);
+ const r=reviewCalendar([f,single],[timed('a','v🔑16麻糬芝麻4️⃣5️⃣'),timed('b','14布丁冰淇淋'),timed('c','16布丁2趟'),timed('d','布丁早晚各一次')],d,d);
+ assert.equal(r.totals.match,1);assert.equal(r.uncertain.length,3);assert.equal(r.uncertain.find(x=>x.id==='b').assignable,true);assert.equal(r.uncertain.find(x=>x.id==='c').assignable,false);
+});

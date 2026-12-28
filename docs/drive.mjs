@@ -16,7 +16,7 @@ export class DriveStore {
    this.token=session.token;this.expires=session.expires;
   }else{
   if(!window.google?.accounts?.oauth2)throw Error('Google 連線元件尚未載入，請確認網路後再試。');
-  const auth=await new Promise((resolve,reject)=>{const c=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:'https://www.googleapis.com/auth/drive.file',hint:'petsitterlili2025@gmail.com',callback:r=>r.error?reject(Error(r.error_description||r.error)):resolve(r),error_callback:()=>reject(Error('Google 授權未完成。'))});c.requestAccessToken({prompt:''});});
+  const auth=await new Promise((resolve,reject)=>{const c=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:'https://www.googleapis.com/auth/drive.file',include_granted_scopes:false,hint:'petsitterlili2025@gmail.com',callback:r=>r.error?reject(Error(r.error_description||r.error)):resolve(r),error_callback:()=>reject(Error('Google 授權未完成。'))});c.requestAccessToken({prompt:''});});
   this.token=auth.access_token;this.expires=Date.now()+Number(auth.expires_in)*1000;
   }
   try{const info=await this.request('/about?fields=user(emailAddress),storageQuota');if(info.user?.emailAddress!=='petsitterlili2025@gmail.com')throw Error('請使用保姆帳號 petsitterlili2025@gmail.com 連線。');
