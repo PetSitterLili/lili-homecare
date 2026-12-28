@@ -1,4 +1,4 @@
-import {bookingSegments,readLineReservations,validServiceDate} from './workspace-model.mjs?v=2.0.1126.144';
+import {bookingSegments,readLineReservations,validServiceDate} from './workspace-model.mjs?v=2.0.1126.145';
 
 export const CALENDAR_ACCOUNT='petsitterlili2025@gmail.com';
 export const CALENDAR_SCOPE='https://www.googleapis.com/auth/calendar.events.owned.readonly';
@@ -74,9 +74,30 @@ function eventInfo(e){
 }
 function familyName(f){return f.name?.trim()||'未命名家庭';}
 function inactive(f){return f.archived?'已刪除家庭':f.clientRisk?.status==='blacklist'?'不接案家庭':'';}
+// Only explicitly known administrative markers are removed. Keep names, meaningful numbers
+// and other punctuation in the exact key; never generalize a short substring.
+export function calendarChoiceKey(title){
+ let k=String(title??'').normalize('NFKC').toLowerCase().trim().replace(/[💰💵💴💶💷🪙🔑🗝✅✔☑🎀📌]/gu,'').replace(/[\uFE0E\uFE0F]/gu,'').trim();
+ k=k.replace(/^v(?=\s|\d|[\p{Script=Han}])/u,'').trim()
+ .replace(/^(?:[01]?\d|2[0-3]):[0-5]\d\s*/u,'')
+ .replace(/^(?:[01]\d|2[0-3])(?:[0-5]\d)?(?=\s|[\p{L}])(?![貓狗犬隻趟])\s*/u,'');
+ return k.replace(/\s+/gu,'').trim();
+}
+const identity=f=>JSON.stringify([f.id,familyName(f),aliasList(f).sort()]);
+const candidateFingerprint=items=>JSON.stringify(items.map(x=>identity(x.f)).sort());
+const eventFingerprint=x=>JSON.stringify([x.id,x.title,x.date,x.start,x.end]);
+export function rememberCalendarFamily(uncertain,family,individual=false){
+ if(!uncertain?.assignable||!family||inactive(family)||(!uncertain.choiceKey&&!individual))return null;
+ return {key:uncertain.choiceKey||'(未命名)',candidates:uncertain.candidateFingerprint,id:family.id,identity:identity(family),...(individual?{event:eventFingerprint(uncertain)}:{})};
+}
+export const CALENDAR_MATCH_STORAGE='lili-calendar-family-matches-v1';
+export function loadCalendarMatches(storage){
+ try{const a=JSON.parse(storage.getItem(CALENDAR_MATCH_STORAGE)||'[]');return Array.isArray(a)?a.filter(x=>x&&['key','candidates','id','identity'].every(k=>typeof x[k]==='string'&&x[k].length)):[];}catch{return [];}
+}
+export function saveCalendarMatches(storage,matches){try{storage.setItem(CALENDAR_MATCH_STORAGE,JSON.stringify(matches));return true;}catch{return false;}}
 const visitLabel=v=>v.start&&v.end?v.start+'～'+v.end:v.period||'時段未指定';
 
-export function reviewCalendar(families,events,from,to,choices=new Map()){
+export function reviewCalendar(families,events,from,to,choices=new Map(),remembered=[]){
  checkRange(from,to);
  const index=families.map(f=>({f,id:f.id,name:familyName(f),aliases:aliasList(f),inactive:inactive(f)})),byId=new Map(index.map(x=>[x.id,x])),groups=new Map(),uncertain=[],excluded=[],issues=[];
  const inRange=d=>d>=from&&d<=to,key=(id,date)=>JSON.stringify([id,date]);
@@ -89,11 +110,10 @@ export function reviewCalendar(families,events,from,to,choices=new Map()){
   for(const s of valid){const a=s.a>from?s.a:from,b=s.b<to?s.b:to;
    for(let t=Date.parse(a);t<=Date.parse(b);t+=dayMs){const date=new Date(t).toISOString().slice(0,10),g=group(item,date);if(g.formal.length)g.invalid=true;g.formal.push(...s.visits);}
   }
-  for(const source of readLineReservations(f))for(const d of source.days)if(inRange(d.date)){
-   const g=group(item,d.date);
-   if(source.state==='confirmed'||source.state==='adopted'&&!g.formal.length)g.sources.push({id:source.id,state:source.state,visits:d.visits});
+  for(const source of readLineReservations(f).filter(r=>r.state==='confirmed'))for(const d of source.days)if(inRange(d.date)){
+   group(item,d.date).sources.push({id:source.id,state:source.state,visits:d.visits});
   }
-  if(Array.isArray(f.lineReservations)&&f.lineReservations.some(r=>['confirmed','adopted'].includes(r?.state)&&!readLineReservations(f).includes(r))){
+  if(Array.isArray(f.lineReservations)&&f.lineReservations.some(r=>r?.state==='confirmed'&&!readLineReservations(f).includes(r))){
    item.invalid=true;issues.push({id:item.id,name:item.name,reason:'有異常的預約來源紀錄，需確認'});
   }
  }
@@ -107,16 +127,18 @@ export function reviewCalendar(families,events,from,to,choices=new Map()){
   if(choice==='ignore'){excluded.push({...info,reason:'本次核對標為非照護'});continue;}
   if(notCare.test(info.title)){excluded.push({...info,reason:'標題可能非正式照護，未計入；請核對'});continue;}
   if(info.reason||e.status!=='confirmed'||/(?:[2-9２-９]|兩|二|三|四|多)\s*趟|早晚各/u.test(info.title)){uncertain.push({...info,reason:info.reason||(e.status!=='confirmed'?'月曆事項尚未確認':'一筆事項可能包含多趟，需確認'),candidates:candidates.map(({id,name})=>({id,name})),assignable:false});continue;}
-  const chosen=choice&&byId.get(choice),target=chosen||(!choice&&candidates.length===1&&strong.length===1?strong[0]:null);
-  if(!target||target.inactive){uncertain.push({...info,reason:target?.inactive||(candidates.length>1?'多戶名稱相符':candidates.length===1?'名稱僅部分相符，需確認':'未找到唯一家庭'),candidates:candidates.map(({id,name})=>({id,name})),assignable:true});continue;}
-  group(target,info.date).events.push({...info,manual:!!chosen});
+  const choiceKey=calendarChoiceKey(info.title),fingerprint=candidateFingerprint(candidates),saved=remembered.filter(x=>x.key===choiceKey&&!x.event),individual=remembered.filter(x=>x.event===eventFingerprint(info)),prior=(individual.length?individual:saved).find(x=>x.candidates===fingerprint),savedTarget=prior&&byId.get(prior.id),auto=candidates.length===1&&strong.length===1?strong[0]:null;
+  const verified=savedTarget&&!savedTarget.inactive&&identity(savedTarget.f)===prior.identity&&(!auto||auto.id===savedTarget.id)?savedTarget:null;
+  const chosen=choice&&byId.get(choice),target=chosen||verified||(!choice&&!saved.length&&!individual.length?auto:null);
+  if(!target||target.inactive){uncertain.push({...info,reason:target?.inactive||(saved.length||individual.length?'已記住的家庭或候選名稱有變動，需重新確認':candidates.length>1?'多戶名稱相符':candidates.length===1?'名稱僅部分相符，需確認':'未找到唯一家庭'),candidates:candidates.map(({id,name})=>({id,name})),assignable:true,choiceKey,candidateFingerprint:fingerprint});continue;}
+  group(target,info.date).events.push({...info,manual:!!chosen||!!verified,remembered:!!verified&&!chosen});
  }
  const unresolvedDates=new Set(uncertain.map(x=>x.date));
  const rows=[...groups.values()].map(g=>{
   const item=byId.get(g.id),cal=g.events.length,formal=g.formal.length,source=g.sources.length===1&&Array.isArray(g.sources[0].visits)?g.sources[0].visits.length:null,duplicate=new Set(g.events.map(x=>x.start)).size!==cal;
   const crm=formal||source||0;let kind,reason='';
   if(g.invalid||item.invalid||duplicate||g.sources.length>1||formal&&g.sources.length){kind='review';reason=g.invalid?'正式日期重疊':item.invalid?'CRM 原資料需確認':duplicate?'月曆同時段重複事項':'正式與預約來源重疊／多組來源，未加總';}
-  else if(g.sources.length){kind='recorded';reason=g.sources[0].state==='adopted'?'來源已採用，但未找到正式趟次':'CRM 已記錄預約，未轉為正式趟次';if(source===null)reason+='；趟次未定';}
+  else if(g.sources.length){kind='recorded';reason='CRM 已記錄預約，未轉為正式趟次';if(source===null)reason+='；趟次未定';}
   else if(cal&&formal===0){kind='missing';reason='月曆有照護，CRM 未見該日正式預約';}
   else if(!cal&&formal){kind='crmOnly';reason=unresolvedDates.has(g.date)?'同日有未辨識事項，請先核對':'CRM 有預約，月曆尚未對上';}
   else if(cal!==formal){kind='count';reason='同戶同日趟次不同';}

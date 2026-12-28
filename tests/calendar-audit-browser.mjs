@@ -29,7 +29,7 @@ try{
  `});
  await send('Page.navigate',{url:'http://127.0.0.1:18783/'});await waitFor("document.body?.innerText.includes('新增家庭')");
  const seed=await ev(`(async()=>{
-  const {fresh,taipeiDate,manualReservation}=await import('./workspace-model.mjs?v=2.0.1126.144');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.144');
+  const {fresh,taipeiDate,manualReservation}=await import('./workspace-model.mjs?v=2.0.1126.145');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.145');
   const today=taipeiDate(),tomorrow=new Date(Date.parse(today)+86400000).toISOString().slice(0,10),next=new Date(Date.parse(today)+2*86400000).toISOString().slice(0,10),v={service:'生活照顧',minutes:'30',start:'',end:'',period:'下午',note:''};
   const f=(name,dates)=>{const x=fresh();x.name=name+'家';x.groups.cat.pets=[{name}];x.booking.segments=dates.map(d=>JSON.stringify({a:d,b:d,visits:[v]}));return x;};
   const a=f('米卡',[today]),b=f('布丁',[tomorrow]),c=f('栗子',[]),p=f('豆豆',[]);p.lineReservations=[manualReservation('qa-source',[today],[v])];
@@ -37,8 +37,8 @@ try{
   return {today,tomorrow,next,id:b.id,missing:c.id};
  })()`);
  await send('Page.reload');await waitFor("document.body?.innerText.includes('米卡家')");
- await ev(`(()=>{const {today,tomorrow,next}=${JSON.stringify(seed)};const t=(id,summary,d,time='14:00')=>({id,summary,status:'confirmed',eventType:'default',start:{dateTime:d+'T'+time+':00+08:00'},end:{dateTime:d+'T23:00:00+08:00'}});window.__calendarQA.events=[t('1','v警🔑14米卡',today),t('2','16栗子',today),t('3','豆豆',today),t('4','待辨識兩貓',next),t('5','布丁家訪',tomorrow)];})()`);
- const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.144');return JSON.stringify(await storeDB(await openDB()).all())})()");
+ await ev(`(()=>{const {today,tomorrow,next}=${JSON.stringify(seed)};const t=(id,summary,d,time='14:00')=>({id,summary,status:'confirmed',eventType:'default',start:{dateTime:d+'T'+time+':00+08:00'},end:{dateTime:d+'T23:00:00+08:00'}});window.__calendarQA.events=[t('1','v警🔑14米卡',today),t('2','16栗子',today),t('3','豆豆',today),t('4','待辨識兩貓',next),t('5','布丁家訪',tomorrow),t('6','🎀待辨識兩貓',tomorrow)];})()`);
+ const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.145');return JSON.stringify(await storeDB(await openDB()).all())})()");
  const before=await read(),scope="document.querySelector('.calendar-audit-dialog[open]')";
  const by=async selector=>{await ev(`document.querySelector(${JSON.stringify(selector)}).click()`);await sleep(180);};
  const back=async()=>{await ev('history.back()');await sleep(350);};
@@ -50,13 +50,16 @@ try{
  assert.match(await text(),/疑似 CRM 漏登/);assert.match(await text(),/栗子家/);assert.match(await text(),/CRM 有、月曆未對上/);assert.match(await text(),/布丁家/);assert.match(await text(),/豆豆家/);assert.match(await text(),/未辨識／待確認/);
  assert.equal(await ev('window.__calendarQA.calls.length'),2);assert(await ev("window.__calendarQA.calls.every(c=>c.method==='GET'&&c.cache==='no-store'&&c.url.includes('%40gmail.com/events'))"));assert(await ev("window.__calendarQA.auth.every(a=>a.scope.endsWith('calendar.events.owned.readonly')&&a.include===false&&a.override.include_granted_scopes===false)"));
  assert.equal(await ev("document.querySelector('.calendar-audit-summary .missing strong').textContent"),'1');
- // Manual identification is session-only, opens family detail, then back restores the same report.
+ // Manual identification is remembered locally as a group, opens family detail, then back restores the same report.
  await ev(`(()=>{const s=[...document.querySelectorAll('.calendar-audit-item select')][0];s.value='${seed.missing}';s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
- assert.equal(await ev("document.querySelector('.calendar-audit-summary .missing strong').textContent"),'2');
+ assert.equal(await ev("document.querySelector('.calendar-audit-summary .missing strong').textContent"),'3');
  await click('栗子家',0,scope);await waitFor("!document.querySelector('.calendar-audit-dialog[open]')&&document.querySelector('#main').innerText.includes('栗子家')");await back();await waitFor(scope);
- assert.equal(await ev("document.querySelector('.calendar-audit-summary .missing strong').textContent"),'2');
+ assert.equal(await ev("document.querySelector('.calendar-audit-summary .missing strong').textContent"),'3');
  assert.equal(await ev("document.querySelector('.calendar-audit-dates input').value"),seed.today);
- await click('清除本次手動辨識',0,scope);assert.equal(await ev("document.querySelector('.calendar-audit-summary .missing strong').textContent"),'1');
+ await back();await waitFor("document.querySelector('#appMenu[open]')");await by('#menuCalendarAudit');await waitFor(scope);await click('核對預約',0,scope);await waitFor(scope+".innerText.includes('核對完成')");
+ assert.equal(await ev("document.querySelector('.calendar-audit-summary .missing strong').textContent"),'3');
+ await ev("document.querySelector('.calendar-audit-dialog details:last-of-type').open=true");
+ await click('清除全部已記住的家庭辨識',0,scope);assert.equal(await ev("document.querySelector('.calendar-audit-summary .missing strong').textContent"),'1');
  for(const width of [320,390,430]){await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});await sleep(120);assert(await ev(scope+".scrollWidth<="+scope+".clientWidth+2"));}
  // New range invalidates old results; partial responses must never show stale or incomplete data.
  await click('未來30天',0,scope);assert(await ev("!document.querySelector('.calendar-audit-summary')"));
@@ -68,5 +71,5 @@ try{
  // Closing during an in-flight request does not leave a stale modal or modify the database.
  await ev("window.__calendarQA.mode='slow'");await click('連接 Google 行事曆並核對',0,scope);await waitFor(scope+".innerText.includes('正在唯讀核對')");await back();assert(await ev("!document.querySelector('.calendar-audit-dialog[open]')"));
  assert.deepEqual(prompts,[]);assert.deepEqual(errors,[]);assert.equal(await read(),before);assert.equal(await ev("sessionStorage.getItem('lili-homecare.tab-grant.v1')"),null);
- console.log('PASS: Calendar OAuth denial, isolated read-only scope, pagination, mismatch/recorded/unknown groups, session-only manual identification, back from family and menu, 320/390/430, wrong account and partial failure, close during fetch, no customer changes');
+ console.log('PASS: Calendar OAuth denial, isolated read-only scope, pagination, mismatch/recorded/unknown groups, persistent grouped family identification, back from family and menu, 320/390/430, wrong account and partial failure, close during fetch, no customer changes');
 }finally{ws?.close();chrome.kill();server.kill();await sleep(250);await rm(profile,{recursive:true,force:true}).catch(()=>{});}

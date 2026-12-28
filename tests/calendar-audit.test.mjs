@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CalendarAuditReader,CALENDAR_SCOPE,CALENDAR_ACCOUNT,reviewCalendar,addCalendarDays} from '../docs/calendar-audit.mjs';
+import {CalendarAuditReader,CALENDAR_SCOPE,CALENDAR_ACCOUNT,reviewCalendar,addCalendarDays,calendarChoiceKey,rememberCalendarFamily,loadCalendarMatches,saveCalendarMatches} from '../docs/calendar-audit.mjs';
 import {fresh,manualReservation} from '../docs/workspace-model.mjs';
 const d='2026-12-29',n='2026-12-30',y='2027-01-01',v={service:'生活照顧',minutes:'30',start:'',end:'',note:'',period:'下午'};
 const seg=(a,b=a,visits=[v])=>JSON.stringify({a,b,visits});
@@ -63,4 +63,41 @@ test('only suffix or exact family aliases are automatic; keycap reminders are ig
  const f=family('麻糬、芝麻家',['麻糬','芝麻'],[seg(d)]),single=family('布丁家',['布丁']);
  const r=reviewCalendar([f,single],[timed('a','v🔑16麻糬芝麻4️⃣5️⃣'),timed('b','14布丁冰淇淋'),timed('c','16布丁2趟'),timed('d','布丁早晚各一次')],d,d);
  assert.equal(r.totals.match,1);assert.equal(r.uncertain.length,3);assert.equal(r.uncertain.find(x=>x.id==='b').assignable,true);assert.equal(r.uncertain.find(x=>x.id==='c').assignable,false);
+});
+
+
+test('adopted provenance never revives deleted formal trips, including partial date deletion',()=>{
+ const f=family('卡咪家',['卡咪'],[seg(d)]);
+ f.lineReservations=[{...manualReservation('historical',[d,n],[v]),state:'adopted'}];
+ const before=JSON.stringify(f);
+ assert.equal(reviewCalendar([f],[],d,n).rows.length,1);
+ assert.equal(reviewCalendar([f],[],d,n).totals.recorded,0);
+ assert.equal(reviewCalendar([f],[timed('x','卡咪',n)],d,n).totals.missing,1);
+ f.booking.segments=[];
+ assert.equal(reviewCalendar([f],[],d,n).rows.length,0);
+ assert.equal(reviewCalendar([f],[timed('x','卡咪',n)],d,n).totals.missing,1);
+ assert.deepEqual(JSON.parse(before).lineReservations,f.lineReservations);
+});
+test('confirmed aliases share known marker variants and survive requery; changed identity or candidate is reviewed',()=>{
+ const f=family('星月家',['星月']),g=family('別戶',['別戶']);
+ const events=[timed('a','💰14新村兩貓',d),timed('b','🎀16新村兩貓',n)];
+ const r=reviewCalendar([f,g],events,d,n);
+ assert.equal(r.uncertain.length,2);
+ assert.equal(r.uncertain[0].choiceKey,r.uncertain[1].choiceKey);
+ assert.notEqual(calendarChoiceKey('新村2貓'),calendarChoiceKey('新村3貓'));
+ const m=rememberCalendarFamily(r.uncertain[0],f),mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};
+ assert(saveCalendarMatches(storage,[m]));
+ const restored=loadCalendarMatches(storage);
+ const resolved=reviewCalendar([f,g],events,d,n,new Map(),restored);
+ assert.equal(resolved.uncertain.length,0);assert.equal(resolved.totals.missing,2);
+ assert(resolved.rows.every(x=>x.id===f.id&&x.events[0].remembered));
+ const exception=rememberCalendarFamily(r.uncertain[1],g,true);
+ const split=reviewCalendar([f,g],events,d,n,new Map(),[m,exception]);
+ assert.equal(split.rows.find(x=>x.date===n).id,g.id);
+ const renamed=structuredClone(f);renamed.name='改名家';
+ assert.equal(reviewCalendar([renamed,g],events,d,n,new Map(),restored).uncertain.length,2);
+ const other=family('新村兩貓家',['新村兩貓']);
+ assert.equal(reviewCalendar([f,g,other],events,d,n,new Map(),restored).uncertain.length,2);
+ const archived=structuredClone(f);archived.archived=true;
+ assert.equal(reviewCalendar([archived,g],events,d,n,new Map(),restored).uncertain.length,2);
 });
