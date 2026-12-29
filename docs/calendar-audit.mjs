@@ -1,4 +1,4 @@
-import {bookingSegments,readLineReservations,validServiceDate} from './workspace-model.mjs?v=2.0.1126.145';
+import {bookingSegments,readLineReservations,validServiceDate} from './workspace-model.mjs?v=2.0.1126.146';
 
 export const CALENDAR_ACCOUNT='petsitterlili2025@gmail.com';
 export const CALENDAR_SCOPE='https://www.googleapis.com/auth/calendar.events.owned.readonly';
