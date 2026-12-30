@@ -1,4 +1,4 @@
-import {bookingSegments,readLineReservations,validServiceDate} from './workspace-model.mjs?v=2.0.1126.146';
+import {bookingSegments,readLineReservations,validServiceDate,manualReservation,reservationSegments,bindPendingNotes} from './workspace-model.mjs?v=2.0.1126.147';
 
 export const CALENDAR_ACCOUNT='petsitterlili2025@gmail.com';
 export const CALENDAR_SCOPE='https://www.googleapis.com/auth/calendar.events.owned.readonly';
@@ -147,4 +147,64 @@ export function reviewCalendar(families,events,from,to,choices=new Map(),remembe
  }).sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'zh-Hant'));
  const totals=Object.fromEntries(['match','missing','crmOnly','count','recorded','review'].map(k=>[k,rows.filter(x=>x.kind===k).length]));
  return {rows,totals,uncertain,excluded,issues,matchedTrips:rows.filter(x=>x.kind==='match').reduce((n,x)=>n+x.calendar,0)};
+}
+
+
+// Explicitly selected dates only. Existing trips are immutable; do not match
+// calendar time blocks to CRM visits or derive duration, scheme, or price.
+export function calendarBatchRows(result,id){
+ const ambiguous=new Set(result.uncertain.map(x=>x.date));
+ return result.rows.filter(r=>r.id===id&&['missing','count'].includes(r.kind)&&r.calendar>r.formal&&r.calendar<=4&&r.recorded===null&&!ambiguous.has(r.date)&&!r.events.some((e,i)=>r.events.some((v,j)=>j!==i&&e.start<v.end&&v.start<e.end)));
+}
+export const calendarRowKey=r=>JSON.stringify([r.id,r.date,r.calendar,r.formal,r.kind,r.events.map(e=>[e.id,e.title,e.start,e.end]).sort()]);
+const blankVisit=()=>({period:'',service:'',minutes:null,start:'',end:'',note:''});
+export function calendarDraft(f,rows){
+ if(!rows.length||rows.length>366||new Set(rows.map(r=>r.date)).size!==rows.length||rows.some(r=>r.id!==f.id||!validServiceDate(r.date)||r.calendar<=r.formal||r.calendar>4||!['missing','count'].includes(r.kind)||r.recorded!==null))throw Error('選取的差異無法安全帶入');
+ const existing=bookingSegments(f.booking);
+ return {days:rows.map(r=>{
+  const matches=existing.filter(s=>s.a<=r.date&&s.b>=r.date);
+  if(matches.length>1||(matches[0]?.visits.length||0)!==r.formal)throw Error('原預約已變動，請重新核對');
+  return {date:r.date,existingCount:r.formal,visits:[...(matches[0]?.visits||[]).map(v=>({...v,minutes:Number(v.minutes)})),...Array.from({length:r.calendar-r.formal},blankVisit)]};
+ }).sort((a,b)=>a.date.localeCompare(b.date))};
+}
+export function planCalendarBatch(f,rows,days){
+ if(f.archived||f.clientRisk?.status==='blacklist'||f.booking.dates||f.booking.times)throw Error('家庭停用或有舊式預約，請先核對');
+ const original=bookingSegments(f.booking),raw=f.booking.segments||[];
+ if(!Array.isArray(raw)||raw.length!==original.length||original.some(s=>!validServiceDate(s.a)||!validServiceDate(s.b)))throw Error('原預約格式異常，未寫入');
+ const sorted=[...original].sort((a,b)=>a.a.localeCompare(b.a));
+ if(sorted.some((s,i)=>i&&s.a<=sorted[i-1].b))throw Error('原預約日期重疊，未寫入');
+ const expected=calendarDraft(f,rows).days;
+ if(days.length!==expected.length||new Set(days.map(d=>d.date)).size!==days.length)throw Error('日期變動，請重新核對');
+ const additions=new Map();
+ for(const d of expected){
+  const edited=days.find(x=>x.date===d.date);
+  if(!edited||edited.visits?.length!==d.visits.length||readLineReservations(f).some(r=>r.state==='confirmed'&&r.days.some(x=>x.date===d.date)))throw Error(d.date+' 已有其他來源或趟數變動，未寫入');
+  // Existing visits are never rebuilt from editable inputs.
+  const old=original.find(s=>s.a<=d.date&&s.b>=d.date)?.visits||[];
+  const pending=manualReservation('calendar-preview',[d.date],edited.visits.slice(d.existingCount));
+  const extra=reservationSegments(pending,f.groups);
+  if(!extra)throw Error(d.date+'：請確認新增趟次的方案與服務分鐘');
+  additions.set(d.date,{a:d.date,b:d.date,visits:[...old,...extra[0].visits]});
+ }
+ const segments=[];
+ for(let i=0;i<original.length;i++){
+  const s=original[i],touched=[...additions.keys()].filter(d=>s.a<=d&&d<=s.b).sort();
+  if(!touched.length){segments.push({s,raw:raw[i]});continue;}
+  let start=s.a;
+  for(const d of touched){
+   if(start<d)segments.push({s:{...s,a:start,b:addCalendarDays(d,-1)}});
+   segments.push({s:additions.get(d)});additions.delete(d);start=addCalendarDays(d,1);
+  }
+  if(start<=s.b)segments.push({s:{...s,a:start}});
+ }
+ for(const s of additions.values())segments.push({s});
+ segments.sort((a,b)=>a.s.a.localeCompare(b.s.a));
+ // Merge only new adjacent equivalent entries; preserve untouched raw records.
+ const merged=[];
+ for(const x of segments){const last=merged.at(-1);if(last&&!last.raw&&!x.raw&&addCalendarDays(last.s.b,1)===x.s.a&&JSON.stringify(last.s.visits)===JSON.stringify(x.s.visits))last.s.b=x.s.b;else merged.push(x);}
+ const next=structuredClone(f);
+ next.booking.segments=merged.map(x=>x.raw??JSON.stringify(x.s));
+ next.booking.services=[...new Set(merged.flatMap(x=>x.s.visits.map(v=>v.service)))];
+ bindPendingNotes(next);
+ return next;
 }

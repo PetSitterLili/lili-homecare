@@ -101,3 +101,55 @@ test('confirmed aliases share known marker variants and survive requery; changed
  const archived=structuredClone(f);archived.archived=true;
  assert.equal(reviewCalendar([archived,g],events,d,n,new Map(),restored).uncertain.length,2);
 });
+
+import {calendarBatchRows,calendarDraft,planCalendarBatch,calendarRowKey} from '../docs/calendar-audit.mjs';
+import {bookingSegments} from '../docs/workspace-model.mjs';
+test('calendar batch requires selected, identified, additive rows, preserves existing visits and quote records',()=>{
+ const f=family('橘子家',['橘子'],[seg(d,n),seg('2027-01-08')]);
+ f.booking.quote='unchanged';f.booking.cycleQuotes=['original'];f.booking.quoteHistory=['historical'];
+ const original=structuredClone(f);
+ const result=reviewCalendar([f],[timed('a','橘子',d,'08:00','09:00'),timed('b','橘子',d,'15:00','16:00'),timed('c','橘子',y)],d,'2027-01-08');
+ const rows=calendarBatchRows(result,f.id);assert.deepEqual(rows.map(r=>[r.date,r.formal,r.calendar]),[[d,1,2],[y,0,1]]);
+ const draft=calendarDraft(f,rows);assert.deepEqual(draft.days.map(x=>x.existingCount),[1,0]);assert.equal(draft.days[0].visits[1].minutes,null);
+ assert.throws(()=>planCalendarBatch(f,rows,draft.days),/服務分鐘/);
+ for(const x of draft.days)for(const v of x.visits.slice(x.existingCount)){v.service='生活照顧';v.minutes=45;}
+ // Even altered editor representations of original visits cannot overwrite existing records.
+ draft.days[0].visits[0].note='do not overwrite';
+ const next=planCalendarBatch(f,rows,draft.days);
+ assert.deepEqual(f,original);
+ const rs=bookingSegments(next.booking);
+ assert.deepEqual(rs.find(x=>x.a===d).visits[0],v);
+ assert.equal(rs.find(x=>x.a===d).visits[1].minutes,'45');
+ assert.equal(rs.find(x=>x.a===n).visits.length,1);assert.equal(next.booking.segments.at(-1),original.booking.segments.at(-1));
+ for(const k of ['quote','cycleQuotes','quoteHistory'])assert.deepEqual(next.booking[k],f.booking[k]);
+ assert.equal(next.lineReservations,undefined);
+ assert.equal(calendarBatchRows(reviewCalendar([next],result.rows.flatMap(r=>r.events).map(e=>({id:e.id,summary:e.title,status:'confirmed',start:{dateTime:e.start},end:{dateTime:e.end}})),d,'2027-01-08'),f.id).length,0);
+ assert.throws(()=>planCalendarBatch(next,rows,draft.days),/變動/);
+});
+test('unknown, recorded, overlapping calendar times, reverse differences and more than four trips are not importable',()=>{
+ const f=family('橘子家',['橘子'],[seg(n)]);
+ let events=[timed('a','橘子',d),timed('b','橘子',d,'14:30','16:00')];
+ assert.equal(calendarBatchRows(reviewCalendar([f],events,d,y),f.id).length,0);
+ events=[timed('a','橘子',d),timed('unknown','未知',d,'08:00','09:00')];
+ assert.equal(calendarBatchRows(reviewCalendar([f],events,d,y),f.id).length,0);
+ f.lineReservations=[manualReservation('qa-pending',[d],[v])];
+ assert.equal(calendarBatchRows(reviewCalendar([f],[timed('a','橘子',d)],d,y),f.id).length,0);
+ f.lineReservations=[];
+ events=Array.from({length:5},(_,i)=>timed('a'+i,'橘子',d,'0'+(i+1)+':00','0'+(i+1)+':30'));
+ assert.equal(calendarBatchRows(reviewCalendar([f],events,d,y),f.id).length,0);
+});
+test('batch detects changed dates, count, source or malformed data; new consecutive dates group without rewriting untouched raw segments',()=>{
+ const f=family('橘子家',['橘子'],[seg('2027-02-01')]);
+ const events=[timed('a','橘子',d),timed('b','橘子',n)];
+ const rows=calendarBatchRows(reviewCalendar([f],events,d,y),f.id);
+ const draft=calendarDraft(f,rows);for(const x of draft.days){x.visits[0].service='生活照顧';x.visits[0].minutes=30;}
+ assert.throws(()=>planCalendarBatch(f,rows,draft.days.slice(0,1)),/日期變動/);
+ assert.throws(()=>planCalendarBatch(f,rows,[{...draft.days[0],visits:[]},draft.days[1]]),/趟數變動/);
+ const next=planCalendarBatch(f,rows,draft.days);
+ assert.equal(bookingSegments(next.booking)[0].b,n);
+ assert.equal(next.booking.segments.at(-1),f.booking.segments.at(-1));
+ const changed=reviewCalendar([f],[timed('a','橘子',d,'16:00','17:00'),events[1]],d,y);
+ assert.notEqual(calendarRowKey(rows[0]),calendarRowKey(changed.rows[0]));
+ f.lineReservations=[manualReservation('new-source',[d],[v])];assert.throws(()=>planCalendarBatch(f,rows,draft.days),/其他來源/);
+ f.lineReservations=[];f.booking.segments.push('bad');assert.throws(()=>planCalendarBatch(f,rows,draft.days),/格式異常/);
+});
