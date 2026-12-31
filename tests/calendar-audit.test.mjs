@@ -153,3 +153,40 @@ test('batch detects changed dates, count, source or malformed data; new consecut
  f.lineReservations=[manualReservation('new-source',[d],[v])];assert.throws(()=>planCalendarBatch(f,rows,draft.days),/其他來源/);
  f.lineReservations=[];f.booking.segments.push('bad');assert.throws(()=>planCalendarBatch(f,rows,draft.days),/格式異常/);
 });
+
+test('calendar title arrival uses explicit clocks, never calendar duration; ambiguous partial trips remain unassigned',()=>{
+ const f=family('橘子家',['橘子'],[seg(d)]);
+ const events=[timed('a','✅0830橘子',d,'08:00','09:00'),timed('b','v藏🔑1530橘子',d,'15:00','17:00'),timed('c','🎀1500橘子',n,'14:30','16:00'),timed('d','1830橘子',y,'17:30','22:30')];
+ const result=reviewCalendar([f],events,d,y),rows=calendarBatchRows(result,f.id),draft=calendarDraft(f,rows);
+ assert.equal(draft.days.length,3);assert.equal(draft.days[0].visits[1].arrivalAt,undefined);
+ assert.deepEqual(draft.days[0].arrivalHints[0].map(x=>x.time),['08:30','15:30']);
+ assert.equal(draft.days[1].visits[0].arrivalAt,'15:00');assert.equal(draft.days[2].visits[0].arrivalAt,'18:30');
+ assert.equal(draft.days[2].visits[0].minutes,null);assert.equal(draft.days[2].visits[0].start,'');assert.equal(draft.days[2].visits[0].end,'');
+ for(const x of draft.days){for(const visit of x.visits.slice(x.existingCount)){visit.service='生活照顧';visit.minutes=30;}}
+ const next=planCalendarBatch(f,rows,draft.days);assert.deepEqual(bookingSegments(next.booking)[0].visits[0],v);
+ assert.equal(bookingSegments(next.booking).at(-1).visits[0].arrivalAt,'18:30');
+});
+test('title clock parser rejects unmarked, malformed and date-like titles; outside block is only a choice',async()=>{
+ const {calendarTitleArrival}=await import('../docs/calendar-audit.mjs');
+ const e=title=>({title,start:d+'T14:30:00+08:00',end:d+'T16:00:00+08:00'});
+ assert.deepEqual(calendarTitleArrival(e('✅１５３０貓咪家'),d),{time:'15:30',withinBlock:true});
+ assert.deepEqual(calendarTitleArrival(e('🎀15:10橘子'),d),{time:'15:10',withinBlock:true});
+ assert.deepEqual(calendarTitleArrival(e('1830橘子'),d),{time:'18:30',withinBlock:false});
+ for(const t of ['橘子','15橘子','2560橘子','2027年橘子','1530元','1530貓','1530-1600橘子','1530'])assert.equal(calendarTitleArrival(e(t),d),null,t);
+ const f=family('橘子家',['橘子']),r=reviewCalendar([f],[timed('q','1830橘子',d,'14:30','16:00')],d,d);
+ const draft=calendarDraft(f,calendarBatchRows(r,f.id));assert.equal(draft.days[0].visits[0].arrivalAt,undefined);assert.deepEqual(draft.days[0].arrivalHints,[[{time:'18:30',withinBlock:false}]]);
+});
+test('arrival point validates and survives manual, stored and rendered reservations without changing service minutes',async()=>{
+ const {validReservation,reservationSegments,bookingLines,normalize}=await import('../docs/workspace-model.mjs');
+ const {pdfBookingLines}=await import('../docs/plan-pdf.mjs');
+ const f=family('橘子家',['橘子']);const a={...v,arrivalAt:'15:30'};
+ const r=manualReservation('qa',[d],[a]);assert(validReservation(r));
+ assert.throws(()=>manualReservation('qa',[d],[{...a,start:'15:00',end:'16:00'}]));
+ assert.throws(()=>manualReservation('qa',[d],[{...a,arrivalMode:'flex'}]));
+ assert.throws(()=>manualReservation('qa',[d],[{...a,arrivalAt:'25:00'}]));
+ f.booking.segments=reservationSegments(r,f.groups).map(JSON.stringify);
+ const saved=normalize(f);assert.equal(bookingSegments(saved.booking)[0].visits[0].arrivalAt,'15:30');
+ assert.equal(bookingSegments(saved.booking)[0].visits[0].minutes,'30');
+ assert(bookingLines(saved.booking,saved.groups).includes('預計抵達時間：15:30'));
+ assert(pdfBookingLines(saved).includes('預計抵達：15:30'));
+});

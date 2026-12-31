@@ -1,6 +1,6 @@
-import {dailyRouteFamilies,suggestedRoute,routeLength,routeGoogleGroups,routePinUrl,routeLayout} from './route-planner.mjs?v=2.0.1126.148';
+import {dailyRouteFamilies,suggestedRoute,routeLength,routeGoogleGroups,routePinUrl,routeLayout} from './route-planner.mjs?v=2.0.1126.149';
 
-import {chiayiAreas} from './chiayi-outline.mjs?v=2.0.1126.148';
+import {chiayiAreas} from './chiayi-outline.mjs?v=2.0.1126.149';
 
 const cityPoints=chiayiAreas.filter(a=>a.city).flatMap(a=>a.rings.flat());
 const cityBounds={west:Math.min(...cityPoints.map(p=>p[0])),east:Math.max(...cityPoints.map(p=>p[0])),south:Math.min(...cityPoints.map(p=>p[1])),north:Math.max(...cityPoints.map(p=>p[1]))};
@@ -41,7 +41,7 @@ const option=(value,text)=>{const o=el('option',text);o.value=value;return o;};
 const link=(text,url)=>{const a=el('a',text,'route-link');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';return a;};
 const dateShift=(v,n)=>new Date(Date.parse(v+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 const visitsLabel=x=>x.ambiguous?'預約重疊，趟次需核對':!x.booked?'手動加入（非當日已確認預約）':x.visits?x.visits.length+' 趟':'趟次待確認';
-const windows=x=>!x.visits?[]:x.visits.map(v=>v.start&&v.end?v.start+'～'+v.end:(v.period||'')+(v.arrivalMode==='flex'?'（彈性）':'')).filter(Boolean);
+const windows=x=>!x.visits?[]:x.visits.map(v=>v.arrivalAt?v.arrivalAt+'（預計）':v.start&&v.end?v.start+'～'+v.end:(v.period||'')+(v.arrivalMode==='flex'?'（彈性）':'')).filter(Boolean);
 const risk=x=>x.risk==='blacklist'?'｜黑名單，請核對':x.risk==='watch'?'｜重點注意':'';
 
 export function mountRoutePlanner(body,dialog,records,today){

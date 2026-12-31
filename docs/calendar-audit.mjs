@@ -1,4 +1,4 @@
-import {bookingSegments,readLineReservations,validServiceDate,manualReservation,reservationSegments,bindPendingNotes} from './workspace-model.mjs?v=2.0.1126.148';
+import {bookingSegments,readLineReservations,validServiceDate,manualReservation,reservationSegments,bindPendingNotes} from './workspace-model.mjs?v=2.0.1126.149';
 
 export const CALENDAR_ACCOUNT='petsitterlili2025@gmail.com';
 export const CALENDAR_SCOPE='https://www.googleapis.com/auth/calendar.events.owned.readonly';
@@ -95,7 +95,19 @@ export function loadCalendarMatches(storage){
  try{const a=JSON.parse(storage.getItem(CALENDAR_MATCH_STORAGE)||'[]');return Array.isArray(a)?a.filter(x=>x&&['key','candidates','id','identity'].every(k=>typeof x[k]==='string'&&x[k].length)):[];}catch{return [];}
 }
 export function saveCalendarMatches(storage,matches){try{storage.setItem(CALENDAR_MATCH_STORAGE,JSON.stringify(matches));return true;}catch{return false;}}
-const visitLabel=v=>v.start&&v.end?v.start+'～'+v.end:v.period||'時段未指定';
+const visitLabel=v=>v.arrivalAt|| (v.start&&v.end?v.start+'～'+v.end:v.period||'時段未指定');
+// Only a clock actually written at the start of the title (after known admin marks).
+// Calendar block boundaries include travel/buffer; they are not arrival times.
+export function calendarTitleArrival(e,date){
+ const title=String(e?.title||'').normalize('NFKC').replace(/^(?:[vV](?=[\s\d警藏信💰✅🔑🎀])|[警藏信💰💵💴💶💷🪙🔑🗝✅✔☑🎀📌︎️\s])+/u,'');
+ const m=title.match(/^(?:(\d{1,2}):([0-5]\d)|(\d{1,2})([0-5]\d))(?=$|[^\d])/u);
+ if(!m||Number(m[1]||m[3])>23)return null;
+ const rest=title.slice(m[0].length).trim();
+ if(!rest||/^(?:[年月日號元歲趟隻]|[-/～~至：:])/u.test(rest)||/^[貓狗犬]$/u.test(rest))return null;
+ const time=String(Number(m[1]||m[3])).padStart(2,'0')+':'+(m[2]||m[4]);
+ const at=Date.parse(date+'T'+time+':00+08:00'),start=Date.parse(e.start),end=Date.parse(e.end);
+ return {time,withinBlock:Number.isFinite(at)&&at>=start&&at<end};
+}
 
 export function reviewCalendar(families,events,from,to,choices=new Map(),remembered=[]){
  checkRange(from,to);
@@ -150,8 +162,8 @@ export function reviewCalendar(families,events,from,to,choices=new Map(),remembe
 }
 
 
-// Explicitly selected dates only. Existing trips are immutable; do not match
-// calendar time blocks to CRM visits or derive duration, scheme, or price.
+// Explicitly selected dates only. Existing trips are immutable; calendar block
+// length is never a service duration, and partial-day differences do not identify which trip is missing.
 export function calendarBatchRows(result,id){
  const ambiguous=new Set(result.uncertain.map(x=>x.date));
  return result.rows.filter(r=>r.id===id&&['missing','count'].includes(r.kind)&&r.calendar>r.formal&&r.calendar<=4&&r.recorded===null&&!ambiguous.has(r.date)&&!r.events.some((e,i)=>r.events.some((v,j)=>j!==i&&e.start<v.end&&v.start<e.end)));
@@ -164,7 +176,16 @@ export function calendarDraft(f,rows){
  return {days:rows.map(r=>{
   const matches=existing.filter(s=>s.a<=r.date&&s.b>=r.date);
   if(matches.length>1||(matches[0]?.visits.length||0)!==r.formal)throw Error('原預約已變動，請重新核對');
-  return {date:r.date,existingCount:r.formal,visits:[...(matches[0]?.visits||[]).map(v=>({...v,minutes:Number(v.minutes)})),...Array.from({length:r.calendar-r.formal},blankVisit)]};
+  const ordered=[...r.events].sort((a,b)=>a.start.localeCompare(b.start)||a.id.localeCompare(b.id));
+  const hints=ordered.map(e=>calendarTitleArrival(e,r.date));
+  const available=[...new Map(hints.filter(Boolean).map(h=>[h.time,h])).values()];
+  const newVisits=Array.from({length:r.calendar-r.formal},(_,i)=>{
+   const v=blankVisit(),h=r.formal===0?hints[i]:null;
+   if(h?.withinBlock)v.arrivalAt=h.time;return v;
+  });
+  // With an existing trip, present the choices but never decide which event is unrecorded.
+  const arrivalHints=newVisits.map((_,i)=>r.formal?available:(hints[i]?[hints[i]]:[]));
+  return {date:r.date,existingCount:r.formal,visits:[...(matches[0]?.visits||[]).map(v=>({...v,minutes:Number(v.minutes)})),...newVisits],...(arrivalHints.some(x=>x.length)?{arrivalHints}:{})};
  }).sort((a,b)=>a.date.localeCompare(b.date))};
 }
 export function planCalendarBatch(f,rows,days){
@@ -184,6 +205,8 @@ export function planCalendarBatch(f,rows,days){
   const pending=manualReservation('calendar-preview',[d.date],edited.visits.slice(d.existingCount));
   const extra=reservationSegments(pending,f.groups);
   if(!extra)throw Error(d.date+'：請確認新增趟次的方案與服務分鐘');
+  const added=extra[0].visits,points=[...old,...added].map(v=>v.arrivalAt).filter(Boolean);
+  if(added.some(v=>v.arrivalAt&&points.filter(t=>t===v.arrivalAt).length>1))throw Error(d.date+'：新增趟次的預計抵達時間重複，請確認');
   additions.set(d.date,{a:d.date,b:d.date,visits:[...old,...extra[0].visits]});
  }
  const segments=[];
