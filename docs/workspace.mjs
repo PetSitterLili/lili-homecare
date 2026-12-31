@@ -1,17 +1,17 @@
-import {CalendarAuditReader,CALENDAR_ACCOUNT,addCalendarDays,reviewCalendar,rememberCalendarFamily,loadCalendarMatches,saveCalendarMatches,calendarBatchRows,calendarRowKey,calendarDraft,planCalendarBatch} from './calendar-audit.mjs?v=2.0.1126.150';
-import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.150';
-import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.150';
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.150';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.150';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.150';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.150';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.150';
+import {CalendarAuditReader,CALENDAR_ACCOUNT,addCalendarDays,reviewCalendar,rememberCalendarFamily,loadCalendarMatches,saveCalendarMatches,calendarBatchRows,calendarRowKey,calendarDraft,planCalendarBatch,verifyCalendarCloud} from './calendar-audit.mjs?v=2.0.1126.151';
+import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.151';
+import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.151';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.151';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.151';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.151';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.151';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.151';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.150';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.150';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.150';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.150';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.150';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.151';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.151';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.151';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.151';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.151';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -2212,24 +2212,20 @@ function calendarAuditDialog(){
     if(!safe()||!previous.remote?.base)throw Error('尚未完成 Google Drive 全域同步，請稍候或核對同步狀態，再次預覽確認；編輯內容保留，未寫入');
     importingLegacy=true;locked=true;status();
     // Re-read calendar and authoritative family, not stale audit results.
+    const auditSnapshot=records.map(r=>structuredClone(r));
     const freshEvents=await calendarReader.events(originalRange[0],originalRange[1]);
-    const freshResult=reviewCalendar(records.map(r=>r.f),freshEvents,...originalRange,choices,matches);
+    const freshResult=reviewCalendar(auditSnapshot.map(r=>r.f),freshEvents,...originalRange,choices,matches);
     const freshRows=calendarBatchRows(freshResult,id).filter(r=>rows.some(x=>x.date===r.date));
     if(JSON.stringify(freshRows.map(calendarRowKey).sort())!==JSON.stringify(originalKeys))throw Error('月曆或辨識結果已變動，請重新查詢；未寫入');
-    const indexMatches=cloudFamilies=>cloudFamilies.length===records.length&&new Set(cloudFamilies.map(x=>x.id)).size===cloudFamilies.length&&records.every(r=>cloudFamilies.some(x=>x.id===r.remote?.id&&x.version===r.remote.version));
-    let cloudFamilies=await drive.families();
-    // The list can briefly lag the exact version just read back after a preceding save.
-    // Only accept a fresh exact match; persistent differences still fail closed.
-    if(!indexMatches(cloudFamilies)&&stable()&&ready()){await new Promise(r=>setTimeout(r,650));cloudFamilies=await drive.families();}
-    if(!indexMatches(cloudFamilies)){versionPending=true;throw Error('雲端家庭版本已變動，請在本視窗重新核對雲端版本；編輯內容保留，未寫入');}
-    const remote=await drive.load(previous.remote.id);
-    if(remote.data.id!==id||remote.base!==previous.remote.base||remote.version!==previous.remote.version){versionPending=true;throw Error('雲端家庭版本已變動，請重新核對；原編輯內容保留，未寫入');}
-    if(!stable()||!modal.open||!dlg.open||!ready())throw Error('家庭或連線已改變；未寫入');
-    const next={...structuredClone(record),f:updated,rev:record.rev+1};next.f.updatedAt=new Date().toISOString();
-    if(!await db.replaceUnchanged(previous,next))throw Error('其他視窗已修改家庭資料，未寫入；請重新核對');
-    Object.assign(record,next);events=freshEvents;pdf=null;undo=[];if(entry)render();else list();
+    const remotes=await verifyCalendarCloud(auditSnapshot,id,drive);
+    if(!stable()||!modal.open||!dlg.open||!ready()||!calendarReader.connected||JSON.stringify(records)!==JSON.stringify(auditSnapshot))throw Error('家庭或連線已改變；未寫入');
+    const next={...structuredClone(record),remote:remotes.get(id),f:updated,rev:record.rev+1};next.f.updatedAt=new Date().toISOString();
+    const replacements=[next,...auditSnapshot.filter(r=>r.id!==id&&remotes.has(r.id)&&JSON.stringify(remotes.get(r.id))!==JSON.stringify(r.remote)).map(r=>({...r,remote:remotes.get(r.id)}))];
+    if(!await db.replaceCalendarUnchanged(auditSnapshot,replacements))throw Error('其他視窗已修改家庭資料，未寫入；請重新核對');
+    for(const replacement of replacements)Object.assign(records.find(r=>r.id===replacement.id),replacement);
+    versionPending=false;events=freshEvents;pdf=null;undo=[];if(entry)render();else list();
     modal.close();navRefresh(dlg,draw);toast('已保存 '+total+' 趟至本機 CRM，請確認 Drive 同步完成。');
-   }catch(e){if(e.status===401){forgetGrant();sessionMessage('remember',null);}toast(e.message);}
+   }catch(e){if(e.calendarCloudConflict)versionPending=true;if(e.status===401){forgetGrant();sessionMessage('remember',null);}toast(e.message);}
    finally{saving=false;if(locked){importingLegacy=false;schedule();status();}refreshConnections();syncControls();}
   };
   bookingEditor(record.f.booking,record.f.groups,null,{record,draft,commit,connectionPanel:()=>connectionView({editor:true,versionPending:()=>versionPending,versionRecovered:()=>{versionPending=false;}}),refreshConnections});

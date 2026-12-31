@@ -7,6 +7,18 @@ export function storeDB(db){return {replaceBatchUnchanged(pairs){
  for(const {previous,next} of pairs){const read=store.get(previous.id);read.onsuccess=()=>{const v=read.result;if(!v||v.rev!==previous.rev||v.syncedRev!==previous.syncedRev||v.remote?.base!==previous.remote?.base||JSON.stringify(v.f)!==JSON.stringify(previous.f)){mismatch=true;tx.abort();return;}if(--left===0)for(const pair of pairs)store.put(pair.next);};}
  tx.oncomplete=()=>resolve(true);tx.onabort=()=>mismatch?resolve(false):reject(tx.error||Error('批次保存失敗'));tx.onerror=()=>{};
  });
+},replaceCalendarUnchanged(previous,replacements){
+ // One transaction validates the whole family set, then writes only the
+ // confirmed target and any verified metadata-only corrections.
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('families','readwrite'),store=tx.objectStore('families'),read=store.getAll();let saved=false;
+  read.onsuccess=()=>{
+   const actual=new Map(read.result.map(r=>[r.id,r]));
+   if(actual.size!==previous.length||previous.some(r=>JSON.stringify(actual.get(r.id))!==JSON.stringify(r)))return;
+   for(const r of replacements)store.put(r);saved=true;
+  };
+  tx.oncomplete=()=>resolve(saved);tx.onabort=tx.onerror=()=>reject(tx.error||Error('預約核對保存失敗'));
+ });
 },replaceUnchanged(previous,next){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction('families','readwrite'),store=tx.objectStore('families'),read=store.get(previous.id);let saved=false;

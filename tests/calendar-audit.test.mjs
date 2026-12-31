@@ -203,3 +203,26 @@ test('multiple same-day and multi-day title clocks, bow plan only from an explic
  const partial=family('橘子家',['橘子'],[seg(d)]),rr=reviewCalendar([partial],events,d,n),dd=calendarDraft(partial,calendarBatchRows(rr,partial.id));
  assert.equal(dd.days[0].visits[1].arrivalAt,undefined);assert.equal(dd.days[0].visits[1].service,'');
 });
+
+test('cloud reconciliation accepts stale list and same-content metadata drift only',async()=>{
+ const {verifyCalendarCloud}=await import('../docs/calendar-audit.mjs');
+ const rows=['a','b','c'].map(id=>({id,remote:{id:'file-'+id,version:'10',base:'base-'+id}}));
+ const list=[{id:'file-a',version:'9'},{id:'file-b',version:'11'},{id:'file-c',version:'10'}];
+ const actual={a:'10',b:'11',c:'12'},loads=[];
+ const drive={families:async()=>list,load:async file=>{const id=file.slice(5);loads.push(id);return {data:{id},version:actual[id],base:'base-'+id,etag:'etag-'+id};}};
+ const result=await verifyCalendarCloud(rows,'c',drive,{pause:async()=>{}});
+ assert.deepEqual(loads,['a','b','c']);assert.deepEqual([...result.values()].map(x=>x.version),['10','11','12']);
+ assert(rows.every(r=>r.remote.version==='10'));
+ const ordinary=await verifyCalendarCloud(rows,'c',{...drive,families:async()=>rows.map(r=>r.remote)},{pause:async()=>{}});assert.deepEqual([...ordinary.keys()],['c']);
+});
+
+test('cloud reconciliation blocks changed content, wrong identity, missing/extra/duplicate files, stale direct reads',async()=>{
+ const {verifyCalendarCloud}=await import('../docs/calendar-audit.mjs');
+ const rows=['a','b'].map(id=>({id,remote:{id:'file-'+id,version:'10',base:'base-'+id}})),list=rows.map(r=>({...r.remote,version:'11'}));
+ const good=file=>({data:{id:file.slice(5)},base:'base-'+file.slice(5),version:'11',etag:'etag'});
+ const verify=(l,load)=>verifyCalendarCloud(rows,'b',{families:async()=>l,load:async file=>load(file)},{pause:async()=>{}});
+ for(const bad of [list.slice(0,1),[...list,{id:'file-c',version:'11'}],[list[0],list[0]],[{...list[0],version:undefined},list[1]]])await assert.rejects(verify(bad,good),/家庭清單/);
+ await assert.rejects(verify(list,file=>({...good(file),base:'modified'})),/實際內容/);
+ await assert.rejects(verify(list,file=>({...good(file),data:{id:'wrong'}})),/實際內容/);
+ await assert.rejects(verify(list,file=>({...good(file),version:'10'})),/最新雲端版本/);
+});

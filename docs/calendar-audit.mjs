@@ -1,4 +1,4 @@
-import {bookingSegments,readLineReservations,validServiceDate,manualReservation,reservationSegments,bindPendingNotes} from './workspace-model.mjs?v=2.0.1126.150';
+import {bookingSegments,readLineReservations,validServiceDate,manualReservation,reservationSegments,bindPendingNotes} from './workspace-model.mjs?v=2.0.1126.151';
 
 export const CALENDAR_ACCOUNT='petsitterlili2025@gmail.com';
 export const CALENDAR_SCOPE='https://www.googleapis.com/auth/calendar.events.owned.readonly';
@@ -236,4 +236,29 @@ export function planCalendarBatch(f,rows,days){
  next.booking.services=[...new Set(merged.flatMap(x=>x.s.visits.map(v=>v.service)))];
  bindPendingNotes(next);
  return next;
+}
+
+
+// Drive file versions can change for metadata alone; only a verified content
+// digest is authority for accepting such a change. Never write cloud data here.
+export async function verifyCalendarCloud(records,targetId,drive,{pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+ const conflict=reason=>Object.assign(Error('雲端家庭版本已變動：'+reason+'。請在本視窗重新核對雲端版本；編輯內容保留，未寫入'),{calendarCloudConflict:true});
+ const version=v=>typeof v==='string'&&/^\d+$/.test(v)||typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?BigInt(v):null;
+ const ids=new Set(records.map(r=>r.id)),remoteIds=new Set(records.map(r=>r.remote?.id));
+ if(!ids.has(targetId)||ids.size!==records.length||remoteIds.size!==records.length||records.some(r=>!r.remote?.id||!r.remote?.base||version(r.remote.version)===null))throw conflict('本機同步基準不完整');
+ const index=list=>Array.isArray(list)&&list.length===records.length&&new Set(list.map(x=>x?.id)).size===list.length&&list.every(x=>remoteIds.has(x?.id)&&version(x.version)!==null);
+ let list=await drive.families();
+ if(!index(list)){await pause(650);list=await drive.families();}
+ if(!index(list))throw conflict('家庭清單新增、缺少、重複或版本不完整');
+ const byId=new Map(list.map(x=>[x.id,x])),remotes=new Map();
+ for(const r of records){
+  const known=r.remote,listed=version(byId.get(known.id).version),baseline=version(known.version);
+  if(r.id!==targetId&&listed===baseline)continue;
+  let remote=await drive.load(known.id),actual=version(remote.version);
+  if(actual===null||actual<baseline||actual<listed){await pause(300);remote=await drive.load(known.id);actual=version(remote.version);}
+  if(actual===null||actual<baseline||actual<listed)throw conflict('無法確認最新雲端版本');
+  if(remote.data?.id!==r.id||remote.base!==known.base)throw conflict('家庭實際內容與已同步基準不同');
+  remotes.set(r.id,{...known,version:remote.version,etag:remote.etag,base:remote.base});
+ }
+ return remotes;
 }
