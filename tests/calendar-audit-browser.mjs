@@ -29,7 +29,7 @@ try{
  `});
  await send('Page.navigate',{url:'http://127.0.0.1:18783/'});await waitFor("document.body?.innerText.includes('新增家庭')");
  const seed=await ev(`(async()=>{
-  const {fresh,taipeiDate,manualReservation}=await import('./workspace-model.mjs?v=2.0.1126.149');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.149');
+  const {fresh,taipeiDate,manualReservation}=await import('./workspace-model.mjs?v=2.0.1126.150');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.150');
   const today=taipeiDate(),tomorrow=new Date(Date.parse(today)+86400000).toISOString().slice(0,10),next=new Date(Date.parse(today)+2*86400000).toISOString().slice(0,10),v={service:'生活照顧',minutes:'30',start:'',end:'',period:'下午',note:''};
   const f=(name,dates)=>{const x=fresh();x.name=name+'家';x.groups.cat.pets=[{name}];x.booking.segments=dates.map(d=>JSON.stringify({a:d,b:d,visits:[v]}));return x;};
   const a=f('米卡',[today]),b=f('布丁',[tomorrow]),c=f('栗子',[]),p=f('豆豆',[]),count=f('栗米',[today]),review=f('雪球',[today]);p.lineReservations=[manualReservation('qa-source',[today],[v])];
@@ -38,7 +38,7 @@ try{
  })()`);
  await send('Page.reload');await waitFor("document.body?.innerText.includes('米卡家')");
  await ev(`(()=>{const {today,tomorrow,next}=${JSON.stringify(seed)};const t=(id,summary,d,time='14:00')=>({id,summary,status:'confirmed',eventType:'default',start:{dateTime:d+'T'+time+':00+08:00'},end:{dateTime:d+'T23:00:00+08:00'}});window.__calendarQA.events=[t('1','v警🔑14米卡',today),t('2','16栗子',today),t('3','豆豆',today),t('4','待辨識兩貓',next),t('5','布丁家訪',tomorrow),t('6','🎀待辨識兩貓',tomorrow),t('7','栗米',today,'08:00'),t('8','栗米',today,'11:00'),t('9','雪球',today,'10:00'),t('10','雪球',today,'10:00')];})()`);
- const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.149');return JSON.stringify(await storeDB(await openDB()).all())})()");
+ const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.150');return JSON.stringify(await storeDB(await openDB()).all())})()");
  const before=await read(),scope="document.querySelector('.calendar-audit-dialog[open]')";
  const by=async selector=>{await ev(`document.querySelector(${JSON.stringify(selector)}).click()`);await sleep(180);};
  const back=async()=>{await ev('history.back()');await sleep(350);};
@@ -51,7 +51,7 @@ try{
  assert.equal(await ev('window.__calendarQA.calls.length'),2);assert(await ev("window.__calendarQA.calls.every(c=>c.method==='GET'&&c.cache==='no-store'&&c.url.includes('%40gmail.com/events'))"));assert(await ev("window.__calendarQA.auth.every(a=>a.scope.endsWith('calendar.events.owned.readonly')&&a.include===false&&a.override.include_granted_scopes===false)"));
  assert.equal(await ev("document.querySelector('.calendar-audit-summary .missing strong').textContent"),'1');
  // Seven counter cards are real controls: same-dialog filter and direct jump to the category.
- const visibleTarget=(kind,empty=false)=>ev(`(()=>{const d=${scope},h=d.querySelector('.dialog-close-header').getBoundingClientRect(),g=d.querySelector('[data-calendar-audit-target="${kind}"]'),t=g?.querySelector('${empty?'p':'.calendar-audit-item'}'),b=t?.getBoundingClientRect();return !!b&&g.getBoundingClientRect().top>=h.bottom-2&&b.top<d.getBoundingClientRect().bottom-10&&b.bottom>h.bottom&&d.querySelector('.calendar-audit-filters select').value==='${kind}';})()`);
+ const visibleTarget=(kind,empty=false)=>ev(`(()=>{const d=${scope},h=d.querySelector('.dialog-close-header').getBoundingClientRect(),g=(!${empty}&&['missing','count'].includes('${kind}')&&d.querySelector('.calendar-batch-panel'))||d.querySelector('[data-calendar-audit-target="${kind}"]'),t=g?.querySelector('${empty?'p':'.calendar-audit-item, summary'}'),b=t?.getBoundingClientRect();return !!b&&g.getBoundingClientRect().top>=h.bottom-2&&b.top<d.getBoundingClientRect().bottom-10&&b.bottom>h.bottom&&d.querySelector('.calendar-audit-filters select').value==='${kind}';})()`);
  const tap=async selector=>{
   const point=await ev(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});b.scrollIntoView({block:'center',behavior:'instant'});const r=b.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)};})()`);
   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(90);

@@ -1,4 +1,4 @@
-import {bookingSegments,readLineReservations,validServiceDate,manualReservation,reservationSegments,bindPendingNotes} from './workspace-model.mjs?v=2.0.1126.149';
+import {bookingSegments,readLineReservations,validServiceDate,manualReservation,reservationSegments,bindPendingNotes} from './workspace-model.mjs?v=2.0.1126.150';
 
 export const CALENDAR_ACCOUNT='petsitterlili2025@gmail.com';
 export const CALENDAR_SCOPE='https://www.googleapis.com/auth/calendar.events.owned.readonly';
@@ -100,11 +100,13 @@ const visitLabel=v=>v.arrivalAt|| (v.start&&v.end?v.start+'～'+v.end:v.period||
 // Calendar block boundaries include travel/buffer; they are not arrival times.
 export function calendarTitleArrival(e,date){
  const title=String(e?.title||'').normalize('NFKC').replace(/^(?:[vV](?=[\s\d警藏信💰✅🔑🎀])|[警藏信💰💵💴💶💷🪙🔑🗝✅✔☑🎀📌︎️\s])+/u,'');
- const m=title.match(/^(?:(\d{1,2}):([0-5]\d)|(\d{1,2})([0-5]\d))(?=$|[^\d])/u);
- if(!m||Number(m[1]||m[3])>23)return null;
+ // Explicit 1530/15:30, and the established hour shorthand 15 -> 15:00.
+ // Reject number-like dates, charges, counts, and ambiguous species prefixes for hour-only titles.
+ const m=title.match(/^(?:(\d{1,2}):([0-5]\d)|(\d{1,2})([0-5]\d)|(\d{1,2})(?:點|時)?)(?!\d)/u);
+ if(!m||Number(m[1]||m[3]||m[5])>23)return null;
  const rest=title.slice(m[0].length).trim();
- if(!rest||/^(?:[年月日號元歲趟隻]|[-/～~至：:])/u.test(rest)||/^[貓狗犬]$/u.test(rest))return null;
- const time=String(Number(m[1]||m[3])).padStart(2,'0')+':'+(m[2]||m[4]);
+ if(!rest||/^(?:[年月日號元歲趟隻]|[-/～~至：:])/u.test(rest)||/^[貓狗犬]$/u.test(rest)||m[5]&&/^[貓狗犬人位次]/u.test(rest))return null;
+ const time=String(Number(m[1]||m[3]||m[5])).padStart(2,'0')+':'+(m[2]||m[4]||'00');
  const at=Date.parse(date+'T'+time+':00+08:00'),start=Date.parse(e.start),end=Date.parse(e.end);
  return {time,withinBlock:Number.isFinite(at)&&at>=start&&at<end};
 }
@@ -181,7 +183,11 @@ export function calendarDraft(f,rows){
   const available=[...new Map(hints.filter(Boolean).map(h=>[h.time,h])).values()];
   const newVisits=Array.from({length:r.calendar-r.formal},(_,i)=>{
    const v=blankVisit(),h=r.formal===0?hints[i]:null;
-   if(h?.withinBlock)v.arrivalAt=h.time;return v;
+   if(h?.withinBlock)v.arrivalAt=h.time;
+   // A literal bow in the Google title is the owner's explicit companionship marker.
+   // A partial-day mismatch does not identify which event to import; never guess its plan.
+   if(r.formal===0&&f.groups.cat&&!f.groups.dog&&ordered[i]?.title.includes('🎀'))v.service='陪伴專案';
+   return v;
   });
   // With an existing trip, present the choices but never decide which event is unrecorded.
   const arrivalHints=newVisits.map((_,i)=>r.formal?available:(hints[i]?[hints[i]]:[]));

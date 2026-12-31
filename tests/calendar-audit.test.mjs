@@ -171,8 +171,10 @@ test('title clock parser rejects unmarked, malformed and date-like titles; outsi
  const e=title=>({title,start:d+'T14:30:00+08:00',end:d+'T16:00:00+08:00'});
  assert.deepEqual(calendarTitleArrival(e('✅１５３０貓咪家'),d),{time:'15:30',withinBlock:true});
  assert.deepEqual(calendarTitleArrival(e('🎀15:10橘子'),d),{time:'15:10',withinBlock:true});
+ assert.deepEqual(calendarTitleArrival(e('✅15橘子'),d),{time:'15:00',withinBlock:true});
+ assert.deepEqual(calendarTitleArrival(e('v藏🔑15點橘子'),d),{time:'15:00',withinBlock:true});
  assert.deepEqual(calendarTitleArrival(e('1830橘子'),d),{time:'18:30',withinBlock:false});
- for(const t of ['橘子','15橘子','2560橘子','2027年橘子','1530元','1530貓','1530-1600橘子','1530'])assert.equal(calendarTitleArrival(e(t),d),null,t);
+ for(const t of ['橘子','2貓家','20貓家','2560橘子','2027年橘子','1530元','1530貓','1530-1600橘子','1530'])assert.equal(calendarTitleArrival(e(t),d),null,t);
  const f=family('橘子家',['橘子']),r=reviewCalendar([f],[timed('q','1830橘子',d,'14:30','16:00')],d,d);
  const draft=calendarDraft(f,calendarBatchRows(r,f.id));assert.equal(draft.days[0].visits[0].arrivalAt,undefined);assert.deepEqual(draft.days[0].arrivalHints,[[{time:'18:30',withinBlock:false}]]);
 });
@@ -189,4 +191,15 @@ test('arrival point validates and survives manual, stored and rendered reservati
  assert.equal(bookingSegments(saved.booking)[0].visits[0].minutes,'30');
  assert(bookingLines(saved.booking,saved.groups).includes('預計抵達時間：15:30'));
  assert(pdfBookingLines(saved).includes('預計抵達：15:30'));
+});
+
+test('multiple same-day and multi-day title clocks, bow plan only from an explicit matching title',()=>{
+ const f=family('橘子家',['橘子']);
+ const events=[timed('a','✅08橘子',d,'07:30','09:00'),timed('b','🎀1530橘子',d,'15:00','17:00'),timed('c','18橘子',n,'17:30','20:00')];
+ const r=reviewCalendar([f],events,d,n),rows=calendarBatchRows(r,f.id),draft=calendarDraft(f,rows);
+ assert.deepEqual(draft.days.map(x=>x.visits.map(v=>[v.arrivalAt,v.service])),[[['08:00',''],['15:30','陪伴專案']],[['18:00','']]]);
+ for(const x of draft.days)for(const v of x.visits){v.service||='生活照顧';v.minutes=v.service==='陪伴專案'?60:30;}
+ const next=planCalendarBatch(f,rows,draft.days);assert.deepEqual(bookingSegments(next.booking).map(s=>s.visits.map(v=>[v.arrivalAt,v.minutes])),[[['08:00','30'],['15:30','60']],[['18:00','30']]]);
+ const partial=family('橘子家',['橘子'],[seg(d)]),rr=reviewCalendar([partial],events,d,n),dd=calendarDraft(partial,calendarBatchRows(rr,partial.id));
+ assert.equal(dd.days[0].visits[1].arrivalAt,undefined);assert.equal(dd.days[0].visits[1].service,'');
 });

@@ -662,3 +662,5 @@ header{background:#F2E9E1;border-bottom-color:#E5DED2;gap:10px}
 .calendar-audit-item label{margin:3px 0!important;min-width:0}
 
 .calendar-batch-panel details{margin:8px 0}.calendar-batch-panel details .body{display:grid;gap:7px;padding:0 12px 12px}.calendar-batch-panel summary{padding:13px;font-size:16px}.calendar-batch-panel .calendar-audit-event{margin-left:22px;overflow-wrap:anywhere}.calendar-batch-panel .check{margin:7px 0 0}.calendar-booking-dialog .booking-editor>strong{overflow-wrap:anywhere}#confirmText{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.calendar-connection-state{display:grid;gap:6px;padding:7px 0;min-width:0}.calendar-connection-state small{overflow-wrap:anywhere}.calendar-connection-state button{white-space:normal;overflow-wrap:anywhere;text-align:center;min-width:0}
