@@ -226,3 +226,47 @@ test('cloud reconciliation blocks changed content, wrong identity, missing/extra
  await assert.rejects(verify(list,file=>({...good(file),data:{id:'wrong'}})),/實際內容/);
  await assert.rejects(verify(list,file=>({...good(file),version:'10'})),/最新雲端版本/);
 });
+
+test('arbitrary decoration variants share saved old aliases, preserve plain numbers and bow-only plan semantics',async()=>{
+ const f=family('測試家庭',['小甲','小乙']),g=family('其他家庭',['小丙']);
+ const days=['2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-02-10'];
+ const titles=['🏠🔑0930某路2貓4️⃣5️⃣','0930某路2貓4️⃣5️⃣','🎀0930某路2貓⭐','🇹🇼09某路2貓👩🏽‍🔧','📞🧧09某路2貓'];
+ const events=titles.map((s,i)=>timed(String(i),s,days[i],'08:00','11:00'));
+ assert(titles.every(t=>calendarChoiceKey(t)==='某路2貓'));
+ assert.notEqual(calendarChoiceKey('09某路2貓'),calendarChoiceKey('09某路3貓'));
+ assert.notEqual(calendarChoiceKey('09某路2貓'),calendarChoiceKey('09另一路2貓'));
+ assert.equal(calendarChoiceKey('🏠🔑🎀4️⃣'), '');
+ const {calendarMatchKey}=await import('../docs/calendar-audit.mjs');
+ assert.equal(calendarMatchKey({key:'09某路2貓'}),'09某路2貓');
+ assert.equal(calendarMatchKey({key:'🏠0930某路2貓4⃣5⃣'}),'某路2貓');
+ const pending=reviewCalendar([f,g],events,days[0],days.at(-1));
+ const m=rememberCalendarFamily(pending.uncertain[1],f);
+ // Reuse an existing pre-upgrade entry without requiring the user to re-identify.
+ const old={...m,key:'某路2貓4⃣5⃣'};delete old.keyVersion;
+ const resolved=reviewCalendar([f,g],events,days[0],days.at(-1),new Map(),[old]);
+ assert.equal(resolved.uncertain.length,0);const rows=calendarBatchRows(resolved,f.id);assert.equal(rows.length,5);
+ const draft=calendarDraft(f,rows);
+ assert.deepEqual(draft.days.map(x=>x.visits[0].arrivalAt),['09:30','09:30','09:30','09:00','09:00']);
+ assert.deepEqual(draft.days.map(x=>x.visits[0].service),['','','陪伴專案','','']);
+ assert.deepEqual(rows.map(x=>x.events[0].title),titles);
+ const conflict=rememberCalendarFamily(pending.uncertain[0],g);const prior={...conflict,key:'🏠0930某路2貓4⃣5⃣'};delete prior.keyVersion;
+ const ambiguous=reviewCalendar([f,g],events,days[0],days.at(-1),new Map(),[old,prior]);
+ assert.equal(ambiguous.uncertain.length,5);assert.equal(calendarBatchRows(ambiguous,f.id).length,0);
+ // A stored one-event exception is still authoritative for that exact event.
+ const exception=rememberCalendarFamily(pending.uncertain[0],g,true);
+ const split=reviewCalendar([f,g],events,days[0],days.at(-1),new Map(),[old,exception]);
+ assert.equal(split.rows.find(x=>x.date===days[0]).id,g.id);assert.equal(split.rows.filter(x=>x.id===f.id).length,4);
+ const nonCare=reviewCalendar([f],[timed('h','家🏠訪小甲',days[0])],days[0],days[0]);assert.equal(nonCare.excluded.length,1);
+});
+
+test('blocked calendar date remains in discrepancy with a specific reason, not eligible until resolved',async()=>{
+ const {calendarBatchBlockReason}=await import('../docs/calendar-audit.mjs');
+ const f=family('測試家庭',['小甲']);
+ const events=[timed('a','🏠🔑0930小甲',d,'08:00','11:00'),timed('b','未知事項',d,'13:00','14:00'),timed('c','🎀09小甲',n,'08:00','11:00')];
+ const result=reviewCalendar([f],events,d,n);
+ assert.equal(result.totals.missing,2);
+ assert.equal(calendarBatchBlockReason(result,result.rows[0]),'同日仍有未辨識／待確認事項');
+ assert.deepEqual(calendarBatchRows(result,f.id).map(x=>x.date),[n]);
+ const resolved=reviewCalendar([f],events,d,n,new Map([['b','ignore']]));
+ assert.deepEqual(calendarBatchRows(resolved,f.id).map(x=>x.date),[d,n]);
+});

@@ -1,17 +1,17 @@
-import {CalendarAuditReader,CALENDAR_ACCOUNT,addCalendarDays,reviewCalendar,rememberCalendarFamily,loadCalendarMatches,saveCalendarMatches,calendarBatchRows,calendarRowKey,calendarDraft,planCalendarBatch,verifyCalendarCloud} from './calendar-audit.mjs?v=2.0.1126.151';
-import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.151';
-import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.151';
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.151';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.151';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.151';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.151';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.151';
+import {CalendarAuditReader,CALENDAR_ACCOUNT,addCalendarDays,reviewCalendar,rememberCalendarFamily,loadCalendarMatches,saveCalendarMatches,calendarBatchRows,calendarRowKey,calendarDraft,planCalendarBatch,verifyCalendarCloud,calendarMatchKey,calendarBatchBlockReason} from './calendar-audit.mjs?v=2.0.1126.152';
+import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.152';
+import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.152';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.152';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.152';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.152';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.152';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.152';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.151';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.151';
-import {DriveStore,digest} from './drive.mjs?v=2.0.1126.151';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.151';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.151';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.152';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.152';
+import {DriveStore,digest} from './drive.mjs?v=2.0.1126.152';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.152';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.152';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -2145,10 +2145,11 @@ function calendarAuditDialog(){
   const top=header.getBoundingClientRect().bottom+8*scale;
   dlg.scrollTop+=(target.getBoundingClientRect().top-top)/scale;
  }
- function jumpCategory(kind){
+ function jumpCategory(kind,date=''){
   selected=kind;draw();
   // For entries that can be added, land on the actual grouped workflow first.
-  jumpTo((['missing','count'].includes(kind)&&output.querySelector('.calendar-batch-panel'))||output.querySelector('[data-calendar-audit-target="'+kind+'"]'));
+  const target=(['missing','count'].includes(kind)&&output.querySelector('.calendar-batch-panel'))||output.querySelector('[data-calendar-audit-target="'+kind+'"]');
+  jumpTo(date&&target?.querySelector('[data-audit-date="'+date+'"]')||target);
  }
  const matchStorage=(()=>{try{return localStorage;}catch{return null;}})();let matches=calendarMatchesMemory??loadCalendarMatches(matchStorage),matchNotice='';
  function persistMatches(next){matches=next;calendarMatchesMemory=next;matchNotice=saveCalendarMatches(matchStorage,next)?'家庭辨識已儲存在本裝置，不會變更預約。':'本機儲存失敗，這次確認僅保留到重新載入 App；請勿關閉 App。';}
@@ -2180,7 +2181,7 @@ function calendarAuditDialog(){
    el.append(navUI(button('帶入此日・新增 '+(r.calendar-r.formal)+' 趟',()=>{try{batchEditor(r.id,[r]);}catch(e){toast(e.message);}},'primary calendar-add-day')));
    if(batch.rows.length>1)el.append(navUI(button('同戶批次選日期（'+batch.rows.length+' 天）',()=>{batch.card.open=true;jumpTo(batch.card);},'calendar-batch-jump')));
   }else if(r.kind!=='match'){
-   if(['missing','count'].includes(r.kind)&&r.calendar>r.formal)el.append(crmEl('small','此日有待確認事項、重疊或其他限制，不能直接帶入。','muted'));
+   if(['missing','count'].includes(r.kind)&&r.calendar>r.formal)el.append(crmEl('small','此日尚不可帶入，請先查看家庭批次區的原因。','muted'));
    el.append(navUI(button('前往預約核對／手動修正',()=>go(r.id,r.kind))));
   }
   return el;
@@ -2235,10 +2236,19 @@ function calendarAuditDialog(){
   if(!ids.length)return;
   const shell=crmEl('section','','income-section calendar-audit-group calendar-batch-panel');shell.append(heading('按家庭補登預約'),crmEl('p','勾選要補的日期，再一次確認方案。已有的趟次不覆蓋；預覽後才保存。需 Drive 全域同步。','muted'));
   if(['missing','count'].includes(selected))shell.append(navUI(button('查看逐筆差異',()=>jumpTo(output.querySelector('[data-calendar-audit-target="'+selected+'"]')))));
+  if(result.uncertain.length)shell.append(navUI(button('另有 '+result.uncertain.length+' 筆月曆事項待確認・查看',()=>jumpCategory('unresolved'))));
+  if(result.excluded.length)shell.append(navUI(button('查看 '+result.excluded.length+' 筆未列為正式照護',()=>{selected='unresolved';draw();const box=output.querySelector('[data-calendar-audit-target="excluded"]');if(box){box.open=true;jumpTo(box);}})));
   for(const id of ids){
    const eligible=calendarBatchRows(result,id).filter(r=>show.includes(r)),name=records.find(r=>r.id===id)?.f.name||'家庭';
-   const card=section(name+' · '+eligible.length+' 個可補日期',true);targets.set(id,{rows:eligible,card:card.e});
-   if(!eligible.length){card.body.append(crmEl('small','同日有未確認事項、重疊時段或超過每日四趟，請先核對。','muted'));shell.append(card.e);continue;}
+   const blockedRows=show.filter(r=>r.id===id&&['missing','count'].includes(r.kind)&&r.calendar>r.formal&&!eligible.includes(r));
+   const card=section(name+' · '+eligible.length+' 個可補日期'+(blockedRows.length?'／'+blockedRows.length+' 日待核對':''),true);targets.set(id,{rows:eligible,card:card.e});
+   for(const r of blockedRows){
+    const row=crmEl('div','','calendar-audit-item');row.append(crmEl('strong',fmt(r.date)+'｜暫不可帶入'),crmEl('small',calendarBatchBlockReason(result,r),'muted'));
+    for(const e of r.events)row.append(crmEl('small',e.time+'｜'+e.title,'calendar-audit-event'));
+    if(result.uncertain.some(x=>x.date===r.date))row.append(navUI(button('查看當日待確認',()=>jumpCategory('unresolved',r.date))));
+    card.body.append(row);
+   }
+   if(!eligible.length){shell.append(card.e);continue;}
    const picked=new Set(eligible.map(r=>r.date)),inputs=[];
    const open=button('',()=>{try{batchEditor(id,eligible.filter(r=>picked.has(r.date)));}catch(e){toast(e.message);}},'primary');
    const update=()=>{const n=eligible.filter(r=>picked.has(r.date)).reduce((n,r)=>n+r.calendar-r.formal,0);open.textContent='帶入 '+picked.size+' 天・新增 '+n+' 趟';open.disabled=!picked.size;};
@@ -2279,7 +2289,7 @@ function calendarAuditDialog(){
    for(const xs of bundles.values()){
     const x=xs[0],el=crmEl('article','','calendar-audit-item');
     el.append(crmEl('strong',x.title+(xs.length>1?' · '+xs.length+' 筆相同名稱':'')),crmEl('small',x.reason,'muted'));
-    for(const y of xs)el.append(crmEl('small',fmt(y.date)+'｜'+y.time+'｜'+y.title,'calendar-audit-event'));
+    for(const y of xs){const line=crmEl('small',fmt(y.date)+'｜'+y.time+'｜'+y.title,'calendar-audit-event');line.dataset.auditDate=y.date;el.append(line);}
     if(x.candidates.length)el.append(crmEl('small','可能家庭：'+x.candidates.map(c=>c.name).join('、'),'muted'));
     if(x.assignable){
      const options=[['','確認對應家庭…'],['ignore','不是照護事項（本次略過）'],...active.map(r=>[r.id,r.f.name||'未命名家庭'])];
@@ -2287,7 +2297,7 @@ function calendarAuditDialog(){
       if(!s.value)return;
       if(s.value==='ignore'){for(const y of xs)choices.set(y.id,'ignore');}
       else{const f=active.find(r=>r.id===s.value)?.f,m=rememberCalendarFamily(x,f);
-       if(m)persistMatches([...matches.filter(v=>v.event||v.key!==m.key||v.candidates!==m.candidates),m]);
+       if(m)persistMatches([...matches.filter(v=>v.event||calendarMatchKey(v)!==m.key||v.candidates!==m.candidates),m]);
        else for(const y of xs)choices.set(y.id,s.value);
       }draw();
      });
@@ -2302,7 +2312,7 @@ function calendarAuditDialog(){
   }
   if(selected==='all'&&!show.length&&!result.uncertain.length&&!result.issues.length)output.append(crmEl('p',result.matchedTrips?'已辨識的正式趟次一致。':'此區間沒有可比對的正式趟次。','muted'));
   if(result.excluded.length&&(selected==='all'||selected==='unresolved')){
-   const box=section('未列為正式照護 · '+result.excluded.length+' 筆',false);
+   const box=section('未列為正式照護 · '+result.excluded.length+' 筆',false);box.e.dataset.calendarAuditTarget='excluded';
    for(const x of result.excluded){const el=crmEl('div','','calendar-audit-item');el.append(crmEl('strong',x.title),crmEl('small',fmt(x.date)+'｜'+x.time+'｜'+x.reason,'muted'));if(choices.get(x.id)==='ignore')el.append(navUI(button('取消本次略過',()=>{choices.delete(x.id);draw();})));box.body.append(el);}output.append(box.e);
   }
   if(result.issues.length){const box=section('CRM 原資料待核對 · '+result.issues.length+' 戶',false);for(const x of result.issues)box.body.append(navUI(button(x.name+'｜'+x.reason,()=>go(x.id),'income-pending')));output.append(box.e);}

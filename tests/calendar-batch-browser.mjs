@@ -29,7 +29,7 @@ try{
  `});
  await send('Page.navigate',{url:'http://127.0.0.1:18783/'});await waitFor("document.body?.innerText.includes('新增家庭')");
  const seed=await ev(`(async()=>{
-  const {fresh,taipeiDate}=await import('./workspace-model.mjs?v=2.0.1126.151');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.151');const {digest}=await import('./drive.mjs?v=2.0.1126.151');
+  const {fresh,taipeiDate}=await import('./workspace-model.mjs?v=2.0.1126.152');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.152');const {digest}=await import('./drive.mjs?v=2.0.1126.152');
   const today=taipeiDate(),tomorrow=new Date(Date.parse(today)+86400000).toISOString().slice(0,10),next=new Date(Date.parse(today)+2*86400000).toISOString().slice(0,10),v={service:'生活照顧',minutes:'30',start:'',end:'',period:'下午',note:'原有趟次'};
   const f=fresh();f.name='測試橘子家';f.groups.cat.pets=[{name:'測試橘子'}];f.booking.segments=[JSON.stringify({a:today,b:today,visits:[v]})];f.booking.quote='fixture-preserved';
   const db=storeDB(await openDB());await db.put('families',{id:f.id,f,rev:1,syncedRev:1,remote:{id:'qa-remote',version:'1',base:await digest(f)}});
@@ -37,7 +37,7 @@ try{
  })()`);
  await send('Page.reload');await waitFor("document.body?.innerText.includes('測試橘子家')");
  await ev(`(()=>{const {today,tomorrow,next}=${JSON.stringify(seed)};const t=(id,d,time,end)=>({id,summary:(id==='1'?'✅0830':id==='2'?'🎀1430':id==='5'?'🎀18':'✅14')+'測試橘子',status:'confirmed',eventType:'default',start:{dateTime:d+'T'+time+':00+08:00'},end:{dateTime:d+'T'+end+':00+08:00'}});window.__calendarQA.events=[t('1',today,'08:00','09:00'),t('2',today,'14:00','15:00'),t('3',tomorrow,'14:00','15:00'),t('4',next,'14:00','15:00'),t('5',tomorrow,'17:30','19:00')];})()`);
- const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.151');return (await storeDB(await openDB()).all())[0]})()");
+ const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.152');return (await storeDB(await openDB()).all())[0]})()");
  const before=await read(),scope="document.querySelector('.calendar-audit-dialog[open]')",editor="document.querySelector('.calendar-booking-dialog[open]')";
  const by=async selector=>{await ev(`document.querySelector(${JSON.stringify(selector)}).click()`);await sleep(150);};
  const text=()=>ev(scope+".innerText");
@@ -84,7 +84,7 @@ try{
  assert.deepEqual(await read(),before);
  await click('關閉／取消',0,editor);await click('關閉／取消',0,scope);
  // Mock only Drive methods at the exact module instance; no real credentials or traffic.
- await ev(`(async()=>{const {DriveStore,digest}=await import('./drive.mjs?v=2.0.1126.151');const prior=${JSON.stringify(before)};const qa=window.__batchQA={remote:structuredClone(prior.f),version:'1',loads:0,saves:0};DriveStore.prototype.connect=async function(id,session){qa.instance=this;qa.sessions??=[];qa.sessions.push(!!session);this.token='fixture-only';this.expires=session?.expires||Date.now()+600000;this.root='qa-root';};DriveStore.prototype.families=async()=>[{id:'qa-remote',version:qa.version}];DriveStore.prototype.list=async()=>[];DriveStore.prototype.load=async()=>({data:structuredClone(qa.remote),version:qa.version,base:await digest(qa.remote),etag:'fixture'});DriveStore.prototype.save=async function(data,remote){qa.saves++;qa.remote=structuredClone(data);qa.version=String(+qa.version+1);return{id:remote.id,version:qa.version};};})()`);
+ await ev(`(async()=>{const {DriveStore,digest}=await import('./drive.mjs?v=2.0.1126.152');const prior=${JSON.stringify(before)};const qa=window.__batchQA={remote:structuredClone(prior.f),version:'1',loads:0,saves:0};DriveStore.prototype.connect=async function(id,session){qa.instance=this;qa.sessions??=[];qa.sessions.push(!!session);this.token='fixture-only';this.expires=session?.expires||Date.now()+600000;this.root='qa-root';};DriveStore.prototype.families=async()=>[{id:'qa-remote',version:qa.version}];DriveStore.prototype.list=async()=>[];DriveStore.prototype.load=async()=>({data:structuredClone(qa.remote),version:qa.version,base:await digest(qa.remote),etag:'fixture'});DriveStore.prototype.save=async function(data,remote){qa.saves++;qa.remote=structuredClone(data);qa.version=String(+qa.version+1);return{id:remote.id,version:qa.version};};})()`);
  await by('#cloud');await waitFor("document.querySelector('#syncIndicator').dataset.tone==='green'");
  await by('#calendarAudit');await click('核對預約',0,scope);await waitFor(scope+".innerText.includes('核對完成')");
  const open=()=>click('帶入 3 天・新增 3 趟',0,scope);
@@ -116,10 +116,10 @@ try{
  await waitFor("window.__batchQA.sessions.at(-1)===true&&document.querySelector('#syncIndicator').dataset.tone==='green'");
  assert.deepEqual(await read(),before);
  // Simulate an independent tab modifying IndexedDB while the first view is still open.
- await ev(`(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.151');const db=storeDB(await openDB());const r=(await db.all())[0];r.rev++;r.f.name='另一分頁修改';await db.put('families',r);})()`);
+ await ev(`(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.152');const db=storeDB(await openDB());const r=(await db.all())[0];r.rev++;r.f.name='另一分頁修改';await db.put('families',r);})()`);
  await click('預覽並確認新增趟次',0,editor);await by('#yesConfirm');await waitFor("document.querySelector('#toast').textContent.includes('其他視窗已修改')");
  assert.equal((await read()).f.name,'另一分頁修改');
- await ev(`(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.151');await storeDB(await openDB()).put('families',${JSON.stringify(before)});})()`);
+ await ev(`(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.152');await storeDB(await openDB()).put('families',${JSON.stringify(before)});})()`);
  for(const width of [320,390,430]){await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});await sleep(120);assert(await ev(editor+".scrollWidth<="+editor+".clientWidth+2"));}
 
  // Separate days in the grouped shared editor and set different plans.

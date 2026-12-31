@@ -29,7 +29,7 @@ try{
  `});
  await send('Page.navigate',{url:'http://127.0.0.1:18783/'});await waitFor("document.body?.innerText.includes('新增家庭')");
  const seed=await ev(`(async()=>{
-  const {fresh,taipeiDate,manualReservation}=await import('./workspace-model.mjs?v=2.0.1126.151');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.151');
+  const {fresh,taipeiDate,manualReservation}=await import('./workspace-model.mjs?v=2.0.1126.152');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.152');
   const today=taipeiDate(),tomorrow=new Date(Date.parse(today)+86400000).toISOString().slice(0,10),next=new Date(Date.parse(today)+2*86400000).toISOString().slice(0,10),v={service:'生活照顧',minutes:'30',start:'',end:'',period:'下午',note:''};
   const f=(name,dates)=>{const x=fresh();x.name=name+'家';x.groups.cat.pets=[{name}];x.booking.segments=dates.map(d=>JSON.stringify({a:d,b:d,visits:[v]}));return x;};
   const a=f('米卡',[today]),b=f('布丁',[tomorrow]),c=f('栗子',[]),p=f('豆豆',[]),count=f('栗米',[today]),review=f('雪球',[today]);p.lineReservations=[manualReservation('qa-source',[today],[v])];
@@ -37,8 +37,8 @@ try{
   return {today,tomorrow,next,id:b.id,missing:c.id};
  })()`);
  await send('Page.reload');await waitFor("document.body?.innerText.includes('米卡家')");
- await ev(`(()=>{const {today,tomorrow,next}=${JSON.stringify(seed)};const t=(id,summary,d,time='14:00')=>({id,summary,status:'confirmed',eventType:'default',start:{dateTime:d+'T'+time+':00+08:00'},end:{dateTime:d+'T23:00:00+08:00'}});window.__calendarQA.events=[t('1','v警🔑14米卡',today),t('2','16栗子',today),t('3','豆豆',today),t('4','待辨識兩貓',next),t('5','布丁家訪',tomorrow),t('6','🎀待辨識兩貓',tomorrow),t('7','栗米',today,'08:00'),t('8','栗米',today,'11:00'),t('9','雪球',today,'10:00'),t('10','雪球',today,'10:00')];})()`);
- const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.151');return JSON.stringify(await storeDB(await openDB()).all())})()");
+ await ev(`(()=>{const {today,tomorrow,next}=${JSON.stringify(seed)};const t=(id,summary,d,time='14:00')=>({id,summary,status:'confirmed',eventType:'default',start:{dateTime:d+'T'+time+':00+08:00'},end:{dateTime:d+'T23:00:00+08:00'}});window.__calendarQA.events=[t('1','v警🔑14米卡',today),t('2','16栗子',today),t('3','豆豆',today),t('4','🏠🔑待辨識兩貓4️⃣5️⃣',next),t('5','布丁家訪',tomorrow),t('6','🎀待辨識兩貓⭐',tomorrow),t('7','栗米',today,'08:00'),t('8','栗米',today,'11:00'),t('9','雪球',today,'10:00'),t('10','雪球',today,'10:00')];})()`);
+ const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.152');return JSON.stringify(await storeDB(await openDB()).all())})()");
  const before=await read(),scope="document.querySelector('.calendar-audit-dialog[open]')";
  const by=async selector=>{await ev(`document.querySelector(${JSON.stringify(selector)}).click()`);await sleep(180);};
  const back=async()=>{await ev('history.back()');await sleep(350);};
@@ -56,6 +56,18 @@ try{
   const point=await ev(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});b.scrollIntoView({block:'center',behavior:'instant'});const r=b.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)};})()`);
   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(90);
  };
+ // The missing category itself offers a direct way to all unresolved symbols.
+ await by('.calendar-audit-stat[data-audit-category="missing"]');
+ await click('另有 2 筆月曆事項待確認・查看',0,scope);
+ assert.equal(await ev(scope+".querySelector('.calendar-audit-filters select').value"),'unresolved');
+ assert.match(await text(),/2 筆相同名稱/);
+ assert.equal(await ev(scope+".querySelectorAll('[data-calendar-audit-target=unresolved] .calendar-audit-item').length"),1);
+ await by('.calendar-audit-stat[data-audit-category="missing"]');
+ await click('查看 1 筆未列為正式照護',0,scope);
+ assert(await ev(scope+'.querySelector("[data-calendar-audit-target=excluded]").open'));
+ assert.match(await text(),/布丁家訪/);
+ await by('.calendar-audit-stat[data-audit-category="count"]');
+ assert.match(await text(),/暫不可帶入/);assert.match(await text(),/同戶月曆時段重疊/);
  const originalURL=await ev('location.href'),historyBefore=await ev('history.length');
  assert.equal(await ev("document.querySelectorAll('.calendar-audit-summary button').length"),7);
  for(const width of [320,390,430]){

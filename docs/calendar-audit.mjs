@@ -1,4 +1,4 @@
-import {bookingSegments,readLineReservations,validServiceDate,manualReservation,reservationSegments,bindPendingNotes} from './workspace-model.mjs?v=2.0.1126.151';
+import {bookingSegments,readLineReservations,validServiceDate,manualReservation,reservationSegments,bindPendingNotes} from './workspace-model.mjs?v=2.0.1126.152';
 
 export const CALENDAR_ACCOUNT='petsitterlili2025@gmail.com';
 export const CALENDAR_SCOPE='https://www.googleapis.com/auth/calendar.events.owned.readonly';
@@ -52,7 +52,11 @@ export class CalendarAuditReader {
 
 const compact=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const noFamilySuffix=s=>String(s??'').trim().replace(/家$/u,'');
-const stripTitle=s=>String(s??'').normalize('NFKC').trim().replace(/(?:[0-9#*]\uFE0F?\u20E3|[\p{Extended_Pictographic}\uFE0F\s])+$/u,'').replace(/^(?:(?:[vV](?=\s|[\d\p{Script=Han}\p{Extended_Pictographic}]))|[警藏信]|[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D]|\s|\d{1,4}(?=[:：\s\p{Script=Han}\p{L}])[:：]?)+/u,'').trim();
+// Unicode decorations are not identity. Strip whole keycaps (including their
+// digits), pictographs, flags, modifiers, symbol characters and joiners; retain
+// the written words and ordinary numbers such as the actual number of cats.
+const calendarText=s=>String(s??'').normalize('NFKC').replace(/(?:[0-9#*]\uFE0F?\u20E3|[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\p{S}\u200D\uFE0E\uFE0F\u{E0020}-\u{E007F}])/gu,'');
+const stripTitle=s=>calendarText(s).trim().replace(/(?:[0-9#*]\uFE0F?\u20E3|[\p{Extended_Pictographic}\uFE0F\s])+$/u,'').replace(/^(?:(?:[vV](?=\s|[\d\p{Script=Han}\p{Extended_Pictographic}]))|[警藏信]|[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D]|\s|\d{1,4}(?=[:：\s\p{Script=Han}\p{L}])[:：]?)+/u,'').trim();
 const notCare=/家訪|初訪|面談|諮詢|取鑰匙|拿鑰匙|歸還鑰匙|還鑰匙|交接鑰匙|取消|暫定|待確認|休假|請假|不接案|停接|休息/u;
 function aliasList(f){
  const names=[noFamilySuffix(f.name),...String(noFamilySuffix(f.name)).split(/[、,，＋+／/＆&]/u),...Object.values(f.groups||{}).flatMap(g=>Array.isArray(g?.pets)?g.pets.map(p=>p.name):[])];
@@ -74,21 +78,32 @@ function eventInfo(e){
 }
 function familyName(f){return f.name?.trim()||'未命名家庭';}
 function inactive(f){return f.archived?'已刪除家庭':f.clientRisk?.status==='blacklist'?'不接案家庭':'';}
-// Only explicitly known administrative markers are removed. Keep names, meaningful numbers
-// and other punctuation in the exact key; never generalize a short substring.
+// Identity ignores visual symbols; the original title is never changed and
+// the literal bow remains available to the service-plan detector.
 export function calendarChoiceKey(title){
- let k=String(title??'').normalize('NFKC').toLowerCase().trim().replace(/[💰💵💴💶💷🪙🔑🗝✅✔☑🎀📌]/gu,'').replace(/[\uFE0E\uFE0F]/gu,'').trim();
- k=k.replace(/^v(?=\s|\d|[\p{Script=Han}])/u,'').trim()
+ let k=calendarText(title).toLowerCase().trim();
+ if(k==='（未命名事項）'||k==='(未命名事項)')return '';
+ k=k.replace(/^[\p{P}\s]+/u,'').replace(/^v(?=\s|\d|[\p{Script=Han}])/u,'').trim()
  .replace(/^(?:[01]?\d|2[0-3]):[0-5]\d\s*/u,'')
- .replace(/^(?:[01]\d|2[0-3])(?:[0-5]\d)?(?=\s|[\p{L}])(?![貓狗犬隻趟])\s*/u,'');
- return k.replace(/\s+/gu,'').trim();
+ .replace(/^(?:[01]?\d|2[0-3])(?:[0-5]\d)?(?=\s|[\p{L}])(?!\s*[貓狗犬隻趟人位次年月日號元歲])\s*/u,'');
+ return compact(k);
+}
+// Existing saved confirmations are kept. Re-key legacy entries on read only;
+// if normalization creates conflicting mappings we require confirmation.
+export function calendarMatchKey(m){
+ if(m?.keyVersion===2)return m.key;
+ const old=String(m?.key??''),clean=calendarText(old);
+ // The old key generally already had its clock removed. Do not strip a
+ // second leading number from that key (e.g. a meaningful road number).
+ // Only re-run clock recognition when a preceding decoration blocked it.
+ return old.trim()&&(!clean.trim()||/^\p{P}/u.test(clean.trim())||old.trim()[0]!==clean.trim()[0])?calendarChoiceKey(old):compact(clean);
 }
 const identity=f=>JSON.stringify([f.id,familyName(f),aliasList(f).sort()]);
 const candidateFingerprint=items=>JSON.stringify(items.map(x=>identity(x.f)).sort());
 const eventFingerprint=x=>JSON.stringify([x.id,x.title,x.date,x.start,x.end]);
 export function rememberCalendarFamily(uncertain,family,individual=false){
  if(!uncertain?.assignable||!family||inactive(family)||(!uncertain.choiceKey&&!individual))return null;
- return {key:uncertain.choiceKey||'(未命名)',candidates:uncertain.candidateFingerprint,id:family.id,identity:identity(family),...(individual?{event:eventFingerprint(uncertain)}:{})};
+ return {key:uncertain.choiceKey||'(未命名)',keyVersion:2,candidates:uncertain.candidateFingerprint,id:family.id,identity:identity(family),...(individual?{event:eventFingerprint(uncertain)}:{})};
 }
 export const CALENDAR_MATCH_STORAGE='lili-calendar-family-matches-v1';
 export function loadCalendarMatches(storage){
@@ -99,7 +114,7 @@ const visitLabel=v=>v.arrivalAt|| (v.start&&v.end?v.start+'～'+v.end:v.period||
 // Only a clock actually written at the start of the title (after known admin marks).
 // Calendar block boundaries include travel/buffer; they are not arrival times.
 export function calendarTitleArrival(e,date){
- const title=String(e?.title||'').normalize('NFKC').replace(/^(?:[vV](?=[\s\d警藏信💰✅🔑🎀])|[警藏信💰💵💴💶💷🪙🔑🗝✅✔☑🎀📌︎️\s])+/u,'');
+ const title=String(e?.title||'').normalize('NFKC').replace(/^(?:[vV](?=[\s\d警藏信\p{S}])|[警藏信\p{S}\p{Emoji_Modifier}\p{Regional_Indicator}\u200D\uFE0E\uFE0F\u{E0020}-\u{E007F}\s]|[0-9#*]\uFE0F?\u20E3)+/u,'');
  // Explicit 1530/15:30, and the established hour shorthand 15 -> 15:00.
  // Reject number-like dates, charges, counts, and ambiguous species prefixes for hour-only titles.
  const m=title.match(/^(?:(\d{1,2}):([0-5]\d)|(\d{1,2})([0-5]\d)|(\d{1,2})(?:點|時)?)(?!\d)/u);
@@ -134,15 +149,18 @@ export function reviewCalendar(families,events,from,to,choices=new Map(),remembe
  const seen=new Set();
  for(const e of events){
   if(!e||typeof e.id!=='string'||seen.has(e.id)||e.status==='cancelled'||e.eventType&&e.eventType!=='default')continue;seen.add(e.id);
-  const info=eventInfo(e),title=compact(stripTitle(info.title)),candidates=index.filter(x=>x.aliases.some(a=>aliasHit(title,a)||compact(info.title)===a)),strong=candidates.filter(x=>x.aliases.some(a=>aliasHit(title,a,true)||compact(info.title)===a)),choice=choices.get(info.id);
+  const info=eventInfo(e),title=compact(stripTitle(info.title)),candidates=index.filter(x=>x.aliases.some(a=>aliasHit(title,a)||compact(calendarText(info.title))===a)),strong=candidates.filter(x=>x.aliases.some(a=>aliasHit(title,a,true)||compact(calendarText(info.title))===a)),choice=choices.get(info.id);
   if(!info.date){uncertain.push({...info,reason:info.reason,candidates:[],assignable:false});continue;}
   // Overlapping multi-day events are returned by Google even if their start precedes the window.
   if(!inRange(info.date)){if(info.reason)uncertain.push({...info,reason:'跨入查詢區間的事項，需人工確認',candidates:[],assignable:false});continue;}
   if(choice==='ignore'){excluded.push({...info,reason:'本次核對標為非照護'});continue;}
-  if(notCare.test(info.title)){excluded.push({...info,reason:'標題可能非正式照護，未計入；請核對'});continue;}
-  if(info.reason||e.status!=='confirmed'||/(?:[2-9２-９]|兩|二|三|四|多)\s*趟|早晚各/u.test(info.title)){uncertain.push({...info,reason:info.reason||(e.status!=='confirmed'?'月曆事項尚未確認':'一筆事項可能包含多趟，需確認'),candidates:candidates.map(({id,name})=>({id,name})),assignable:false});continue;}
-  const choiceKey=calendarChoiceKey(info.title),fingerprint=candidateFingerprint(candidates),saved=remembered.filter(x=>x.key===choiceKey&&!x.event),individual=remembered.filter(x=>x.event===eventFingerprint(info)),prior=(individual.length?individual:saved).find(x=>x.candidates===fingerprint),savedTarget=prior&&byId.get(prior.id),auto=candidates.length===1&&strong.length===1?strong[0]:null;
-  const verified=savedTarget&&!savedTarget.inactive&&identity(savedTarget.f)===prior.identity&&(!auto||auto.id===savedTarget.id)?savedTarget:null;
+  if(notCare.test(calendarText(info.title))){excluded.push({...info,reason:'標題可能非正式照護，未計入；請核對'});continue;}
+  if(info.reason||e.status!=='confirmed'||/(?:[2-9２-９]|兩|二|三|四|多)\s*趟|早晚各/u.test(calendarText(info.title))){uncertain.push({...info,reason:info.reason||(e.status!=='confirmed'?'月曆事項尚未確認':'一筆事項可能包含多趟，需確認'),candidates:candidates.map(({id,name})=>({id,name})),assignable:false});continue;}
+  const choiceKey=calendarChoiceKey(info.title),fingerprint=candidateFingerprint(candidates),saved=choiceKey?remembered.filter(x=>!x.event&&calendarMatchKey(x)===choiceKey):[],individual=remembered.filter(x=>x.event===eventFingerprint(info)),applicable=(individual.length?individual:saved).filter(x=>x.candidates===fingerprint),auto=candidates.length===1&&strong.length===1?strong[0]:null;
+  // Multiple former symbol-specific groups may now collide. Never choose the
+  // first one silently; all applicable records must agree on one valid identity.
+  const prior=applicable[0],savedTarget=prior&&byId.get(prior.id);
+  const verified=savedTarget&&!savedTarget.inactive&&applicable.every(x=>x.id===prior.id&&x.identity===prior.identity)&&identity(savedTarget.f)===prior.identity&&(!auto||auto.id===savedTarget.id)?savedTarget:null;
   const chosen=choice&&byId.get(choice),target=chosen||verified||(!choice&&!saved.length&&!individual.length?auto:null);
   if(!target||target.inactive){uncertain.push({...info,reason:target?.inactive||(saved.length||individual.length?'已記住的家庭或候選名稱有變動，需重新確認':candidates.length>1?'多戶名稱相符':candidates.length===1?'名稱僅部分相符，需確認':'未找到唯一家庭'),candidates:candidates.map(({id,name})=>({id,name})),assignable:true,choiceKey,candidateFingerprint:fingerprint});continue;}
   group(target,info.date).events.push({...info,manual:!!chosen||!!verified,remembered:!!verified&&!chosen});
@@ -166,9 +184,16 @@ export function reviewCalendar(families,events,from,to,choices=new Map(),remembe
 
 // Explicitly selected dates only. Existing trips are immutable; calendar block
 // length is never a service duration, and partial-day differences do not identify which trip is missing.
+export function calendarBatchBlockReason(result,r){
+ if(!['missing','count'].includes(r.kind)||r.calendar<=r.formal)return '沒有可新增的差額';
+ if(r.calendar>4)return '超過每日四趟，需人工核對';
+ if(r.recorded!==null)return '已有預約來源，需人工核對';
+ if(result.uncertain.some(x=>x.date===r.date))return '同日仍有未辨識／待確認事項';
+ if(r.events.some((e,i)=>r.events.some((v,j)=>j!==i&&e.start<v.end&&v.start<e.end)))return '同戶月曆時段重疊，需人工核對';
+ return '';
+}
 export function calendarBatchRows(result,id){
- const ambiguous=new Set(result.uncertain.map(x=>x.date));
- return result.rows.filter(r=>r.id===id&&['missing','count'].includes(r.kind)&&r.calendar>r.formal&&r.calendar<=4&&r.recorded===null&&!ambiguous.has(r.date)&&!r.events.some((e,i)=>r.events.some((v,j)=>j!==i&&e.start<v.end&&v.start<e.end)));
+ return result.rows.filter(r=>r.id===id&&!calendarBatchBlockReason(result,r));
 }
 export const calendarRowKey=r=>JSON.stringify([r.id,r.date,r.calendar,r.formal,r.kind,r.events.map(e=>[e.id,e.title,e.start,e.end]).sort()]);
 const blankVisit=()=>({period:'',service:'',minutes:null,start:'',end:'',note:''});
