@@ -646,6 +646,15 @@ header{background:#F2E9E1;border-bottom-color:#E5DED2;gap:10px}
 .calendar-audit-summary .missing,.calendar-audit-summary .count{background:#F8EFE7;border-color:#DECCB9}
 .calendar-audit-summary .review,.calendar-audit-summary .recorded{background:#F2EEF5;border-color:#D8D0E3}
 .calendar-audit-summary .match{background:#E8EFE9;border-color:#CCDCD0}
+/* The audit counters are direct, same-dialog category links; retain the existing color coding. */
+.calendar-audit-summary .calendar-audit-stat{grid-template-columns:minmax(0,1fr) auto;align-content:start;text-align:left;color:inherit;gap:5px;min-height:64px;overflow-wrap:anywhere}
+.calendar-audit-stat>small{grid-column:1/-1;line-height:1.45}
+.calendar-audit-stat::after{content:'›';grid-column:2;grid-row:2;align-self:center;color:#82735D;font-size:22px;line-height:1}
+.calendar-audit-stat[aria-pressed="true"]{border-color:#82735D;box-shadow:inset 0 0 0 1px #82735D}
+.calendar-audit-stat:focus-visible,.calendar-overview-jump:focus-visible{outline:2px solid #82735D;outline-offset:2px}
+.calendar-overview-jump{flex:none;margin-left:auto;min-height:38px;padding:5px 9px;font-size:12px;white-space:nowrap}
+.calendar-overview-jump[hidden]{display:none}
+
 .calendar-audit-item{display:grid;gap:5px;padding:7px 0 10px;border-bottom:1px solid #E5DED2;min-width:0;overflow-wrap:anywhere}
 .calendar-audit-item:last-child{border-bottom:0;padding-bottom:2px}
 .calendar-audit-item-top{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
