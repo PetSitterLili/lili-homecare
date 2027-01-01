@@ -43,7 +43,8 @@ export class DriveStore {
  async photo(id){return (await this.request(`/files/${encodeURIComponent(id)}?alt=media`,{raw:true})).blob();}
  async upload(name,blob,role,familyId,reservedId){const metadata={...(reservedId?{id:reservedId}:{}),name,parents:[this.root],appProperties:{liliRole:role,familyId}};const form=new FormData();form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));form.append('file',blob,name);return this.request('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version',{method:'POST',body:form});}
  async reserve(){return (await this.request('/files/generateIds?count=1&space=drive')).ids[0];}
- async save(data,remote,role='family-v1',reservedId,previousAttempt,retry=true){
+ async save(data,remote,role='family-v1',reservedId,previousAttempt,retry=true,prepareWrite){
+  const targetBase=await digest(data);
   if(!remote){
    if(!/^[a-zA-Z0-9_-]+$/.test(data.id))throw Error('無法安全辨識家庭 ID');
    const matches=await this.list("'"+this.root+"' in parents and trashed=false and appProperties has {key='familyId' and value='"+data.id+"'} and appProperties has {key='liliRole' and value='"+role+"'}");
@@ -52,13 +53,13 @@ export class DriveStore {
   }
   if(remote){
    const current=await this.load(remote.id);
-   if(current.base===await digest(data))return {id:remote.id,version:current.version};
+   if(current.data.id===data.id&&current.base===targetBase)return {id:remote.id,version:current.version};
    if(!remote.base&&current.base!==previousAttempt&&remote.version!==current.version)throw Object.assign(Error('資料衝突待確認：舊草稿缺少可比較的基準，請保留副本再載入雲端'),{remoteId:remote.id});
    if(current.data.id!==data.id || (current.base!==previousAttempt&&(remote.base?remote.base!==current.base:remote.version!==current.version)))
     throw Error('資料衝突：雲端內容與上次同步基準不同，已保留兩邊資料');
    if(!current.etag){
     const meta=await this.request('https://www.googleapis.com/drive/v2/files/'+encodeURIComponent(remote.id)+'?fields=id,etag,version');
-    if(meta.version!==current.version){if(retry)return this.save(data,remote,role,reservedId,previousAttempt,false);throw Error('檔案正在更新，稍候會自動重試');}
+    if(meta.version!==current.version){if(retry)return this.save(data,remote,role,reservedId,previousAttempt,false,prepareWrite);throw Error('檔案正在更新，稍候會自動重試');}
     if(!meta.etag)throw Error('無法確認雲端條件寫入，已保留草稿');
     current.etag=meta.etag;
    }
@@ -70,9 +71,31 @@ export class DriveStore {
     catch(error){if(error.status!==412)throw error;this.conditionalVerified=true;}
     if(!this.conditionalVerified)throw Error('Drive 未執行條件寫入保護，更新已暫停，本機草稿保留');
    }
-   const form=new FormData();form.append('metadata',new Blob([JSON.stringify({title:`${data.name}＿照護資料.json`})],{type:'application/json'}));form.append('file',new Blob([JSON.stringify(data)],{type:'application/json'}));let r;try{r=await this.request(`https://www.googleapis.com/upload/drive/v2/files/${encodeURIComponent(remote.id)}?uploadType=multipart&fields=id,version`,{method:'PUT',headers:{'If-Match':current.etag},body:form});}catch(error){if(error.status===412&&retry)return this.save(data,{...remote,base:current.base},role,reservedId,previousAttempt,false);throw error;}
+   // Persist the observed, verified baseline and the exact intended payload
+   // only immediately before the conditional write. A failed preflight must
+   // never erase the earlier unacknowledged write.
+   if(prepareWrite)await prepareWrite({id:remote.id,base:current.base,version:current.version,etag:current.etag},targetBase);
+   const form=new FormData();form.append('metadata',new Blob([JSON.stringify({title:`${data.name}＿照護資料.json`})],{type:'application/json'}));form.append('file',new Blob([JSON.stringify(data)],{type:'application/json'}));let r;try{r=await this.request(`https://www.googleapis.com/upload/drive/v2/files/${encodeURIComponent(remote.id)}?uploadType=multipart&fields=id,version`,{method:'PUT',headers:{'If-Match':current.etag},body:form});}catch(error){if(error.status===412&&retry)return this.save(data,{...remote,base:current.base},role,reservedId,undefined,false,prepareWrite);throw error;}
    return {id:r.id,version:r.version,recoveryId:copy?.id};
   }
+  if(prepareWrite)await prepareWrite(null,targetBase);
   const r=await this.upload(`${data.name||'未命名家庭'}＿照護資料.json`,new Blob([JSON.stringify(data)],{type:'application/json'}),role,data.id,reservedId);return {id:r.id,version:r.version};
  }
+}
+
+// Compare actual stored values, including metadata. Arrays are positional so
+// additions/removals cannot silently disappear; missing is distinct from null.
+export function syncDifferences(local,cloud){
+ const rows=[];
+ const walk=(a,b,path,hasA=true,hasB=true)=>{
+  if(hasA&&hasB&&Object.is(a,b))return;
+  if(hasA&&hasB&&a&&b&&typeof a==='object'&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)){
+   const keys=Array.isArray(a)?Array.from({length:Math.max(a.length,b.length)},(_,i)=>String(i)):[...new Set([...Object.keys(a),...Object.keys(b)])].sort();
+   for(const k of keys)walk(a[k],b[k],[...path,k],Object.hasOwn(a,k),Object.hasOwn(b,k));
+   return;
+  }
+  rows.push({path,local:a,cloud:b,hasLocal:hasA,hasCloud:hasB});
+ };
+ walk(local,cloud,[]);
+ return rows;
 }
