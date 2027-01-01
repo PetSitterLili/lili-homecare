@@ -1,0 +1,27 @@
+name: CRM 153 隔離同步驗收
+on:
+  push:
+    branches: ['qa/crm-153-sync-validation']
+permissions:
+  contents: read
+jobs:
+  browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Unit tests
+        run: node --test tests/*.test.mjs
+      - name: Read-only conflict comparison
+        run: node tests/sync-comparison-browser.mjs
+      - name: Multi-family calendar regression
+        run: node tests/calendar-multi-family-browser.mjs
+      - name: Calendar batch regression
+        run: node tests/calendar-batch-browser.mjs
+      - name: Calendar audit regression
+        run: node tests/calendar-audit-browser.mjs
