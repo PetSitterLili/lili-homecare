@@ -669,3 +669,5 @@ header{background:#F2E9E1;border-bottom-color:#E5DED2;gap:10px}
 .sync-diff-row{display:grid;gap:.45rem;padding:.75rem;border:1px solid var(--line,#e1dcd5);border-radius:.75rem;min-width:0}
 .sync-diff-value{min-width:0;background:#f6f3ef;border-radius:.6rem;padding:.55rem}
 .sync-diff-value pre{font:inherit;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:12rem;overflow:auto;margin:.25rem 0 0;color:inherit}
+
+.sync-resolution-actions{position:sticky;top:0;z-index:2;display:grid;gap:6px;padding:9px 0;background:#FFFDF9;border-bottom:1px solid #DFD6C8}.sync-resolution-actions button{width:100%;white-space:normal;line-height:1.4}.sync-diff-notes{display:grid;gap:6px;margin:.35rem 0}.sync-diff-note{white-space:pre-wrap;overflow-wrap:anywhere;padding:.35rem 0;border-bottom:1px solid #DFD6C8}.sync-diff-note:last-child{border:0}.sync-diff-value details summary{font-size:.82rem;color:#756C60;cursor:pointer}

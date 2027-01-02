@@ -1,17 +1,17 @@
-import {CalendarAuditReader,CALENDAR_ACCOUNT,addCalendarDays,reviewCalendar,rememberCalendarFamily,loadCalendarMatches,saveCalendarMatches,calendarBatchRows,calendarRowKey,calendarDraft,planCalendarBatch,verifyCalendarCloud,calendarMatchKey,calendarBatchBlockReason} from './calendar-audit.mjs?v=2.0.1126.153';
-import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.153';
-import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.153';
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.153';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.153';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.153';
-import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.153';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.153';
+import {CalendarAuditReader,CALENDAR_ACCOUNT,addCalendarDays,reviewCalendar,rememberCalendarFamily,loadCalendarMatches,saveCalendarMatches,calendarBatchRows,calendarRowKey,calendarDraft,planCalendarBatch,verifyCalendarCloud,calendarMatchKey,calendarBatchBlockReason} from './calendar-audit.mjs?v=2.0.1126.154';
+import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.154';
+import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.154';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.154';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.154';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.154';
+import {displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.154';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.154';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.153';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.153';
-import {DriveStore,digest,syncDifferences} from './drive.mjs?v=2.0.1126.153';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.153';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.153';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.154';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.154';
+import {DriveStore,digest,syncDifferences} from './drive.mjs?v=2.0.1126.154';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.154';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.154';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -24,7 +24,7 @@ let brand=readBrand(await db.get('settings','brand'));
 let draining=false,connecting=false; const blocked=new Set();let activeSyncId=null,brandSyncActive=false,connectionError='',importError='',importingLegacy=false,syncDetail=null;
 function ready(){return navigator.onLine&&drive.token&&Date.now()<drive.expires&&!connecting;}
 function schedule(){clearTimeout(syncTimer);if(ready())syncTimer=setTimeout(drain,1500);status();}
-async function drain(){if(importingLegacy||draining||!ready())return;draining=true;status();try{for(const r of records){if(!ready())break;if(r.rev!==r.syncedRev&&(r.f.name.trim()||r.f.archived)&&!blocked.has(r.id))await sync(r);}if(ready()&&brandState.dirty)await syncBrand();}finally{draining=false;status();if(ready()&&records.some(r=>r.rev!==r.syncedRev&&(r.f.name.trim()||r.f.archived)&&!blocked.has(r.id))) {clearTimeout(syncTimer);syncTimer=setTimeout(drain,15000);}}}
+async function drain(){if(importingLegacy||draining||syncBusy||!ready())return;draining=true;status();try{for(const r of records){if(!ready())break;if(r.rev!==r.syncedRev&&(r.f.name.trim()||r.f.archived)&&!blocked.has(r.id)&&!r.reviewResolutionPending)await sync(r);}if(ready()&&brandState.dirty)await syncBrand();}finally{draining=false;status();if(ready()&&records.some(r=>r.rev!==r.syncedRev&&(r.f.name.trim()||r.f.archived)&&!blocked.has(r.id)&&!r.reviewResolutionPending)) {clearTimeout(syncTimer);syncTimer=setTimeout(drain,15000);}}}
 // Native modal dialogs occupy the top layer; z-index alone cannot raise a body toast above them.
 const toastElement=$('toast');let toastTimer;
 function clearToast(){
@@ -65,7 +65,7 @@ function status(){
  $('connection').textContent=!navigator.onLine?'離線':connected?'已連接保姆 Google Drive':expired?'Google 授權已到期':'Google Drive 尚未連線';
  paintSyncOverview(connected,expired);
  const el=$('saveState');if(!el||!entry)return;
- el.textContent=failures.has(entry.id)?'本機儲存失敗，請先下載備份':pending.get(entry.id)?'正在儲存本機草稿':blocked.has(entry.id)?'已存本機 · '+(entry.syncError||'雲端待處理'):!navigator.onLine?'離線 · 已存本機':syncBusy&&entry.syncedRev!==entry.rev?'已存本機 · 正在同步':entry.syncedRev===entry.rev&&entry.remote?'已同步至 Google Drive · '+(entry.syncedAt?new Date(entry.syncedAt).toLocaleString():'完成'):connected?'已存本機 · 等待雲端同步':'已存本機 · 請連接 Drive 同步';
+ el.textContent=failures.has(entry.id)?'本機儲存失敗，請先下載備份':pending.get(entry.id)?'正在儲存本機草稿':(blocked.has(entry.id)||entry.reviewResolutionPending)?'已存本機 · '+(entry.syncError||'雲端待處理'):!navigator.onLine?'離線 · 已存本機':syncBusy&&entry.syncedRev!==entry.rev?'已存本機 · 正在同步':entry.syncedRev===entry.rev&&entry.remote?'已同步至 Google Drive · '+(entry.syncedAt?new Date(entry.syncedAt).toLocaleString():'完成'):connected?'已存本機 · 等待雲端同步':'已存本機 · 請連接 Drive 同步';
 }
 
 function overview(connected=!!drive.token&&Date.now()<drive.expires,expired=!!drive.expires&&!connected){
@@ -417,17 +417,24 @@ async function openSyncComparison(record){
  if(!ready()||!record?.remote?.id)return toast('請先連接 Drive，再查看差異。');
  if(syncBusy||connecting||importingLegacy||photoBusy)return toast('請先等待目前作業完成。');
  await localChain;
- const local=structuredClone(record.f),rev=record.rev,remoteId=record.remote.id;
+ const local=structuredClone(record.f),rev=record.rev,remoteId=record.remote.id,live=structuredClone(record);
  const body=crmEl('div','','sync-comparison'),dlg=crmDialog('同步差異｜'+local.name,body);navReadOnly.add(dlg);
  body.append(crmEl('p','正在唯讀核對雲端資料…','muted'));dlg.showModal();
  try{
+  const persisted=await db.get('families',record.id);
   const latest=await drive.load(remoteId);
   if(!dlg.open)return;
-  if(record.rev!==rev||record.remote?.id!==remoteId||!records.includes(record))throw Error('家庭資料已變動，請重新查看差異。');
+  if(record.rev!==rev||record.remote?.id!==remoteId||!records.includes(record)||JSON.stringify(record)!==JSON.stringify(live))throw Error('家庭資料已變動，請重新查看差異。');
   if(latest.data.id!==local.id)throw Error('家庭識別不一致，不能安全比對。請保留兩邊資料。');
   const diffs=syncDifferences(local,latest.data);
-  body.replaceChildren(crmEl('p','只讀取這一戶的兩份資料，不會寫入、覆蓋或另建家庭。','muted'),crmEl('strong',diffs.length?'不同欄位 '+diffs.length+' 項':'兩份資料內容完全一致'));
-  const labels={groups:'照護資料',cat:'貓咪',dog:'狗狗',wash:'洗滌',note:'備註',careNoteRows_note:'備註明細',updatedAt:'最後修改時間',booking:'預約',photos:'內部照片',contact:'聯絡資訊',profile:'家庭資料',runs:'照護小卡',name:'名稱'};
+  body.replaceChildren(crmEl('p','此比對不會自動變更資料。確認本機正確後，可保留這一戶並同步至雲端。','muted'),crmEl('strong',diffs.length?'不同欄位 '+diffs.length+' 項':'兩份資料內容完全一致'));
+  const sameSaved=persisted&&persisted.rev===live.rev&&persisted.syncedRev===live.syncedRev&&JSON.stringify(persisted.f)===JSON.stringify(live.f)&&JSON.stringify(persisted.remote)===JSON.stringify(live.remote)&&persisted.attemptBase===live.attemptBase&&persisted.reviewResolutionPending===live.reviewResolutionPending;
+  if(sameSaved&&!failures.has(record.id)&&latest.version&&latest.base){
+   const actions=crmEl('div','','sync-resolution-actions');
+   const apply=button('保留本機資料・同步至雲端',()=>applyReviewedLocal(record,{live,persisted,cloud:{id:remoteId,familyId:local.id,version:latest.version,base:latest.base,etag:latest.etag},diffs:diffs.length},dlg,apply),'primary');
+   actions.append(apply,crmEl('small','不另建家庭。確認後保留原雲端還原副本，再核對並同步本機。','muted'));body.append(actions);
+  }else body.append(crmEl('p','本機版本尚未穩定保存或雲端版本無法核對，請關閉視窗並重新比對。','issue'));
+  const labels={groups:'照護資料',cat:'貓咪',dog:'狗狗',wash:'洗滌',note:'備註',careNoteRows_note:'備註明細',careNoteRows_environment:'環境與電器備註・照護事項',updatedAt:'最後修改時間',booking:'預約',photos:'內部照片',contact:'聯絡資訊',profile:'家庭資料',runs:'照護小卡',name:'名稱'};
   const labelPath=path=>path.map(k=>labels[k]||(/^\d+$/.test(k)?'第 '+(Number(k)+1)+' 項':k)).join(' ／ ');
   const value=(v,has,path)=>{
    if(!has)return '（無此欄位）';
@@ -442,12 +449,68 @@ async function openSyncComparison(record){
    const row=crmEl('section','','sync-diff-row');row.append(crmEl('strong',labelPath(d.path)||'家庭資料'));
    for(const [label,v,has] of [['本機',d.local,d.hasLocal],['雲端',d.cloud,d.hasCloud]]){
     const pane=crmEl('div','','sync-diff-value'),content=crmEl('pre',value(v,has,d.path));
-    pane.append(crmEl('small',label,'muted'),content);row.append(pane);
+    pane.append(crmEl('small',label,'muted'));
+    // Legacy care-note rows are stored as JSON strings. Keep the full value
+    // available while displaying the actual instructions and reminder state.
+    let notes=null;if(has&&typeof v==='string'&&d.path.at(-1)?.startsWith('careNoteRows_'))try{const parsed=JSON.parse(v);if(Array.isArray(parsed)&&parsed.length&&parsed.every(n=>n&&typeof n.text==='string'))notes=parsed;}catch{}
+    if(notes){
+     const readable=crmEl('div','','sync-diff-notes');for(const [i,n] of notes.entries()){const item=crmEl('div','','sync-diff-note');item.append(crmEl('small','第 '+(i+1)+' 項'+(n.flag?' ・已標記提醒':'')+(n.temp?' ・本期事項':'')+(n.closed?' ・已結束':''),'muted'),crmEl('div',n.text));readable.append(item);}
+     const details=document.createElement('details');details.append(crmEl('summary','查看原始欄位'),content);pane.append(readable,details);
+    }else pane.append(content);
+    row.append(pane);
    }
    body.append(row);
   }
-  if(!diffs.length)body.append(crmEl('p','可重新連接 Drive，讓原有安全同步流程重新讀回確認。','muted'));
+  if(!diffs.length)body.append(crmEl('p','內容一致時僅核對同步狀態，不重複寫入相同內容。','muted'));
  }catch(e){if(dlg.open)body.replaceChildren(crmEl('p',String(e.message||e),'issue'));}
+}
+// Manual, reviewed local-wins resolution. No family replacement, new family,
+ // or unconditional upload. A durable intent and conditional write use the same
+ // Drive protection as ordinary sync; the explicit review never grants future
+ // cloud changes automatic approval.
+async function applyReviewedLocal(record,review,dlg,apply){
+ const available=()=>ready()&&!syncBusy&&!draining&&!connecting&&!importingLegacy&&!photoBusy&&!brandSyncActive;
+ const unchanged=()=>records.includes(record)&&JSON.stringify(record)===JSON.stringify(review.live);
+ if(apply.disabled)return;
+ if(!available())return toast('請等目前同步完成並確認 Drive 已連線，再試一次。');
+ if(!unchanged())return toast('本機資料已變動，請重新查看差異。');
+ apply.disabled=true;
+ try{
+  if(!await confirmAction('以本機資料為準？','只處理「'+review.live.f.name+'」這一戶。保留本機全部資料及家庭識別，雲端舊版本先建立並驗證還原副本，再更新原檔。不會新增家庭。雲端若再次變更，會停止並保留本機。','確認以本機為準'))return;
+  if(!dlg.open||!available()||!unchanged())return toast('資料或同步狀態已變動，請重新查看差異。');
+  syncBusy=true;activeSyncId=record.id;blocked.add(record.id);apply.textContent='正在核對並同步本機…';status();
+  const snapshot=structuredClone(review.live.f);let expected=review.persisted,intent=null;
+  try{
+   await localChain;
+   if(!unchanged()||failures.has(record.id)||JSON.stringify(await db.get('families',record.id))!==JSON.stringify(expected))throw Error('本機資料已變動，請重新查看差異');
+   // Revalidate cloud before uploading any newly selected local photos.
+   const first=await drive.load(review.cloud.id);
+   if(first.data.id!==snapshot.id||first.version!==review.cloud.version||first.base!==review.cloud.base)throw Error('雲端資料在比對後已變動，請重新查看差異');
+   for(const photo of snapshot.photos||[])if(!photo.driveId){const uploaded=await drive.upload(photo.name,await photoBlob(photo),'photo-v1',snapshot.id);if(!uploaded?.id)throw Error('照片尚未完整同步');photo.driveId=uploaded.id;}
+   const saved=await drive.save(snapshot,review.live.remote,'family-v1',undefined,undefined,false,async(observed,targetBase)=>{
+    if(!unchanged()||failures.has(record.id))throw Error('本機資料已變動，請重新查看差異');
+    const next={...structuredClone(review.live),f:structuredClone(snapshot),remote:observed,attemptBase:targetBase,reviewResolutionPending:true,syncError:'資料衝突：本機優先同步等待讀回確認，請重新查看差異'};
+    if(!await db.replaceReviewedUnchanged(expected,next))throw Error('本機資料已變動，請重新查看差異');
+    if(!unchanged())throw Error('本機資料已變動，請重新查看差異');
+    Object.assign(record,next);intent=structuredClone(next);expected=structuredClone(next);
+   },review.cloud);
+   if(saved.id!==review.cloud.id)throw Error('雲端家庭檔案識別不一致，未標記同步成功');
+   const loaded=await drive.load(saved.id);
+   if(loaded.data.id!==snapshot.id||loaded.base!==await digest(snapshot))throw Error('雲端讀回不一致，未標記同步成功');
+   if(intent?JSON.stringify(record)!==JSON.stringify(intent):!unchanged())throw Error('本機資料已變動，雲端已讀回但請重新確認目前草稿');
+   const next={...structuredClone(record),f:structuredClone(snapshot),remote:{id:saved.id,version:loaded.version,etag:loaded.etag,base:loaded.base},syncError:'',syncedRev:review.live.rev,syncedAt:Date.now()};delete next.attemptBase;delete next.reviewResolutionPending;
+   if(!await db.replaceReviewedUnchanged(expected,next))throw Error('本機資料已變動，請重新確認目前草稿');
+   if(intent?JSON.stringify(record)!==JSON.stringify(intent):!unchanged())throw Error('本機資料已變動，請重新確認目前草稿');
+   Object.assign(record,next);delete record.attemptBase;delete record.reviewResolutionPending;blocked.delete(record.id);pdf=null;
+   dlg.close();if(entry===record)render();toast('已保留本機資料，原家庭雲端版本已同步並核對。');
+  }catch(e){
+   if(e.status===401){forgetGrant();sessionMessage('remember',null);}
+   // Do not persist a stale record over another tab's changes on failure.
+   record.syncError='資料衝突：'+String(e.message||e);blocked.add(record.id);
+   if(dlg.open){apply.textContent='請重新查看差異';apply.disabled=true;dlg.querySelector('.sync-resolution-actions')?.append(crmEl('p',record.syncError,'issue'));}
+   toast(record.syncError+'；本機資料保留。');
+  }finally{syncBusy=false;activeSyncId=null;status();list();schedule();}
+ }finally{if(dlg.open&&apply.textContent!=='請重新查看差異'){apply.textContent='保留本機資料・同步至雲端';apply.disabled=false;}}
 }
 async function resolveConflict(){
  const r=entry;if(!ready()||!r.remote)return toast('請先連接 Drive');
@@ -457,7 +520,7 @@ async function resolveConflict(){
  const copy=structuredClone(r.f);copy.id=crypto.randomUUID();copy.name+='（本機修改副本）';
  const next={id:copy.id,f:copy,remote:null,rev:1,syncedRev:0};await db.put('families',next);records.push(next);
  const f=latest.data.schema===2?normalize(latest.data):migrate(latest.data,legacyText(latest.data));
- Object.assign(r,{f,syncError:'',remote:{id:r.remote.id,base:latest.base,version:latest.version},rev:rev+1,syncedRev:rev+1});blocked.delete(r.id);await persist(r);render();schedule();
+ Object.assign(r,{f,syncError:'',remote:{id:r.remote.id,base:latest.base,version:latest.version},rev:rev+1,syncedRev:rev+1});delete r.attemptBase;delete r.reviewResolutionPending;blocked.delete(r.id);await persist(r);render();schedule();
  }catch(e){toast(e.message);}
 }
 function render(){const key=currentViewKey(),same=renderedViewKey===key,position=captureView();if(!same)rememberView(renderedViewKey,position);try{renderContent();refreshVisitWhiteboard();}finally{renderedViewKey=key;if(same)restoreView(position);else if(viewPositions.has(key))restoreView(viewPositions.get(key));else if(window.matchMedia('(max-width:620px), (min-width:621px) and (max-width:1366px) and (min-height:650px) and (orientation:portrait) and (pointer:coarse)').matches)window.scrollTo({left:0,top:0,behavior:'instant'});}scheduleWhiteboardLayout();navTrackView();}
@@ -505,7 +568,7 @@ function riskMenu(record,detail=false){
   const maintenance=crmEl('div','','family-maintenance');maintenance.append(heading('家庭維護'));
   const valid=()=>entry===record&&record.f===f&&!photoBusy&&!importingLegacy;
   const perform=fn=>()=>{if(!valid())return toast('家庭資料已變動，請重新開啟選單。');dlg.close();fn();};
-  maintenance.append(button('立即同步 Drive',perform(()=>{if(!ready())return toast('目前無法同步，請確認網路或重新連接 Google Drive。');if(record.syncError?.includes('衝突'))return toast('請先處理同步衝突。');blocked.delete(record.id);record.syncError='';schedule();})),button('下載完整備份（內部）',perform(backup)),button('復原上一步',perform(()=>{if(!undo.length)return toast('目前沒有可復原的修改');entry.f=JSON.parse(undo.pop());dirty();render();})));
+  maintenance.append(button('立即同步 Drive',perform(()=>{if(!ready())return toast('目前無法同步，請確認網路或重新連接 Google Drive。');if(record.reviewResolutionPending||record.syncError?.includes('衝突'))return toast('請先處理同步衝突。');blocked.delete(record.id);record.syncError='';schedule();})),button('下載完整備份（內部）',perform(backup)),button('復原上一步',perform(()=>{if(!undo.length)return toast('目前沒有可復原的修改');entry.f=JSON.parse(undo.pop());dirty();render();})));
   if(record.syncError?.includes('衝突'))maintenance.append(button('查看本機與雲端差異',perform(()=>openSyncComparison(record))),button('保留本機副本並載入雲端版本',perform(resolveConflict)));
   maintenance.append(button(f.archived?'復原家庭':'刪除家庭',async()=>{if(!valid())return;const verb=f.archived?'復原':'刪除';if(!await confirmAction(verb+'「'+(f.name||'未命名家庭')+'」？','家庭與照片保留於已刪除家庭，可復原。','確認'+verb))return;if(!valid()||record.rev!==rev)return toast('家庭資料已變動，請重新開啟選單。');dlg.close();f.archived=!f.archived;dirty();await localChain;entry=null;render();},'family-delete-action'));
   body.append(maintenance);
@@ -1150,7 +1213,7 @@ function connectDriveOneClick(){
  // Keep the original connect() flow, with no asynchronous work before the OAuth request.
  $('clientId').value=id;return connect();
 }
-async function connect(session=null){const id=$('clientId').value.trim()||window.LILI_CONFIG?.googleClientId||localStorage.getItem('liliOAuthClientId')||'';if(!id.endsWith('.apps.googleusercontent.com')){toast('需先設定 App 專用的 Google OAuth 用戶端 ID。');return;}if(connecting||syncBusy)return;connecting=true;connectionError='';status();try{localStorage.setItem('liliOAuthClientId',id);await drive.connect(id,session);const grant={token:drive.token,expires:drive.expires};sessionMessage('remember',grant);await rememberGrant(db,grant).catch(()=>{});$('setup').close();$('connection').textContent='已連接保姆 Google Drive';const files=await drive.families();for(const file of files){const known=records.find(r=>r.remote?.id===file.id);if(known&&(known.rev!==known.syncedRev||known.remote.base&&known.remote.version===file.version))continue;const loaded=await drive.load(file.id);const f=loaded.data.schema===2?normalize(loaded.data):migrate(loaded.data,legacyText(loaded.data));let r=known||records.find(x=>x.id===f.id);if(r&&r.rev!==r.syncedRev){toast('發現同一家庭的本機未同步修改，保留草稿，沒有覆寫。');continue;}if(!r){r={id:f.id};records.push(r);}Object.assign(r,{f,remote:{id:file.id,version:loaded.version,etag:loaded.etag,base:loaded.base},rev:1,syncedRev:loaded.data.schema===2?1:0});delete r.attemptBase;r.syncError='';await persist(r);}list();if(entry){entry=records.find(x=>x.id===entry.id);if(entry?.f.archived&&!archiveView)entry=null;render();}await syncBrand(true);blocked.clear();toast('已載入雲端資料，未同步的原瀏覽器草稿會依序同步。');}catch(e){if(e.status===401){forgetGrant();sessionMessage('remember',null);}connectionError=String(e.message||e);toast('連線未完成：'+e.message);}finally{connecting=false;schedule();status();}}
+async function connect(session=null){const id=$('clientId').value.trim()||window.LILI_CONFIG?.googleClientId||localStorage.getItem('liliOAuthClientId')||'';if(!id.endsWith('.apps.googleusercontent.com')){toast('需先設定 App 專用的 Google OAuth 用戶端 ID。');return;}if(connecting||syncBusy)return;connecting=true;connectionError='';status();try{localStorage.setItem('liliOAuthClientId',id);await drive.connect(id,session);const grant={token:drive.token,expires:drive.expires};sessionMessage('remember',grant);await rememberGrant(db,grant).catch(()=>{});$('setup').close();$('connection').textContent='已連接保姆 Google Drive';const files=await drive.families();for(const file of files){const known=records.find(r=>r.remote?.id===file.id);if(known&&(known.reviewResolutionPending||known.rev!==known.syncedRev||known.remote.base&&known.remote.version===file.version))continue;const loaded=await drive.load(file.id);const f=loaded.data.schema===2?normalize(loaded.data):migrate(loaded.data,legacyText(loaded.data));let r=known||records.find(x=>x.id===f.id);if(r&&r.rev!==r.syncedRev){toast('發現同一家庭的本機未同步修改，保留草稿，沒有覆寫。');continue;}if(!r){r={id:f.id};records.push(r);}Object.assign(r,{f,remote:{id:file.id,version:loaded.version,etag:loaded.etag,base:loaded.base},rev:1,syncedRev:loaded.data.schema===2?1:0});delete r.attemptBase;r.syncError='';await persist(r);}list();if(entry){entry=records.find(x=>x.id===entry.id);if(entry?.f.archived&&!archiveView)entry=null;render();}await syncBrand(true);blocked.clear();toast('已載入雲端資料，未同步的原瀏覽器草稿會依序同步。');}catch(e){if(e.status===401){forgetGrant();sessionMessage('remember',null);}connectionError=String(e.message||e);toast('連線未完成：'+e.message);}finally{connecting=false;schedule();status();}}
 function dataURL(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(blob);});}
 
 

@@ -43,8 +43,10 @@ export class DriveStore {
  async photo(id){return (await this.request(`/files/${encodeURIComponent(id)}?alt=media`,{raw:true})).blob();}
  async upload(name,blob,role,familyId,reservedId){const metadata={...(reservedId?{id:reservedId}:{}),name,parents:[this.root],appProperties:{liliRole:role,familyId}};const form=new FormData();form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));form.append('file',blob,name);return this.request('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version',{method:'POST',body:form});}
  async reserve(){return (await this.request('/files/generateIds?count=1&space=drive')).ids[0];}
- async save(data,remote,role='family-v1',reservedId,previousAttempt,retry=true,prepareWrite){
+ async save(data,remote,role='family-v1',reservedId,previousAttempt,retry=true,prepareWrite,reviewed=null){
   const targetBase=await digest(data);
+  // A reviewed conflict resolution applies only to the existing family file.
+  if(reviewed&&(!remote?.id||remote.id!==reviewed.id||role!=='family-v1'||!reviewed.version||!reviewed.base||data.id!==reviewed.familyId))throw Error('資料衝突：無法安全辨識已核對的家庭及雲端版本');
   if(!remote){
    if(!/^[a-zA-Z0-9_-]+$/.test(data.id))throw Error('無法安全辨識家庭 ID');
    const matches=await this.list("'"+this.root+"' in parents and trashed=false and appProperties has {key='familyId' and value='"+data.id+"'} and appProperties has {key='liliRole' and value='"+role+"'}");
@@ -53,17 +55,19 @@ export class DriveStore {
   }
   if(remote){
    const current=await this.load(remote.id);
+   if(reviewed&&(current.data.id!==data.id||current.base!==reviewed.base||current.version!==reviewed.version||(reviewed.etag&&current.etag&&current.etag!==reviewed.etag)))throw Error('資料衝突：雲端資料在比對後已變動，請重新查看差異');
    if(current.data.id===data.id&&current.base===targetBase)return {id:remote.id,version:current.version};
-   if(!remote.base&&current.base!==previousAttempt&&remote.version!==current.version)throw Object.assign(Error('資料衝突待確認：舊草稿缺少可比較的基準，請保留副本再載入雲端'),{remoteId:remote.id});
-   if(current.data.id!==data.id || (current.base!==previousAttempt&&(remote.base?remote.base!==current.base:remote.version!==current.version)))
+   if(!reviewed&&!remote.base&&current.base!==previousAttempt&&remote.version!==current.version)throw Object.assign(Error('資料衝突待確認：舊草稿缺少可比較的基準，請保留副本再載入雲端'),{remoteId:remote.id});
+   if(current.data.id!==data.id || (!reviewed&&current.base!==previousAttempt&&(remote.base?remote.base!==current.base:remote.version!==current.version)))
     throw Error('資料衝突：雲端內容與上次同步基準不同，已保留兩邊資料');
    if(!current.etag){
     const meta=await this.request('https://www.googleapis.com/drive/v2/files/'+encodeURIComponent(remote.id)+'?fields=id,etag,version');
-    if(meta.version!==current.version){if(retry)return this.save(data,remote,role,reservedId,previousAttempt,false,prepareWrite);throw Error('檔案正在更新，稍候會自動重試');}
+    if(meta.version!==current.version){if(retry&&!reviewed)return this.save(data,remote,role,reservedId,previousAttempt,false,prepareWrite);throw Error('檔案正在更新，稍候會自動重試');}
     if(!meta.etag)throw Error('無法確認雲端條件寫入，已保留草稿');
     current.etag=meta.etag;
    }
-   let copy=null;if(!this.conditionalVerified||Date.now()-(this.backupTimes.get(remote.id)||0)>60*60*1000){copy=await this.request(`/files/${encodeURIComponent(remote.id)}/copy?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:`${data.name}＿還原副本＿${new Date().toISOString()}.json`,appProperties:{liliRole:'recovery-v1',familyId:data.id}})});this.backupTimes.set(remote.id,Date.now());}
+   let copy=null;if(reviewed||!this.conditionalVerified||Date.now()-(this.backupTimes.get(remote.id)||0)>60*60*1000){copy=await this.request(`/files/${encodeURIComponent(remote.id)}/copy?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:`${data.name}＿還原副本＿${new Date().toISOString()}.json`,appProperties:{liliRole:'recovery-v1',familyId:data.id}})});this.backupTimes.set(remote.id,Date.now());}
+   if(reviewed&&(!copy?.id||copy.id===remote.id))throw Error('無法確認雲端還原副本，已保留本機草稿');
    if(!this.conditionalVerified){
     if(!copy)throw Error('無法確認條件寫入，請重新連接 Drive');
     const probe=new FormData();probe.append('metadata',new Blob(['{}'],{type:'application/json'}));probe.append('file',new Blob([JSON.stringify(current.data)],{type:'application/json'}));
@@ -71,11 +75,13 @@ export class DriveStore {
     catch(error){if(error.status!==412)throw error;this.conditionalVerified=true;}
     if(!this.conditionalVerified)throw Error('Drive 未執行條件寫入保護，更新已暫停，本機草稿保留');
    }
+   // Explicit conflict resolution always verifies a fresh copy of the reviewed cloud contents.
+   if(reviewed){const recovery=await this.load(copy.id);if(recovery.data.id!==data.id||recovery.base!==reviewed.base)throw Error('資料衝突：雲端還原副本與核對版本不同，未覆寫原檔');}
    // Persist the observed, verified baseline and the exact intended payload
    // only immediately before the conditional write. A failed preflight must
    // never erase the earlier unacknowledged write.
    if(prepareWrite)await prepareWrite({id:remote.id,base:current.base,version:current.version,etag:current.etag},targetBase);
-   const form=new FormData();form.append('metadata',new Blob([JSON.stringify({title:`${data.name}＿照護資料.json`})],{type:'application/json'}));form.append('file',new Blob([JSON.stringify(data)],{type:'application/json'}));let r;try{r=await this.request(`https://www.googleapis.com/upload/drive/v2/files/${encodeURIComponent(remote.id)}?uploadType=multipart&fields=id,version`,{method:'PUT',headers:{'If-Match':current.etag},body:form});}catch(error){if(error.status===412&&retry)return this.save(data,{...remote,base:current.base},role,reservedId,undefined,false,prepareWrite);throw error;}
+   const form=new FormData();form.append('metadata',new Blob([JSON.stringify({title:`${data.name}＿照護資料.json`})],{type:'application/json'}));form.append('file',new Blob([JSON.stringify(data)],{type:'application/json'}));let r;try{r=await this.request(`https://www.googleapis.com/upload/drive/v2/files/${encodeURIComponent(remote.id)}?uploadType=multipart&fields=id,version`,{method:'PUT',headers:{'If-Match':current.etag},body:form});}catch(error){if(error.status===412&&retry&&!reviewed)return this.save(data,{...remote,base:current.base},role,reservedId,undefined,false,prepareWrite);throw error;}
    return {id:r.id,version:r.version,recoveryId:copy?.id};
   }
   if(prepareWrite)await prepareWrite(null,targetBase);
