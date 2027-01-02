@@ -80,6 +80,50 @@ function addonCareNote(a){
  return a.active&&!a.pending&&a.minutes>0&&a.rows.some(x=>x.key!=='plant')?'考量到家中小朋友的照護需求，這次也有客製安排照護時間，讓各項工作能夠從容完成，也保有餘裕好好觀察孩子們的狀態，依照他們各自的習慣與步調相處～🤍':'';
 }
 function addonTimeLabel(o,a){return a.active&&a.minutes===null?'原方案 '+o.min+' 分鐘（整體時間待確認）':o.min+' 分鐘';}
+// Temporary internal recommendations; no change to the formal price table.
+export const quoteLoadBands=[
+ {id:'',label:'不評估負荷',low:0,high:0},
+ {id:'normal',label:'一般基礎照護',low:800,high:800},
+ {id:'ideal',label:'理想勞務報酬',low:950,high:950},
+ {id:'high',label:'高負荷照護',low:1050,high:1100},
+ {id:'reluctant',label:'低承接意願／高不確定性',low:1100,high:1200}
+];
+const ceil25=n=>Math.ceil(n/25)*25;
+export function quickBaseRate(c,d,service,r=defaultRates,familyRates={}){
+ const x=rate(c,d,service,r);if(!x)return null;
+ const valid=(raw)=>raw!==undefined&&raw!==null&&String(raw).trim()!==''&&Number.isSafeInteger(Number(raw))&&Number(raw)>=0&&Number(raw)<=1000000;
+ const exact=familyRates?.[service+'|'+x.min];
+ if(valid(exact))return {...x,fee:Number(exact),source:'家庭專屬價'};
+ const matches=Object.entries(familyRates||{}).map(([key,raw])=>[key.split('|'),raw]).filter(([[s,m],raw])=>s===service&&Number.isSafeInteger(Number(m))&&Number(m)>0&&Number(m)<=720&&valid(raw));
+ if(matches.length===1)return {min:Number(matches[0][0][1]),fee:Number(matches[0][1]),source:'家庭專屬價'};
+ return {...x,source:'現行費率'};
+}
+export function plannedExtension(c,d,service,kind,minutes,r=defaultRates,familyRates={}){
+ const n=Number(minutes),x=quickBaseRate(c,d,service,r,familyRates);
+ if(!x||!['work','companion'].includes(kind)||!Number.isSafeInteger(n)||n<1||n>720||x.fee<=0||x.min<=0)return null;
+ let basis=x,description=x.source+'｜'+service;
+ const cats=d===0&&c>0;
+ if(kind==='companion'){
+  if(!cats)return null;
+  basis=quickBaseRate(c,d,'陪伴專案',r,familyRates);description=basis.source+'｜陪伴專案';
+ }else if(cats){
+  const life=quickBaseRate(c,d,'生活照顧',r,familyRates);
+  if(life.fee/life.min>x.fee/x.min){basis=life;description=life.source+'｜生活照顧';}
+ }
+ if(basis.fee<=0||basis.min<=0)return null;
+ const per15=ceil25(basis.fee*15/basis.min),fee=ceil25(per15*n/15);
+ const companion=cats&&service==='生活照顧'&&kind==='companion'?quickBaseRate(c,d,'陪伴專案',r,familyRates):null;
+ const upgrade=companion&&x.min+n>=companion.min?{min:companion.min,fee:companion.fee,delta:companion.fee-x.fee}:null;
+ const signature=JSON.stringify([c,d,service,kind,n,x.fee,x.min,x.source,basis.fee,basis.min,basis.source,fee]);
+ return {kind,minutes:n,per15,fee,basis,description,upgrade,signature};
+}
+export function loadQuoteReference(c,d,service,fee,minutes,bandId){
+ const band=quoteLoadBands.find(x=>x.id===bandId&&x.id);
+ if(!band||!Number.isSafeInteger(fee)||fee<0||!Number.isSafeInteger(minutes)||minutes<1)return null;
+ const low=ceil25(minutes*band.low/60),high=ceil25(minutes*band.high/60);
+ // A reference never silently discounts an existing plan.
+ return {...band,lowFee:low,highFee:high,adoptLow:Math.max(fee,low),adoptHigh:Math.max(fee,high),signature:JSON.stringify([c,d,service,fee,minutes,bandId,low,high])};
+}
 export function inquiryQuote(input,r=defaultRates){
  const c=Number(input.c),d=Number(input.d),walk=input.walk||'unknown',med=input.med||'unknown';
  const result={options:[],warnings:[],message:'',error:''};const extra=addonQuote(input,r);if(extra.error){result.error=extra.error;return result;}result.addons=extra;
@@ -91,8 +135,16 @@ export function inquiryQuote(input,r=defaultRates){
  result.travel=tv;result.travelKnown=!!kmRaw&&tv!==null;
  const base='餐食飲水、食器清洗、如廁清潔、基本健康觀察及環境整理。';
  const add=(s,title,detail,recommended=false,reference=false)=>{
-  const x=rate(c,d,s,r);if(!x)return;
-  const fee=x.fee+extra.total,min=x.min+(extra.active&&extra.minutes>0?extra.minutes:0);result.options.push({service:s,title,detail,recommended,reference,baseFee:x.fee,baseMin:x.min,fee,min,unit:result.travelKnown?fee+tv:null,total:result.travelKnown&&tripsRaw&&!reference?(fee+tv)*trips:null});
+  const x=quickBaseRate(c,d,s,r,input.familyRates);if(!x)return;
+  const e=input.extension||{},extension=reference?null:plannedExtension(c,d,s,e.kind,e.minutes,r,input.familyRates);
+  const accepted=!!extension&&e.adopted?.[s]===extension.signature;
+  const pureFee=x.fee+(accepted?extension.fee:0),pureMin=x.min+(accepted?extension.minutes:0);
+  const load=reference?null:loadQuoteReference(c,d,s,pureFee,pureMin,input.load?.band);
+  const loadChoice=input.load?.adopted?.[s],loadAccepted=!!load&&loadChoice?.signature===load.signature&&[load.adoptLow,load.adoptHigh].includes(loadChoice.amount);
+  const serviceFee=loadAccepted?loadChoice.amount:pureFee;
+  const fee=serviceFee+extra.total,min=pureMin+(extra.active&&extra.minutes>0?extra.minutes:0);
+  if(accepted)detail+=' 本次另安排 '+extension.minutes+' 分鐘'+(extension.kind==='companion'?'陪伴與互動':'延長照護作業')+'。';
+  result.options.push({service:s,title,detail,recommended,reference,baseFee:x.fee,baseMin:x.min,baseSource:x.source,extension,extensionAccepted:accepted,load,loadAccepted,serviceFee,fee,min,unit:result.travelKnown?fee+tv:null,total:result.travelKnown&&tripsRaw&&!reference?(fee+tv)*trips:null});
  };
  if(c&&d){
   add(mixedPlan,mixedPlan,mixedCare,walk!=='long',walk==='long');
@@ -196,7 +248,7 @@ export function quickPeriodQuote(input,r=defaultRates){
  if(mix){result.combinedBase=result.options.reduce((n,o)=>n+o.baseTotal,0);result.combinedTotal=result.travelKnown?result.options.reduce((n,o)=>n+o.normalTotal,0)+result.holidayTotal:null;}
  const visible=result.options.filter(o=>!o.reference);
  const kids=[Number(input.c)?Number(input.c)+' 位喵寶小朋友':'',Number(input.d)?Number(input.d)+' 位犬寶小朋友':''].filter(Boolean).join('、');
- const lines=['爸爸／媽媽您好呀～ 🐾','目前依家中 '+kids+'的照護需求及現行價目表，幫您整理這次的初步報價唷！','','照護日期：'+result.dateLabel,'共 '+trips+' 趟到府照護。'];
+ const lines=['爸爸／媽媽您好呀～ 🐾','目前依家中 '+kids+'的照護需求，幫您整理這次的初步報價唷！','','照護日期：'+result.dateLabel,'共 '+trips+' 趟到府照護。'];
  const pending=result.addons.pending?'（已知費用初估）':'';
  for(const [i,o] of visible.entries()){
   const n=o.selectedTrips??trips;
@@ -231,7 +283,7 @@ export function quickPeriodQuote(input,r=defaultRates){
   }else{lines.push('','目前已依您提供的日期核算出勤趟數'+(result.holidays.length?'及適用的特殊檔期':'')+'，'+(String(input.km??'').trim()?'這個距離需另行評估':'再麻煩您提供服務地址或所在區域')+'，待車程費用確認後，再提供'+(result.addons.pending?'已知項目試算':'完整金額')+'唷！');}
  }else lines.push('','此需求需先個別確認，暫不提供標準總額。');
  if(result.warnings.length)lines.push('',...result.warnings);
- lines.push('','以上為依目前日期及現行費率的初步報價，實際照護細節、時間及是否能承接，會在確認需求與免費家訪後再一起定案唷！🤍');
+ lines.push('','以上為依目前日期及照護安排的初步報價，實際照護細節、時間及是否能承接，會在確認需求與免費家訪後再一起定案唷！🤍');
  result.message=lines.join('\n');
  return result;
 }
