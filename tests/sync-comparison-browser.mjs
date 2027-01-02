@@ -23,9 +23,9 @@ try{
  await send('Runtime.enable');await send('Page.enable');await send('Network.enable');await send('Network.setBlockedURLs',{urls:['https://*','http://accounts.google.com/*']});await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await send('Emulation.setTouchEmulationEnabled',{enabled:true});
 
  await send('Page.navigate',{url:'http://127.0.0.1:18787/'});await waitFor("document.body?.innerText.includes('新增家庭')");
- const seed=await ev(`(async()=>{const {fresh}=await import('./workspace-model.mjs?v=2.0.1126.156');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.156');const {digest}=await import('./drive.mjs?v=2.0.1126.156');const db=storeDB(await openDB()),base=fresh();base.name='虛構衝突家庭';base.groups.cat.wash.note='初始備註';const local=structuredClone(base);local.groups.cat.wash.note='本機新增備註';const cloud=structuredClone(base);cloud.groups.cat.wash.note='另一份雲端備註';const r={id:base.id,f:local,rev:2,syncedRev:1,remote:{id:'fixture-only',version:'1',base:await digest(base)}};await db.put('families',r);return {r,cloud};})()`);
+ const seed=await ev(`(async()=>{const {fresh}=await import('./workspace-model.mjs?v=2.0.1126.157');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.157');const {digest}=await import('./drive.mjs?v=2.0.1126.157');const db=storeDB(await openDB()),base=fresh();base.name='虛構衝突家庭';base.groups.cat.wash.note='初始備註';const local=structuredClone(base);local.groups.cat.wash.note='本機新增備註';const cloud=structuredClone(base);cloud.groups.cat.wash.note='另一份雲端備註';const r={id:base.id,f:local,rev:2,syncedRev:1,remote:{id:'fixture-only',version:'1',base:await digest(base)}};await db.put('families',r);return {r,cloud};})()`);
  await send('Page.reload');await waitFor("document.body?.innerText.includes('虛構衝突家庭')");
- await ev(`(async()=>{const {DriveStore,digest}=await import('./drive.mjs?v=2.0.1126.156');const seed=${JSON.stringify(seed)};const qa=window.__syncQA={cloud:seed.cloud,version:2,recovery:null,requests:0,loads:0,writes:0,copies:0,probes:0,loseAck:${Boolean(process.env.LILI_TEST_LOST_ACK)}};
+ await ev(`(async()=>{const {DriveStore,digest}=await import('./drive.mjs?v=2.0.1126.157');const seed=${JSON.stringify(seed)};const qa=window.__syncQA={cloud:seed.cloud,version:2,recovery:null,requests:0,loads:0,writes:0,copies:0,probes:0,loseAck:${Boolean(process.env.LILI_TEST_LOST_ACK)}};
  DriveStore.prototype.connect=async function(){this.token='fixture-only';this.expires=Date.now()+600000;this.root='fixture-root';};
  DriveStore.prototype.families=async()=>[{id:'fixture-only',version:String(qa.version)}];DriveStore.prototype.list=async()=>[];
  DriveStore.prototype.load=async id=>{qa.loads++;const data=id==='fixture-recovery'?qa.recovery:qa.cloud;return{data:structuredClone(data),version:id==='fixture-recovery'?'1':String(qa.version),base:await digest(data),etag:id==='fixture-recovery'?'recovery-etag':'fixture-'+qa.version};};
@@ -39,7 +39,7 @@ try{
  // Trigger original Drive UI through stub OAuth. No account or network used.
  await ev("document.querySelector('#cloud').click()");
  await waitFor("document.querySelector('#syncIndicator').dataset.tone==='red'");
- const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.156');return await storeDB(await openDB()).all()})()");
+ const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.157');return await storeDB(await openDB()).all()})()");
  const before=await read();
  await ev("document.querySelector('#syncIndicator').click()");
  await waitFor("document.querySelector('.sync-detail')?.innerText.includes('查看本機與雲端差異')");
@@ -55,12 +55,12 @@ try{
  assert.equal(await ev("window.__syncQA.requests"),0);assert.deepEqual(await read(),before);
  console.log('PASS: comparison is read-only, action visible on 390px, cancel leaves both copies unchanged');
  // Simulate another tab changing the local record after review. No cloud write.
- await ev(`(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.156');const db=storeDB(await openDB()),r=(await db.all())[0];r.rev++;r.f.groups.cat.wash.note='其他分頁更新';await db.put('families',r);})()`);
+ await ev(`(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.157');const db=storeDB(await openDB()),r=(await db.all())[0];r.rev++;r.f.groups.cat.wash.note='其他分頁更新';await db.put('families',r);})()`);
  await click(action);await waitFor("document.querySelector('#confirm').open");await ev("document.querySelector('#yesConfirm').click()");
  await waitFor("document.querySelector('.sync-resolution-actions button').textContent==='請重新查看差異'");
  assert.equal(await ev("window.__syncQA.requests"),0);assert.equal((await read())[0].f.groups.cat.wash.note,'其他分頁更新');
  // Restore the original synthetic record only, then reopen comparison.
- await ev(`(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.156');await storeDB(await openDB()).put('families',${JSON.stringify(before[0])});document.querySelector('dialog:has(.sync-comparison)').close();})()`);
+ await ev(`(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.157');await storeDB(await openDB()).put('families',${JSON.stringify(before[0])});document.querySelector('dialog:has(.sync-comparison)').close();})()`);
  await click('查看本機與雲端差異');await waitFor("document.querySelector('.sync-resolution-actions button')?.textContent.includes('保留本機')");
  // Mutate remote after the comparison, before confirming.
  await ev("window.__syncQA.cloud.groups.cat.wash.note='雲端比對後再變動';window.__syncQA.version++");

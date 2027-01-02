@@ -1,4 +1,4 @@
-export const defaultRates={"cat":[[2,400,30,650,60],[6,600,45,950,60],[999,800,60,1400,90]],"dog":[[500,30,600,40],[750,40,1000,60]],"mixed":[[900,50,1300,75],[900,50,1300,75],[1100,60,1500,90],[1200,60,1600,90],[1300,60,1700,90]],"addons":{"tank":100,"cage":250,"refill":100,"plant":50},"emergency":{"fee":200},"holiday":[{"name":"2027 春節","active":true,"a":"2027-02-01","b":"2027-02-03","fee":200},{"name":"2027 春節","active":true,"a":"2027-02-04","b":"2027-02-12","fee":300}]};
+export const defaultRates={"cat":[[2,400,30,650,60],[6,600,45,950,60],[999,800,60,1400,90]],"dog":[[500,30,600,40],[750,40,1000,60]],"mixed":[[900,50,1300,75],[900,50,1300,75],[1100,60,1500,90],[1200,60,1600,90],[1300,60,1700,90]],"addons":{"tank":100,"cage":250,"refill":100},"emergency":{"fee":200},"holiday":[{"name":"2027 春節","active":true,"a":"2027-02-01","b":"2027-02-03","fee":200},{"name":"2027 春節","active":true,"a":"2027-02-04","b":"2027-02-12","fee":300}]};
 export const catPlanNames=Object.freeze({'生活照顧':'生活照顧方案','陪伴專案':'陪伴專案'});
 // Display-only compatibility for the old combined plan label; never rewrite a saved quote.
 export function displayQuoteLabel(row){return String(row.label??'').replace(/(?:喵寶|貓咪)?生活照顧(?:與|及|＋|\+|和)?陪伴專案/g,catPlanNames['陪伴專案']).replace(/喵寶陪伴專案/g,catPlanNames['陪伴專案']);}
@@ -48,7 +48,8 @@ export function overtimeText(b){return b.overtime===true&&Number(b.overtimeFee)>
 
 export function addonQuote(input={},r=defaultRates){
  const rates=r.addons||defaultRates.addons,raw=input.addons||{},rows=[];
- for(const [k,label,max] of [['tank','特寵／魚缸基礎照護',100],['cage','鼠寶／其他適用小型特寵籠具清整',100],['refill','鼠寶／其他適用小型特寵僅補水飼料',1],['plant','植物澆水',1]]){
+ if(Number(raw.plant||0)!==0)return {error:'舊澆水加購已停用，請重新確認整體照護工時與費用。'};
+ for(const [k,label,max] of [['tank','特寵／魚缸基礎照護',100],['cage','鼠寶／其他適用小型特寵重點籠具清整',100],['refill','鼠寶／其他適用小型特寵日常補給與基本維護',1]]){
   const n=Number(raw[k]??0);if(!Number.isSafeInteger(n)||n<0||n>max)return {error:'請確認特寵加購數量。'};
   if(n)rows.push({key:k,label,n,fee:rates[k],total:n*rates[k]});
  }
@@ -57,7 +58,7 @@ export function addonQuote(input={},r=defaultRates){
  if((minutes!==null&&(!Number.isSafeInteger(minutes)||minutes<0||minutes>720))||(timeFee!==null&&(!Number.isSafeInteger(timeFee)||timeFee<0||timeFee>1000000))||!Number.isSafeInteger(adjust)||adjust<0||adjust>1000000)return {error:'請確認額外工時與費用。'};
  if(minutes===0&&timeFee>0)return {error:'未延長工時時，延長時間費應為0。'};
  const active=rows.length>0;
- if(!active&&(adjust>0||minutes>0||timeFee>0))return {error:'請先選擇特寵或植物加購。'};
+ if(!active&&(adjust>0||minutes>0||timeFee>0))return {error:'請先選擇特寵加購。'};
  const pending=active&&(minutes===null||(minutes>0&&timeFee===null));
  const subtotal=rows.reduce((n,x)=>n+x.total,0)+adjust;
  return {active,rows,subtotal,adjust,minutes:active?minutes:null,timeFee:active&&minutes>0?timeFee:null,total:active?subtotal+(minutes>0&&timeFee!==null?timeFee:0):0,pending};
@@ -68,8 +69,7 @@ export function addonTimeDefaults(raw={}){
 }
 function addonCustomerNote(a){
  if(!a.active)return '';
- const pets=a.rows.some(x=>x.key!=='plant'),plants=a.rows.some(x=>x.key==='plant');
- return '以及本次'+(pets?'特寵日常照護':'')+(pets&&plants?'、':'')+(plants?'植物照護':'')+'費用';
+ return '以及本次特寵日常照護費用';
 }
 function confirmedTravelNote(result){
  const a=result.addons,known=a.pending?'已知':'',extras=addonCustomerNote(a);
@@ -77,22 +77,27 @@ function confirmedTravelNote(result){
  return '以上'+known+'費用已包含車程費用'+extras+'囉！';
 }
 function addonCareNote(a){
- return a.active&&!a.pending&&a.minutes>0&&a.rows.some(x=>x.key!=='plant')?'考量到家中小朋友的照護需求，這次也有客製安排照護時間，讓各項工作能夠從容完成，也保有餘裕好好觀察孩子們的狀態，依照他們各自的習慣與步調相處～🤍':'';
+ return a.active&&!a.pending&&a.minutes>0&&a.rows.length>0?'考量到家中小朋友的照護需求，這次也有客製安排照護時間，讓各項工作能夠從容完成，也保有餘裕好好觀察孩子們的狀態，依照他們各自的習慣與步調相處～🤍':'';
 }
 function addonTimeLabel(o,a){return a.active&&a.minutes===null?'原方案 '+o.min+' 分鐘（整體時間待確認）':o.min+' 分鐘';}
 // Rabbit add-on bundles include time and labor, approved 2027-01-03.
 // Separate from existing mouse/small-animal rates and standard cat/dog plans.
 export const rabbitCareModes={
- alternate:{title:'交替式照護',detail:'日常補給與重點設備深度清整交替安排。'},
- daily:{title:'每日深度清整',detail:'每日一次重點設備深度清整。'}
+ alternate:{title:'交替式照護',detail:'日常補給與重點設備深度清整交替安排，讓必要的照護與環境衛生都能持續維持，也能更靈活分配時間，留意孩子的狀態與互動需求。'},
+ daily:{title:'每日深度清整',detail:'每天安排一次重點設備深度清整，讓孩子在家長離家的日子裡，仍能維持熟悉、乾淨舒適的生活環境。'}
 };
 export const rabbitBundles={
- basic:{title:'日常補給與基本維護',minutes:10,fee:100,detail:'補充牧草、食物與乾淨飲水，檢查孩子狀態，依需要更換髒濕尿墊或局部清理排泄區及必要食器。'},
- deep:{title:'重點設備深度清整',minutes:30,fee:400,detail:'包含日常補給；依約定拆洗可拆式餐碗、飲水設備及便盆，整理底盤／散落牧草；固定設備及周邊以必要擦拭為主，不含整座籠舍拆洗。'}
+ basic:{title:'日常補給與基本維護',minutes:10,fee:100,detail:'主要補充牧草、食物與乾淨飲水，也會留意孩子的狀態；若餐碗或生活空間有較明顯的髒污、濕尿墊或排泄物，會依現場需要做必要整理，讓孩子維持舒適。'},
+ deep:{title:'重點設備深度清整',minutes:30,fee:400,detail:'包含日常補給，並針對餐碗、飲水設備、便盆與底盤等重點區域，依設備結構及髒污情況進行拆洗、清整或擦拭，不含整座籠舍拆洗。'}
 };
 export function rabbitIntroMessage(count){
  if(!Number.isSafeInteger(Number(count))||Number(count)<1||Number(count)>100)return '';
- return ['另外想先跟媽媽／爸爸確認一下兔寶的照護需求唷～🐰','','兔寶日常照護有兩種安排：','','① 交替式照護','日常補給與基本維護（約10分鐘）和重點設備深度清整（約30分鐘）交替安排。','','② 每日深度清整','每天安排一次重點設備深度清整（約30分鐘）。','','日常補給：'+rabbitBundles.basic.detail,'深度清整：'+rabbitBundles.deep.detail,'','實際工時依家中的設備及工作量確認。若需要額外清潔或超出原先安排，會事先與家長討論。','','想請問家長比較希望採用哪一種方式呢？也麻煩提供兔寶的生活區域、食器／飲水設備及排泄區照片，並告訴我兔寶平時是否親人、有無咬人或攻擊行為，以及清整時是否需要移動孩子，讓我確認照護安排唷～🤍'].join('\n');
+ return ['另外想先跟媽媽／爸爸確認一下兔寶的照護需求唷～🐰','','兔寶日常照護有兩種安排：','','① 交替式照護','日常補給與基本維護（約10分鐘）和重點設備深度清整（約30分鐘）交替安排。在較精簡的照護安排中，仍兼顧必要的生活照顧與環境衛生，也能更靈活地分配時間，留意孩子的狀態、依他的步調互動。','','② 每日深度清整','每天安排一次重點設備深度清整（約30分鐘），讓孩子在家長離家的日子裡，也能維持熟悉、乾淨舒適的生活環境。','','日常補給：'+rabbitBundles.basic.detail,'深度清整：'+rabbitBundles.deep.detail,'','實際工時會依家中設備、清潔動線和孩子的生活習慣確認，若需要調整照護安排，會先與家長討論。','','想請問家長比較希望採用哪一種方式呢？也麻煩提供兔寶的生活區域、食器／飲水設備及排泄區照片，並告訴我兔寶平時是否親人、有無咬人或攻擊行為，以及清整時是否需要移動孩子，讓我確認照護安排唷～🤍'].join('\n');
+}
+// Approved single-area deep-care rule: 30 min $400, each additional minute $10.
+export function rabbitDeepFeeForMinutes(value){
+ const n=String(value??'').trim()===''?NaN:Number(value);
+ return Number.isSafeInteger(n)&&n>=30&&n<=720?100+n*10:null;
 }
 export function rabbitSchedule(raw={},periods=[]){
  const count=Number(raw.count??0),mode=raw.mode||'pending';
@@ -101,8 +106,10 @@ export function rabbitSchedule(raw={},periods=[]){
  const pending=reason=>({active:true,pending:true,count,mode,reason});
  if(!rabbitCareModes[mode])return mode==='pending'?pending('先確認家長選擇的兔寶照護方式。'):{error:'請確認兔寶照護方式。'};
  const num=v=>String(v??'').trim()===''?null:Number(v);
- const basic={...rabbitBundles.basic,minutes:num(raw.basicMinutes),fee:num(raw.basicFee)},deep={...rabbitBundles.deep,minutes:num(raw.deepMinutes),fee:num(raw.deepFee)};
+ const basic={...rabbitBundles.basic,minutes:num(raw.basicMinutes),fee:num(raw.basicFee)},deep={...rabbitBundles.deep,minutes:num(raw.deepMinutes),fee:raw.deepPricing==='auto'&&count===1?rabbitDeepFeeForMinutes(raw.deepMinutes):num(raw.deepFee)};
+ if(raw.deepPricing==='auto'&&count!==1)return pending('多兔／多區請個別確認深度清整工時及費用。');
  for(const b of [basic,deep])if(b.minutes!==null&&(!Number.isSafeInteger(b.minutes)||b.minutes<1||b.minutes>720)||b.fee!==null&&(!Number.isSafeInteger(b.fee)||b.fee<0||b.fee>1000000))return {error:'請確認兔寶每種照護的分鐘及加購費。'};
+ if(raw.deepPricing==='auto'&&deep.fee===null)return pending('自動計價適用30分鐘以上的單兔清整；請確認工時或改為客製金額。');
  if(deep.minutes===null||deep.fee===null||basic.minutes===null||basic.fee===null)return pending('請核定日常及深度清整的工時與套組費用。');
  if(!periods.length)return {...pending('請選照護日期及每日趟數，才能算出兔寶各種照護次數。'),basic,deep};
  const start=raw.start==='basic'?'basic':'deep',daily=[],deepDates=[];

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {rabbitBundles,rabbitIntroMessage,rabbitSchedule,quickPeriodQuote,collectionMessage} from '../docs/quote.mjs';
+import {rabbitBundles,rabbitDeepFeeForMinutes,rabbitIntroMessage,rabbitSchedule,quickPeriodQuote,collectionMessage} from '../docs/quote.mjs';
 const rabbit={count:1,mode:'alternate',start:'deep',basicMinutes:10,basicFee:100,deepMinutes:30,deepFee:400};
 const input={c:1,d:0,km:'0',med:'no',planMode:'life',periods:[{a:'2027-02-02',b:'2027-02-04',n:1}],rabbit};
 const bank={bank:'999測試銀行',account:'0000000000'};
@@ -20,3 +20,7 @@ const gap=quickPeriodQuote({...input,periods:[{a:'2027-01-30',b:'2027-01-30',n:2
 assert.equal(rabbitBundles.deep.fee,400);assert.equal(rabbitBundles.basic.fee,100);assert.match(rabbitIntroMessage(1),/不含整座籠舍拆洗/);
 const prior=quickPeriodQuote({...input,rabbit:undefined});assert.equal(prior.options[0].total,1900);assert(!prior.message.includes('兔寶'));
 console.log('PASS: rabbit dated bundles, mixed cat plans, holiday and travel, daily multi-visit, explicit custom fees, missing dates/price, exact collection totals.');
+
+assert.deepEqual([30,35,40,50,60].map(rabbitDeepFeeForMinutes),[400,450,500,600,700]);assert.equal(rabbitDeepFeeForMinutes(29),null);assert.equal(rabbitDeepFeeForMinutes(''),null);assert.equal(rabbitDeepFeeForMinutes(40.5),null);
+const auto=quickPeriodQuote({...input,rabbit:{...rabbit,deepPricing:'auto',deepMinutes:40,deepFee:999}});assert.equal(auto.rabbit.deep.fee,500);assert.equal(auto.options[0].total,3000);assert.equal(auto.options[0].rabbitMinutesTotal,180);assert.equal(collectionMessage(auto,bank).total,3000);
+assert(quickPeriodQuote({...input,rabbit:{...rabbit,deepPricing:'auto',deepMinutes:25}}).rabbit.pending);assert(quickPeriodQuote({...input,rabbit:{...rabbit,deepPricing:'auto',count:2}}).rabbit.pending);assert.equal(quickPeriodQuote({...input,rabbit:{...rabbit,deepPricing:'manual',deepMinutes:40,deepFee:550}}).options[0].total,3100);

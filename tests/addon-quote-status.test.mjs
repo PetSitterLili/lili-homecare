@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {addonQuote,addonTimeDefaults,inquiryQuote,quickPeriodQuote,defaultRates} from '../docs/quote.mjs';
+import {addonQuote,addonTimeDefaults,inquiryQuote,quickPeriodQuote,defaultRates,readRates} from '../docs/quote.mjs';
 const sample={c:2,d:0,med:'no',km:'12',periods:[{a:'2026-12-14',b:'2026-12-18',n:1}],addons:{cage:1,minutes:20,timeFee:0}};
 const full=quickPeriodQuote(sample,defaultRates);
 assert.equal(full.addons.pending,false);
@@ -26,3 +26,5 @@ const noDate=quickPeriodQuote({...sample,periods:[]},defaultRates);assert(noDate
 const med=quickPeriodQuote({...sample,med:'yes'},defaultRates);assert(med.message.includes('藥品'));
 assert(addonQuote({addons:{cage:1,minutes:0,timeFee:100}},defaultRates).error);
 assert(inquiryQuote({c:0,d:0,addons:{cage:1,minutes:20,timeFee:0}},defaultRates).error);
+
+assert(!('plant' in defaultRates.addons));assert(addonQuote({addons:{plant:1,minutes:5,timeFee:0}}).error);assert.equal(readRates(JSON.stringify({...defaultRates,addons:{...defaultRates.addons,plant:50}})).addons.plant,50);assert.equal(readRates(JSON.stringify(defaultRates)).addons.cage,250);
