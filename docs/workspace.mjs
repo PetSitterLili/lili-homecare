@@ -1,17 +1,17 @@
-import {CalendarAuditReader,CALENDAR_ACCOUNT,addCalendarDays,reviewCalendar,rememberCalendarFamily,loadCalendarMatches,saveCalendarMatches,calendarBatchRows,calendarRowKey,calendarDraft,planCalendarBatch,verifyCalendarCloud,calendarMatchKey,calendarBatchBlockReason} from './calendar-audit.mjs?v=2.0.1126.155';
-import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.155';
-import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.155';
-import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.155';
-import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.155';
-import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.155';
-import {quoteLoadBands,displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.155';
-import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.155';
+import {CalendarAuditReader,CALENDAR_ACCOUNT,addCalendarDays,reviewCalendar,rememberCalendarFamily,loadCalendarMatches,saveCalendarMatches,calendarBatchRows,calendarRowKey,calendarDraft,planCalendarBatch,verifyCalendarCloud,calendarMatchKey,calendarBatchBlockReason} from './calendar-audit.mjs?v=2.0.1126.156';
+import {inspectCoordinatePatch,coordinateUpdate} from './route-planner.mjs?v=2.0.1126.156';
+import {mountRoutePlanner} from './route-ui.mjs?v=2.0.1126.156';
+import {createPickerFeedback,bindWheelFeedback,feedbackVolume} from './picker-feedback.mjs?v=2.0.1126.156';
+import {inspectCarePatch,applyCarePatch,prepareFoodRefinement} from './care-patch.mjs?v=2.0.1126.156';
+import {rememberGrant,recallGrant,forgetGrant} from './tab-grant.mjs?v=2.0.1126.156';
+import {rabbitCareModes,rabbitBundles,rabbitSummaryLines,rabbitIntroMessage,quoteLoadBands,displayQuoteLabel,legacyQuoteReference,oldBookingText,hasCurrentBooking,inquiryQuote,quickPeriodQuote,collectionMessage,collectionBankValid,collectionCycles,cycleFamily,cycleQuotes,confirmedCycleQuote,historicalBookingReview,historicalCycleStatus,revenueReview,serviceRevenueReview,incomeMonthBounds,previousYearDate,pastIncomeRecords,pastIncomeDecision,pastIncomeEntry,savePastIncome,planPastIncomeImport,confirmedCollectionMessage,addonTimeDefaults,mixedPlan,mixedCare,mixedService,defaultRates,readRates,days,travel,rate,rateBasis,holidayRows,quoteKey,savedQuote,quoteLines,quoteTravelTerms,travelWaiverText,quotePriorCredit,quoteServiceTotal,quoteAdjustmentText,money,overtimeText} from './quote.mjs?v=2.0.1126.156';
+import {brandDefaults,readBrand} from './brand.mjs?v=2.0.1126.156';
 
-import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.155';
-import {makeText as legacyText} from './model.mjs?v=2.0.1126.155';
-import {DriveStore,digest,syncDifferences} from './drive.mjs?v=2.0.1126.155';
-import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.155';
-import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.155';
+import {dedupeLegacySupplies,withoutLegacyLabel,tidyLegacySupplies,clearCareFlags,relocateLegacyHospital,validReservation,reservationPeriods,readLineReservations,removeRecordedReservation,manualReservation,isManualReservation,reservationDateConflict,reservationLines,reservationSegments,planRecordedReservation,saveRecordedReservation,inspectLineReservations,applyLineReservations,sortFamilyDirectory,validServiceDate,taipeiDate,nextBookingDate,weeklyBookingGroup,familyWeekGroup,orderUpcomingFamilies,recentFamilyIds,serviceLabels,hasHistoricalService,effectiveServiceState,safeProfileUrl,readProfile,planBatchKm,defaultFamilyFilters,readFamilyMemos,activeFamilyMemos,changeFamilyMemo,familyNameFromPets,routeTarget,routeLinks,parseNewClientForm,familyArea,profileAge,matchesProfile,prepareProfilePatch,applyProfilePatch,bookingDateGroups,replaceBookingDates,changeBookingPeriods,bookingDateLabel,lineHistory,prepareLineHistory,applyLineHistory,syncOverview,matchesFamily,prepareLegacyBatch,noteSpecs,noteRows,washPresence,washLegacyRemark,moveCareSpecs,moveCareTargets,retainedCareFieldState,retainedScalarFieldState,planWashLegacyStatusRemoval,pendingIntakeEntries,planPendingIntakeEdit,whiteboardSpec,mediaAvoidanceOptions,addMediaAvoidance,careMoveRef,planCareMove,applyCareMove,longHealthOptions,currentHealthOptions,longHealthLabel,currentHealthLabel,currentHealthStatus,setCurrentHealthStatus,petHealthFields,petHealthVisibleFields,petHealthText,currentHealthHasText,refreshHealthAfterEdit,setHealthShortcut,careRowLayouts,careRowText,planFoodLegacyMove,applyFoodLegacyMove,writeNoteRows,noteCycle,noteActive,bindPendingNotes,activeFamily,bookingSegments,bookingLines,serviceName,fresh,blanks,fields,titles,day,filename,mediaLabel,warningItems,warnings,publicBlocks,tasks,sourceKey,normalize,migrate} from './workspace-model.mjs?v=2.0.1126.156';
+import {makeText as legacyText} from './model.mjs?v=2.0.1126.156';
+import {DriveStore,digest,syncDifferences} from './drive.mjs?v=2.0.1126.156';
+import {openDB,storeDB} from './drafts.mjs?v=2.0.1126.156';
+import {buildPDF,auditLegacyCoverage} from './plan-pdf.mjs?v=2.0.1126.156';
 const pickerFeedback=createPickerFeedback({storage:(()=>{try{return localStorage;}catch{return null;}})(),nav:navigator,AudioContext:window.AudioContext||window.webkitAudioContext});
 // Unlock audio only following a real user gesture; silent until an actual picker change.
 document.addEventListener('click',e=>{if(e.isTrusted)pickerFeedback.unlock();},true);
@@ -1805,20 +1805,43 @@ function crmCheck(parent,label,value){const l=crmEl('label');const i=crmEl('inpu
 function quickInquiry(f=null){
  const body=crmEl('div','','quick-inquiry'),dlg=crmDialog('快速詢價・LINE 回覆',body);let quickScroll=0;
  const studio=crmEl('div','','custom-quote-studio'),studioToggle=navUI(button('進階',()=>{if(studio.hidden)quickScroll=dlg.scrollTop;studio.hidden=!studio.hidden;studioToggle.setAttribute('aria-expanded',String(!studio.hidden));studioToggle.textContent=studio.hidden?'進階':'收合進階';draw();if(!studio.hidden)requestAnimationFrame(()=>{if(!studio.hidden)studio.scrollIntoView({block:'start',behavior:'smooth'});});else dlg.scrollTop=quickScroll;},'quote-studio-toggle'));studio.hidden=true;studioToggle.setAttribute('aria-expanded','false');dlg.querySelector('.dialog-close-header').insertBefore(studioToggle,dlg.querySelector('.dialog-close-x'));
- body.append(crmEl('p',f?(f.name||'未命名家庭')+'｜獨立依現行費率試算，不會帶入正式預約日期；若要收已建立預約的費用，請從上方該週期卡片操作。':'不用建立家庭、預約或連接 Drive；只試算，不保存客戶資料。','muted'));
+ body.append(crmEl('p',f?(f.name||'未命名家庭')+'｜獨立依現行費率試算，不會帶入正式預約日期；若要收已建立預約的費用，請從上方該週期卡片操作。':'不用建立家庭、預約或連接 Drive；試算紀錄只保留在目前瀏覽器，可自行續編。','muted'));
  const form=crmEl('div','','crm-fields');body.append(form);
  const count=(label)=>{const block=crmEl('div','','quick-count'),head=crmEl('label',label),row=crmEl('div','','quick-stepper'),i=crmEl('input');i.type='number';i.min='0';i.step='1';i.value='0';i.setAttribute('aria-label',label);
  row.append(numericWheel(i,label));block.append(head,row);form.append(block);return i;};
- const cats=count('喵寶數量'),dogs=count('犬寶數量');if(f){cats.value=f.groups.cat?.pets.length||0;dogs.value=f.groups.dog?.pets.length||0;}
+ const cats=count('喵寶數量'),dogs=count('犬寶數量'),rabbits=count('兔寶數量');if(f){cats.value=f.groups.cat?.pets.length||0;dogs.value=f.groups.dog?.pets.length||0;}
  const choose=(parent,label,options,initial)=>{const l=labelText(crmEl('label'),label),s=crmEl('select');s.setAttribute('aria-label',label);for(const [v,t] of options){const o=crmEl('option',t);o.value=v;s.append(o);}s.value=initial;l.append(s);parent.append(l);return s;};
  const med=choose(form,'是否需要餵藥／特殊醫囑',[['unknown','尚未確認'],['no','沒有'],['yes','有，需確認細節']],'unknown');
  const walk=choose(form,'犬寶散步需求',[['unknown','尚未確認'],['no','不需要'],['yes','一般散步'],['long','較長時間散步']],'unknown');
  const km=crmInput(form,'單程機車公里（選填）',f?(readProfile(f.profile).km||savedQuote(f)?.km||''):'','number','0.01');km.min='0';km.placeholder='未知可留空';
- const addonSection=section('特寵／植物加購（選填）',false),addonGrid=crmEl('div','','crm-fields');addonSection.body.append(addonGrid);body.append(addonSection.e);
+ // Rabbit care selection and two independent LINE messages in the existing quote board.
+ const rabbitBox=crmEl('div','','booking-visit'),rabbitFields=crmEl('div','','crm-fields');
+ const rabbitIntro=crmEl('textarea');rabbitIntro.rows=7;rabbitIntro.readOnly=true;rabbitIntro.setAttribute('aria-label','LINE 兔寶照護方式確認文字');
+ const rabbitCopy=button('複製第一段・兔寶照護方式',()=>copyInquiryText(rabbitIntro,'rabbit'),'primary');
+ rabbitBox.append(heading('第一段｜兔寶照護方式確認'),rabbitIntro,rabbitCopy,heading('家長回覆後選擇方案'),rabbitFields);body.append(rabbitBox);rabbitBox.hidden=true;
+ const rabbitMode=choose(rabbitFields,'兔寶照護方式',[['pending','尚待家長選擇'],...Object.entries(rabbitCareModes).map(([v,x])=>[v,x.title])],'pending');
+ const rabbitStart=choose(rabbitFields,'交替照護首日',[['deep','先深度清整'],['basic','先基本維護']],'deep');
+ const rabbitCustom=section('兔寶客製工時／套組費（選填）',false),rabbitCustomGrid=crmEl('div','','crm-fields');rabbitCustom.body.append(rabbitCustomGrid);rabbitBox.append(rabbitCustom.e);
+ const rabbitBasicMinutes=crmInput(rabbitCustomGrid,'基本維護分鐘',rabbitBundles.basic.minutes),rabbitBasicFee=crmInput(rabbitCustomGrid,'基本維護加購費（元／趟）',rabbitBundles.basic.fee);
+ const rabbitDeepMinutes=crmInput(rabbitCustomGrid,'深度清整分鐘',rabbitBundles.deep.minutes),rabbitDeepFee=crmInput(rabbitCustomGrid,'深度清整加購費（元／趟）',rabbitBundles.deep.fee);
+ for(const i of [rabbitBasicMinutes,rabbitDeepMinutes]){i.min='1';i.max='720';}for(const i of [rabbitBasicFee,rabbitDeepFee]){i.min='0';i.max='1000000';}
+ rabbitCustom.body.append(crmEl('p','標準套組為10分鐘100元及30分鐘400元，已含勞務與工時。不重複加時；需更多時間或多兔／多區時自行核對兩種費用，未確認留空。','muted'));
+ const rabbitHint=crmEl('p','','muted'),rabbitScheduleInfo=crmEl('div','','crm-result');rabbitBox.append(rabbitHint,rabbitScheduleInfo);
+ let rabbitCountBefore=Number(rabbits.value);
+ rabbits.addEventListener('input',()=>{const n=Number(rabbits.value);if(n===rabbitCountBefore)return;rabbitCountBefore=n;if(n===0){rabbitMode.value='pending';rabbitStart.value='deep';}if(n<=1){rabbitBasicMinutes.value=String(rabbitBundles.basic.minutes);rabbitBasicFee.value=String(rabbitBundles.basic.fee);rabbitDeepMinutes.value=String(rabbitBundles.deep.minutes);rabbitDeepFee.value=String(rabbitBundles.deep.fee);}else{for(const i of [rabbitBasicMinutes,rabbitBasicFee,rabbitDeepMinutes,rabbitDeepFee])i.value='';rabbitCustom.e.open=true;}});
+ const rabbitValues=()=>({count:rabbits.value===''?NaN:rabbits.value,mode:rabbitMode.value,start:rabbitStart.value,basicMinutes:rabbitBasicMinutes.value,basicFee:rabbitBasicFee.value,deepMinutes:rabbitDeepMinutes.value,deepFee:rabbitDeepFee.value});
+ function drawRabbit(){
+  const n=Number(rabbits.value),active=n>0,mode=rabbitMode.value;
+  rabbitBox.hidden=!active;rabbitIntro.value=rabbitIntroMessage(n);rabbitCopy.disabled=!rabbitIntro.value;
+  rabbitStart.closest('label').hidden=mode!=='alternate';rabbitCustom.e.hidden=mode==='pending';
+  rabbitHint.textContent=mode==='pending'?'先複製第一段，等家長選好；未選定不產生完整貓兔報價。':'依實際照護日計算；深度清整日只安排一趟深度清整，同日其他趟基本維護。基本維護須處理必要髒污。多隻兔寶、多區或特殊設備請確認客製工時與套組費。';
+  rabbitScheduleInfo.textContent='';
+ }
+ const addonSection=section('其他特寵／植物加購（選填）',false),addonGrid=crmEl('div','','crm-fields');addonSection.body.append(addonGrid);body.append(addonSection.e);
  const addonInputs={};const ar=currentRates().addons;
- for(const [key,label,max] of [['tank','特寵／魚缸（缸／種類）',100],['cage','兔鼠清整（籠）',100],['refill','兔鼠僅補給（每次）',1],['plant','植物澆水（每次）',1]]){const i=crmInput(addonGrid,label+' '+money(ar[key])+(key==='refill'?'':'起'),0);i.min='0';i.max=String(max);addonInputs[key]=i;}
- const addonAdjust=crmInput(addonGrid,'加購難度額外調整（元／趟）','0'),addonMinutes=crmInput(addonGrid,'加購照護分鐘（未知留空）',''),addonTimeFee=crmInput(addonGrid,'額外工時費（0＝已含／不另收）','');for(const i of [addonAdjust,addonMinutes,addonTimeFee])i.min='0';addonMinutes.placeholder='常規兔鼠清整15～25分鐘';addonTimeFee.placeholder='未知留空；已含請填0';
- addonSection.body.append(crmEl('p','常規單籠兔鼠清整建議15～25分鐘，預帶20分鐘及不另收工時費，可自行覆寫。加購照護時間會加入方案總時長；如需額外收費請填金額，未核定留空。其他加購或多籠須另估。同一籠不重複選清整與純補給；每趟同樣加購，若各日期不同須分開試算。','muted'));
+ for(const [key,label,max] of [['tank','特寵／魚缸（缸／種類）',100],['cage','鼠寶／其他小型特寵清整（籠）',100],['refill','鼠寶／其他小型特寵僅補給（每次）',1],['plant','植物澆水（每次）',1]]){const i=crmInput(addonGrid,label+' '+money(ar[key])+(key==='refill'?'':'起'),0);i.min='0';i.max=String(max);addonInputs[key]=i;}
+ const addonAdjust=crmInput(addonGrid,'加購難度額外調整（元／趟）','0'),addonMinutes=crmInput(addonGrid,'加購照護分鐘（未知留空）',''),addonTimeFee=crmInput(addonGrid,'額外工時費（0＝已含／不另收）','');for(const i of [addonAdjust,addonMinutes,addonTimeFee])i.min='0';addonMinutes.placeholder='常規鼠寶清整15～25分鐘';addonTimeFee.placeholder='未知留空；已含請填0';
+ addonSection.body.append(crmEl('p','常規單籠鼠寶清整建議15～25分鐘，預帶20分鐘及不另收工時費，可自行覆寫。加購照護時間會加入方案總時長；如需額外收費請填金額，未核定留空。其他加購或多籠須另估。兔寶已使用上方照護方式時，這裡只填其他特寵，勿重複計同一籠。每趟同樣加購，若各日期不同須分開試算。','muted'));
  let autoMinutes=false,autoFee=false,wasStandard=false;
  const updateAddonDefaults=()=>{
   const defaults=addonTimeDefaults(Object.fromEntries(Object.entries(addonInputs).map(([k,i])=>[k,i.value])));
@@ -1929,8 +1952,8 @@ function quickInquiry(f=null){
  }
 
  const preview=crmEl('textarea');preview.rows=8;preview.readOnly=true;preview.setAttribute('aria-label','LINE 報價回覆文字');
- const copy=button('複製 LINE 報價回覆',async()=>{if(!preview.value)return;try{await navigator.clipboard.writeText(preview.value);toast('已複製，可直接貼到 LINE。');}catch{preview.focus({preventScroll:true});preview.select();try{if(document.execCommand('copy')){toast('已複製，可直接貼到 LINE。');return;}}catch{}toast('已選取文字，請使用手機的複製功能。');}},'primary');
- const output=crmEl('div','','quick-output');output.append(heading('可直接貼到 LINE 的回覆'),preview,copy);body.append(output);
+ const copy=button('複製 LINE 報價回覆',()=>copyInquiryText(preview,'quote'),'primary');
+ const output=crmEl('div','','quick-output'),outputTitle=heading('可直接貼到 LINE 的回覆'),outputHint=crmEl('p','','muted');output.append(outputTitle,outputHint,preview,copy);body.append(output);
  const payment=section('收款訊息',false);output.append(payment.e);
  const paymentBody=payment.body, paymentSettings=section('收款帳號設定（本機）',false);
  let bankData={bank:'',account:''};try{const old=JSON.parse(localStorage.getItem('lili-collection-bank-v1')||'null');if(old&&collectionBankValid(old.bank,old.account))bankData=old;}catch{}
@@ -1959,13 +1982,75 @@ function quickInquiry(f=null){
   payInfo.textContent=unsaved?'收款帳號有未儲存的修改，請先確認保存。':r.error||(r.total!==null?'本次合計 '+money(r.total)+'｜請核對後再複製':'');
   payPreview.value=unsaved?'':r.message;payCopy.disabled=unsaved||!r.ready;
  }
+ // Local inquiry drafts are separate from official bookings, quotations and bank settings.
+ const draftKey='lili-quick-inquiry-drafts-v1',draftScope=f?.id||'',history=section('詢價紀錄・續編（本機）',false),historyInfo=crmEl('p','','muted'),historyList=crmEl('div'),draftLabel=crmInput(history.body,'詢價辨識名稱（選填）','','text');draftLabel.maxLength=80;
+ let draftId='',draftRevision='',draftPrevious=null;
+ history.body.append(historyInfo,button('儲存目前試算',()=>{if(persistDraft())toast('已保存本機詢價紀錄');},'primary'),historyList);
+ body.insertBefore(history.e,form);
+ const snapshotInquiry=()=>({c:cats.value,d:dogs.value,r:rabbits.value,med:med.value,walk:walk.value,km:km.value,rabbit:rabbitValues(),addons:addonValues(),periods:periods.map(p=>({a:p.a,b:p.b,n:p.n})),exclude:exclude.checked,planMode:planMode.value,lifeTrips:lifeTrips.value,familySource:familySource?.checked===true,extension:{kind:extensionKind.value,minutes:extensionMinutes.value,adopted:structuredClone(adopted)},load:{band:loadBand.value,adopted:structuredClone(adoptedLoad)}});
+ function readInquiryDrafts(){
+  const v=JSON.parse(localStorage.getItem(draftKey)||'[]');
+  if(!Array.isArray(v)||v.length>100||v.some(x=>!x||typeof x.id!=='string'||typeof x.scope!=='string'||typeof x.updated!=='string'||typeof x.label!=='string'||!x.data||typeof x.data!=='object'||!Array.isArray(x.data.periods)||x.data.periods.length>100||!Array.isArray(x.copies)||x.copies.length>30||x.copies.some(y=>!y||!['rabbit','quote'].includes(y.stage)||typeof y.text!=='string'||y.text.length>30000||typeof y.date!=='string')))throw Error('詢價紀錄格式異常');
+  return v;
+ }
+ function persistDraft(stage='',text=''){
+  try{
+   const now=new Date().toISOString(),v=readInquiryDrafts(),existing=v.find(x=>x.id===draftId);
+   if(draftId&&(!existing||existing.updated!==draftRevision))throw Error('這筆紀錄已在另一個視窗變更，請重新載入以免覆蓋。');
+   if(!existing&&v.length>=100)throw Error('詢價紀錄已滿100筆，請先移除不需要的紀錄。');
+   const copies=existing?.copies?.slice()||[];
+   if(stage&&text&&(!copies.length||copies.at(-1).stage!==stage||copies.at(-1).text!==text)){if(copies.length>=30)throw Error('此筆複製紀錄已滿30則，請另開新詢價保存。');copies.push({stage,text,date:now});}
+   const record={id:existing?.id||crypto.randomUUID(),scope:draftScope,label:draftLabel.value.trim().slice(0,80),updated:now,data:snapshotInquiry(),copies};
+   localStorage.setItem(draftKey,JSON.stringify([record,...v.filter(x=>x.id!==record.id)]));draftId=record.id;draftRevision=now;draftPrevious=JSON.stringify(record.data);renderHistory();return true;
+  }catch(e){toast('詢價紀錄未保存：'+e.message);return false;}
+ }
+ async function copyInquiryText(field,stage){
+  const value=field.value;if(!value)return;
+  // Save input state even if Android later requires a manual clipboard action.
+  const saved=persistDraft();let copied=false;
+  try{await navigator.clipboard.writeText(value);copied=true;}catch{field.focus({preventScroll:true});field.select();try{copied=document.execCommand('copy');}catch{}}
+  if(copied){const archived=saved&&persistDraft(stage,value);toast(archived?'已複製，並保存本機詢價紀錄。':'已複製，但詢價紀錄未能完整保存。');}
+  else toast('已選取文字，請使用手機的複製功能。'+(saved?' 試算已保留。':''));
+ }
+ function restoreInquiry(record){
+  const x=record.data,assign=(i,v)=>{if(i)i.value=String(v??'');};
+  for(const [i,v] of [[cats,x.c],[dogs,x.d],[rabbits,x.r],[med,x.med],[walk,x.walk],[km,x.km],[rabbitMode,x.rabbit?.mode||'pending'],[rabbitStart,x.rabbit?.start||'deep'],[rabbitBasicMinutes,x.rabbit?.basicMinutes??rabbitBundles.basic.minutes],[rabbitBasicFee,x.rabbit?.basicFee??rabbitBundles.basic.fee],[rabbitDeepMinutes,x.rabbit?.deepMinutes??rabbitBundles.deep.minutes],[rabbitDeepFee,x.rabbit?.deepFee??rabbitBundles.deep.fee],[planMode,x.planMode],[lifeTrips,x.lifeTrips],[extensionKind,x.extension?.kind],[extensionMinutes,x.extension?.minutes],[loadBand,x.load?.band],[draftLabel,record.label]])assign(i,v);
+  rabbitCountBefore=Number(rabbits.value);
+  for(const [k,i] of Object.entries(addonInputs))assign(i,x.addons?.[k]??0);
+  assign(addonAdjust,x.addons?.adjust??0);assign(addonMinutes,x.addons?.minutes);assign(addonTimeFee,x.addons?.timeFee);
+  autoMinutes=false;autoFee=false;wasStandard=!!addonTimeDefaults(Object.fromEntries(Object.entries(addonInputs).map(([k,i])=>[k,i.value])));
+  exclude.checked=x.exclude===true;if(familySource)familySource.checked=x.familySource===true;
+  adopted=structuredClone(x.extension?.adopted||{});adoptedLoad=structuredClone(x.load?.adopted||{});
+  for(const p of periods.splice(0))p.row.remove();
+  for(const v of x.periods){addPeriod();const p=periods.at(-1);p.a=String(v.a||'');p.b=String(v.b||'');p.n=[1,2,3,4].includes(v.n)?v.n:1;for(const [j,b] of [...p.row.querySelectorAll('.quick-count-wheel button')].entries())b.setAttribute('aria-pressed',String(j+1===p.n));updatePeriod(p);const wheel=p.row.querySelector('.quick-count-wheel .booking-scroll');if(wheel)wheel.scrollTop=(p.n-1)*32;}
+  if(!periods.length)addPeriod();for(const p of periods)updatePeriod(p);
+  draftId=record.id;draftRevision=record.updated;draftPrevious=JSON.stringify(snapshotInquiry());history.e.open=false;draw();renderHistory();toast('已帶回試算條件；依現行價目重算，原複製文字仍保留。');
+ }
+ function renderHistory(){
+  historyList.replaceChildren();let v;
+  try{v=readInquiryDrafts().filter(x=>x.scope===draftScope);}catch(e){historyInfo.textContent='無法讀取本機詢價紀錄，不會覆蓋。';return;}
+  historyInfo.textContent=(draftId?'正在續編一筆紀錄。':'可先保存或複製第一段，之後再從這裡續編。')+' 僅本機、非正式預約或報價；載入依當下價目重新試算，原複製文字保留。';
+  if(!v.length){historyList.append(crmEl('p','尚無詢價紀錄。','muted'));return;}
+  for(const record of v){
+   const x=record.data,row=crmEl('div','','booking-visit');
+   const counts=(Number(x.c)||0)+'喵／'+(Number(x.d)||0)+'犬／'+(Number(x.r)||0)+'兔';
+   row.append(crmEl('strong',record.label?record.label+'｜'+counts:counts),crmEl('small',new Date(record.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})+'｜'+(record.copies.some(c=>c.stage==='quote')?'有報價複製紀錄':record.copies.some(c=>c.stage==='rabbit')?'已複製兔寶詢問':'試算草稿')+(draftId===record.id?'｜目前續編':''),'muted'));
+   if(x.periods.some(p=>p.a))row.append(crmEl('small',x.periods.filter(p=>p.a).map(p=>p.a+(p.b&&p.b!==p.a?'～'+p.b:'')).join('、'),'muted'));
+   row.append(button('續編這筆詢價',async()=>{if(record.id===draftId)return;if((!draftPrevious||JSON.stringify(snapshotInquiry())!==draftPrevious)&&!await confirmAction('載入這筆詢價？','會替換目前畫面上未儲存的試算；已保存的其他紀錄不受影響。','載入'))return;try{const fresh=readInquiryDrafts().find(x=>x.id===record.id&&x.scope===draftScope);if(!fresh)return toast('這筆詢價紀錄已不存在');restoreInquiry(fresh);}catch(e){toast('無法載入詢價：'+e.message);}}));
+   if(record.copies.length){const saved=section('已複製文字（歷史）',false);for(const c of record.copies){const t=crmEl('textarea');t.rows=4;t.readOnly=true;t.value=c.text;t.setAttribute('aria-label',c.stage==='rabbit'?'歷史兔寶詢問文字':'歷史報價文字');saved.body.append(crmEl('small',(c.stage==='rabbit'?'兔寶照護方式':'完整報價')+'｜'+new Date(c.date).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}),'muted'),t);}row.append(saved.e);}
+   row.append(button('移除此筆詢價',async()=>{if(!await confirmAction('移除此筆詢價？','只刪除本機試算與複製紀錄，不影響家庭或正式預約。','移除'))return;try{const v=readInquiryDrafts(),old=v.find(x=>x.id===record.id);if(!old||old.updated!==record.updated)return toast('紀錄已變更，請重新開啟');localStorage.setItem(draftKey,JSON.stringify(v.filter(x=>x.id!==record.id)));if(draftId===record.id){draftId='';draftRevision='';draftPrevious=null;}renderHistory();}catch(e){toast('無法移除：'+e.message);}},'clear'));
+   historyList.append(row);
+  }
+ }
+ history.body.addEventListener('input',e=>e.stopPropagation());history.body.addEventListener('change',e=>e.stopPropagation());
  // Payment-only inputs need not rebuild the quick quote or reset confirmation.
  for(const event of ['input','change'])paymentBody.addEventListener(event,e=>{e.stopPropagation();drawPayment();});
 
  function draw(){
+  drawRabbit();
   walk.parentElement.hidden=!(Number(dogs.value)>0);
   const pureCat=Number(cats.value)>0&&Number(cats.value)<=6&&Number(dogs.value)===0;planBox.hidden=!pureCat;
-  const input={c:cats.value===''?NaN:cats.value,d:dogs.value===''?NaN:dogs.value,med:med.value,walk:walk.value,km:km.value,periods:periods.map(p=>({a:p.a,b:p.b,n:p.n})),excludeHoliday:exclude.checked,addons:addonValues(),familyRates:familySource?.checked?familyRates:undefined,extension:{kind:extensionKind.value,minutes:extensionMinutes.value,adopted},load:{band:loadBand.value,adopted:adoptedLoad}};
+  const input={c:cats.value===''?NaN:cats.value,d:dogs.value===''?NaN:dogs.value,med:med.value,walk:walk.value,km:km.value,periods:periods.map(p=>({a:p.a,b:p.b,n:p.n})),excludeHoliday:exclude.checked,addons:addonValues(),rabbit:rabbitValues(),familyRates:familySource?.checked?familyRates:undefined,extension:{kind:extensionKind.value,minutes:extensionMinutes.value,adopted},load:{band:loadBand.value,adopted:adoptedLoad}};
   extensionMinutes.closest('label').hidden=extensionKind.value==='none';
   extensionHint.textContent=extensionKind.value==='none'?'選擇加時用途與分鐘，即可在下方方案採用試算；負荷只提供內部參考，未採用不加價。':'加時按純照護費換算，每15分鐘向上取至 NT$25 級距，再依實際分鐘比例取整。不含車程、節日、特寵加購；每趟相同，未採用不進報價。';
   const baseline=quickPeriodQuote(input,currentRates());
@@ -1975,13 +2060,19 @@ function quickInquiry(f=null){
   const q=mode==='compare'?baseline:quickPeriodQuote({...input,planMode:mode,lifeTrips:lifeTrips.value},currentRates());
   periodSummary.textContent=baseline.error?'請確認日期、毛寶數量及車程欄位。':baseline.trips?'共 '+baseline.trips+' 趟｜'+baseline.dateLabel:'尚未指定日期・常態單趟報價';
   advanced.e.hidden=!baseline.trips;
-  cards.replaceChildren();cards.hidden=false;studioBox.update(quickPeriodQuote({...input,addons:undefined,extension:undefined,load:undefined},currentRates()));
+  cards.replaceChildren();cards.hidden=false;studioBox.update(quickPeriodQuote({...input,addons:undefined,rabbit:undefined,extension:undefined,load:undefined},currentRates()));
+  const hasRabbit=Number(rabbits.value)>0;if(hasRabbit){rabbitScheduleInfo.textContent=q.rabbit?.pending?q.rabbit.reason:q.rabbit?.active?rabbitSummaryLines(q.rabbit,true).join('\n'):'先設定貓兔數量與日期。';}
+  outputTitle.textContent=hasRabbit?'第二段｜完整報價（家長選好兔寶方案後）':'可直接貼到 LINE 的回覆';outputHint.hidden=!hasRabbit;
   if(q.error){cards.append(crmEl('p',q.error,'issue'));if(legacyOut)legacyOut.textContent=q.error;preview.value='';output.hidden=true;copy.disabled=true;paymentQuote=q;drawPayment();return;}
   if(!q.options.length&&Number(cats.value)>=7&&Number(dogs.value)===0)cards.append(crmEl('p','七喵以上需個別報價。原多貓價目只供內部參考，不自動承諾分鐘或金額。','issue'));
   for(const o of q.options){
-   const card=crmEl('div','','booking-visit');card.append(crmEl('strong',(o.recommended?'推薦｜':o.reference?'參考｜':'')+o.title),crmEl('strong',(q.addons.active&&q.addons.minutes===null?'原方案 '+o.min+' 分鐘（待評估）':o.min+' 分鐘')+' · '+money((o.unit??o.fee)+(q.uniformSurcharge??0))+'／趟'+(q.addons.pending?' 起':'')+(q.trips&&q.uniformSurcharge===null?'（常態）':''),'quick-price'),crmEl('p',o.detail),crmEl('small','計價依據：'+rateBasis(Number(cats.value),Number(dogs.value)),'muted'));
+   const card=crmEl('div','','booking-visit');card.append(crmEl('strong',(o.recommended?'推薦｜':o.reference?'參考｜':'')+o.title),crmEl('strong',(q.rabbit?.active?'原喵／犬寶 ': '')+(q.addons.active&&q.addons.minutes===null?'原方案 '+o.min+' 分鐘（待評估）':o.min+' 分鐘')+' · '+money((o.unit??o.fee)+(q.uniformSurcharge??0))+'／趟'+(q.addons.pending?' 起':'')+(q.trips&&q.uniformSurcharge===null?'（常態）':''),'quick-price'),crmEl('p',o.detail),crmEl('small','計價依據：'+rateBasis(Number(cats.value),Number(dogs.value)),'muted'));
    if(o.baseSource==='家庭專屬價')card.append(crmEl('small','已帶入本機家庭專屬價：'+money(o.baseFee)+'／'+o.baseMin+' 分鐘','muted'));else if(familySource?.checked)card.append(crmEl('small','未找到唯一適用專屬價，此方案仍以現行價目試算。','muted'));
-   if(q.addons.active)card.append(crmEl('p','特寵／植物加購 '+money(q.addons.subtotal)+(q.addons.timeFee>0?'＋額外工時 '+money(q.addons.timeFee):'')+'／趟'+(q.addons.pending?'｜工時或費用待確認':''),'muted'));
+   if(q.addons.active)card.append(crmEl('p','其他特寵／植物加購 '+money(q.addons.subtotal)+(q.addons.timeFee>0?'＋額外工時 '+money(q.addons.timeFee):'')+'／趟'+(q.addons.pending?'｜工時或費用待確認':''),'muted'));
+   if(q.rabbit?.active){
+    if(q.rabbit.pending)card.append(crmEl('p','原喵／犬寶方案參考，兔寶工時及金額尚未計入。','issue'));
+    else for(const v of o.rabbitVariants||[])card.append(crmEl('p','＋兔寶'+v.title+'：'+v.min+' 分鐘，'+money(v.unit??o.fee+v.fee)+'／趟'+(!q.travelKnown?'（未含車程）':'')+(q.mixed?'（常態；日期待分配）':'（常態）'),'crm-result'));
+   }
    if(o.unit!==null)card.append(crmEl('small',(q.travel===0?'本次無需車程費用':'已含車程費用')+(q.uniformSurcharge>0?'；已含本期檔期加成':'')));else card.append(crmEl('small','內部基礎費率；尚未計入車程費用，不直接對外報價'));
    if(extensionKind.value!=='none'&&!o.reference){
     const e=o.extension;
@@ -2007,20 +2098,21 @@ function quickInquiry(f=null){
      else{breakdown.append(crmEl('p','常態 '+money(base)+' × '+n+' 趟 = '+money(base*n)));for(const band of q.bands)breakdown.append(crmEl('small',band.label+' '+money(base+band.fee)+'／趟（日期待分配）'));}
     }else{
      for(const band of q.bands)breakdown.append(crmEl('p',band.label+' '+money(base)+(band.fee?' ＋ '+money(band.fee)+' ＝ '+money(base+band.fee):'')+'／趟 × '+band.n+' 趟 = '+money((base+band.fee)*band.n)));
-     if(o.total!==null)breakdown.append(crmEl('strong',(q.addons.pending?'已知項目預估合計 ':'本次預估合計 ')+money(o.total),'quick-total'));
+     if(q.rabbit?.active&&!q.rabbit.pending)breakdown.append(crmEl('p','兔寶加購合計 '+money(q.rabbit.total)+'｜全期照護 '+o.rabbitMinutesTotal+' 分鐘'));
+     if(o.total!==null)breakdown.append(crmEl('strong',(q.addons.pending||q.rabbit?.pending?'已知項目預估合計 ':'本次預估合計 ')+money(o.total),'quick-total'));
      else breakdown.append(crmEl('strong','照護費小計 '+money(o.baseTotal+q.holidayTotal),'quick-total'),crmEl('small','未含車程費用，僅供內部參考'));
     }
     card.append(breakdown);
    }
    cards.append(card);
   }
-  if(q.mixed){const combined=crmEl('div','','booking-visit');combined.append(heading('混搭報價合計'));if(q.uniformSurcharge===null)combined.append(crmEl('p','全期檔期加成 '+money(q.holidayTotal)+'（不需先分配日期）'));combined.append(crmEl('strong',(q.combinedTotal===null?'未含車程費用小計 ':q.addons.pending?'已知項目預估合計 ':'本次預估合計 ')+money(q.combinedTotal??q.combinedBase+q.holidayTotal),'quick-total'));cards.append(combined);}
+  if(q.mixed){const combined=crmEl('div','','booking-visit');combined.append(heading('混搭報價合計'));if(q.rabbit?.active&&!q.rabbit.pending)combined.append(crmEl('p','兔寶加購合計 '+money(q.rabbit.total)+'｜全期照護 '+q.combinedMinutes+' 分鐘'));if(q.uniformSurcharge===null)combined.append(crmEl('p','全期檔期加成 '+money(q.holidayTotal)+'（不需先分配日期）'));combined.append(crmEl('strong',(q.combinedTotal===null?'未含車程費用小計 ':q.addons.pending||q.rabbit?.pending?'已知項目預估合計 ':'本次預估合計 ')+money(q.combinedTotal??q.combinedBase+q.holidayTotal),'quick-total'));cards.append(combined);}
   if(q.travelKnown)cards.append(crmEl('p',q.travel===0?'服務距離已確認，無需車程費用':'每趟車程費用 '+money(q.travel),'muted'));
   for(const msg of q.warnings)cards.append(crmEl('p',msg,'issue'));
   cards.append(crmEl('p',q.trips?'已依所選日期與現行檔期規則試算；不代表已成立預約。':'常態檔期參考；特殊檔期及正式預約仍須另行確認。','muted'));
-  if(legacyOut){const a=legacyQuoteReference(Number(cats.value),Number(dogs.value),legacyService.value,legacyMinutes.value,currentRates());if(a){const total=q.travelKnown?a.estimate+q.travel:null;legacyOut.textContent=['時間最接近的現行方案：'+a.nearest.title+'｜'+a.nearest.min+' 分鐘／'+money(a.nearest.fee+(q.travelKnown?q.travel:0))+(q.travelKnown?'（含車程費用）':'（照護費參考）'),'依原規格試算：以 '+a.basis.title+' '+a.basis.min+' 分鐘的費率為基準',legacyMinutes.value+' 分鐘 ÷ 60 × '+money(a.hourly)+'／小時（時薪顯示四捨五入）','比例試算照護費 '+money(a.estimate)+(total!==null?'；含車程費用 '+money(total)+'／趟':''),'非正式報價，須由保姆確認最低服務時間、照護內容與承接意願。'].join('\n');}else legacyOut.textContent=legacyMinutes.value?'此規格需個別評估，無可用的標準比例參考。':'輸入分鐘數，即可比較最接近的現行方案。';}preview.value=q.message;output.hidden=false;copy.disabled=false;paymentQuote=q;drawPayment();
+  if(legacyOut){const a=legacyQuoteReference(Number(cats.value),Number(dogs.value),legacyService.value,legacyMinutes.value,currentRates());if(a){const total=q.travelKnown?a.estimate+q.travel:null;legacyOut.textContent=['時間最接近的現行方案：'+a.nearest.title+'｜'+a.nearest.min+' 分鐘／'+money(a.nearest.fee+(q.travelKnown?q.travel:0))+(q.travelKnown?'（含車程費用）':'（照護費參考）'),'依原規格試算：以 '+a.basis.title+' '+a.basis.min+' 分鐘的費率為基準',legacyMinutes.value+' 分鐘 ÷ 60 × '+money(a.hourly)+'／小時（時薪顯示四捨五入）','比例試算照護費 '+money(a.estimate)+(total!==null?'；含車程費用 '+money(total)+'／趟':''),'非正式報價，須由保姆確認最低服務時間、照護內容與承接意願。'].join('\n');}else legacyOut.textContent=legacyMinutes.value?'此規格需個別評估，無可用的標準比例參考。':'輸入分鐘數，即可比較最接近的現行方案。';}preview.value=q.message;output.hidden=false;copy.disabled=!q.message;outputHint.textContent=hasRabbit?(q.rabbit?.pending?'先確認兔寶照護方式、日期與套組工時費用，再產生完整報價。':q.addons.pending?'其他加購尚未確認，請先補齊工時與費用。':'已合併兔寶照護與原喵寶／犬寶方案，無需另外手填金額。'):'';paymentQuote=q;drawPayment();
  }
- body.addEventListener('input',draw);body.addEventListener('change',draw);draw();dlg.showModal();
+ body.addEventListener('input',draw);body.addEventListener('change',draw);draw();draftPrevious=JSON.stringify(snapshotInquiry());renderHistory();dlg.showModal();
 }
 
 // Internal scenario calculator. No client information or private rates are embedded in the public app.
@@ -2823,6 +2915,6 @@ function historyDialog(f){
  const periods=cycleQuotes(f).reverse();if(periods.length){body.append(heading('分週期確認報價'));for(const q of periods){try{const dates=JSON.parse(q.key)[0].map(x=>JSON.parse(x)).map(s=>s.a+(s.a===s.b?'':'～'+s.b));const box=crmEl('div','','booking-visit');box.append(crmEl('strong',dates.join('、')+'｜'+money(q.total)),crmEl('small',q.date.slice(0,10)+' 確認'),crmEl('p',q.rows.map(x=>displayQuoteLabel(x)+' '+money(x.unit)+' × '+x.n).join('；')),...(q.adjust?[crmEl('small',quoteAdjustmentText(q),'muted')]:[]),...(quotePriorCredit(q)?[crmEl('small','照護費用 '+money(quoteServiceTotal(q))+'｜應收餘額 '+money(q.total),'muted')]:[]),...(q.travelWaived?[crmEl('small',travelWaiverText(q,{internal:true})||'本期免車程費','muted')]:[]));body.append(box);}catch{}}}if(!all.length&&!sources.length&&!periods.length)body.append(crmEl('p','尚無歷史報價'));dlg.showModal();
 }
 $('rateEdit').onclick=()=>{const body=crmEl('div'),dlg=crmDialog('全域費率與特殊檔期',body),r=currentRates();for(const [key,label] of [['cat','純貓｜生活費／分鐘／陪伴費／分鐘'],['dog','純犬｜生活費／分鐘／散步費／分鐘'],['mixed','犬喵同住｜單犬費／分鐘／雙犬費／分鐘']]){body.append(heading(label));r[key].forEach((row,i)=>{const g=crmEl('div','','crm-fields');body.append(crmEl('small',key==='cat'?['1～2 喵','3～6 喵','7 喵以上（內部參考，不自動報價）'][i]:key==='dog'?(i+1)+' 犬':(i+1)+' 喵'),g);row.forEach((v,j)=>{if(key==='cat'&&j===0)return;const input=crmInput(g,['費用','分鐘','費用','分鐘'][(j-(key==='cat'?1:0))],v);input.oninput=()=>row[j]=Number(input.value);});});}
-body.append(heading('特寵／植物加購'));const ag=crmEl('div','','crm-fields');body.append(ag);for(const [k,label] of [['tank','特寵／魚缸每缸起價'],['cage','兔鼠清整每籠起價'],['refill','兔鼠純補給每次'],['plant','植物澆水每次起價']]){const i=crmInput(ag,label,r.addons[k]);i.min='1';i.oninput=()=>r.addons[k]=Number(i.value);}body.append(crmEl('p','加購不含另需延長工時，時間及費用個別評估。','muted'));body.append(heading('緊急就醫協助'));const eg=crmEl('div','','crm-fields');body.append(eg);const ef=crmInput(eg,'每15分鐘費用',r.emergency.fee),ei=crmEl('p','','muted');body.append(ei);function drawEmergency(){r.emergency.fee=Number(ef.value);ei.textContent='臨時出勤最低30分鐘：'+money(r.emergency.fee*2)+'；原預約內不另收陪同費，超時同費率。PDF使用此費率，不自動計入日常報價。';}ef.oninput=drawEmergency;drawEmergency();
+body.append(heading('特寵／植物加購'));const ag=crmEl('div','','crm-fields');body.append(ag);for(const [k,label] of [['tank','特寵／魚缸每缸起價'],['cage','鼠寶／小型特寵清整每籠起價'],['refill','鼠寶／小型特寵純補給每次'],['plant','植物澆水每次起價']]){const i=crmInput(ag,label,r.addons[k]);i.min='1';i.oninput=()=>r.addons[k]=Number(i.value);}body.append(crmEl('p','加購不含另需延長工時，時間及費用個別評估。','muted'));body.append(heading('緊急就醫協助'));const eg=crmEl('div','','crm-fields');body.append(eg);const ef=crmInput(eg,'每15分鐘費用',r.emergency.fee),ei=crmEl('p','','muted');body.append(ei);function drawEmergency(){r.emergency.fee=Number(ef.value);ei.textContent='臨時出勤最低30分鐘：'+money(r.emergency.fee*2)+'；原預約內不另收陪同費，超時同費率。PDF使用此費率，不自動計入日常報價。';}ef.oninput=drawEmergency;drawEmergency();
 const holidayBox=crmEl('div');body.append(heading('特殊檔期費率'),holidayBox);function drawH(){const top=dlg.scrollTop,left=dlg.scrollLeft;holidayBox.replaceChildren();r.holiday.forEach((h,i)=>{const g=crmEl('div','','booking-visit');const n=crmInput(g,'檔期名稱',h.name,'text'),a=crmInput(g,'開始日期',h.a,'date'),b=crmInput(g,'結束日期',h.b,'date'),fee=crmInput(g,'每趟加價',h.fee),active=crmCheck(g,'啟用',h.active);for(const [input,key]of [[n,'name'],[a,'a'],[b,'b'],[fee,'fee'],[active,'active']])input.onchange=()=>h[key]=key==='fee'?Number(input.value):key==='active'?input.checked:input.value;g.append(button('移除此區間',()=>{r.holiday.splice(i,1);drawH();}));holidayBox.append(g);});holidayBox.append(button('＋ 新增區間',()=>{r.holiday.push({name:'',a:'',b:'',fee:0,active:true});drawH();}));if(dlg.open){dlg.scrollTop=top;dlg.scrollLeft=left;}}drawH();
 body.append(button('保存全域費率',async()=>{try{const raw=JSON.stringify(r);readRates(raw);const next={...brand,rates:raw};brandState.dirty=true;await db.put('settings',brandState,'brandSync');await db.put('settings',next,'brand');brand=next;pdf=null;dlg.close();render();schedule();toast('費率已保存，連線後同步 Drive');}catch(e){toast(e.message);}},'primary'));dlg.showModal();};

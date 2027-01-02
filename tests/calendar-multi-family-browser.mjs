@@ -30,14 +30,14 @@ try{
  await send('Page.navigate',{url:'http://127.0.0.1:18785/'});await waitFor("document.body?.innerText.includes('新增家庭')");
 
  const seed=await ev(`(async()=>{
-  const {fresh,taipeiDate}=await import('./workspace-model.mjs?v=2.0.1126.155');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.155');const {digest}=await import('./drive.mjs?v=2.0.1126.155');
+  const {fresh,taipeiDate}=await import('./workspace-model.mjs?v=2.0.1126.156');const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.156');const {digest}=await import('./drive.mjs?v=2.0.1126.156');
   const db=storeDB(await openDB()),today=taipeiDate(),rows=[];
   for(const name of ['測試柚子','測試葡萄','測試蜜桃','測試鳳梨']){
    const f=fresh();f.name=name+'家';f.groups.cat.pets=[{name}];const r={id:f.id,f,rev:1,syncedRev:1,remote:{id:'fixture-'+rows.length,version:'1',base:await digest(f)}};await db.put('families',r);rows.push(r);
   }return{today,rows};
  })()`);
  await send('Page.reload');await waitFor("document.body?.innerText.includes('測試柚子家')");
- await ev(`(async()=>{const {DriveStore,digest}=await import('./drive.mjs?v=2.0.1126.155');const {today,rows}=${JSON.stringify(seed)};
+ await ev(`(async()=>{const {DriveStore,digest}=await import('./drive.mjs?v=2.0.1126.156');const {today,rows}=${JSON.stringify(seed)};
  const qa=window.__batchQA={files:Object.fromEntries(rows.map(r=>[r.remote.id,{data:structuredClone(r.f),version:'1'}])),listed:{},writes:[],sessions:0};
  DriveStore.prototype.connect=async function(id,session){qa.sessions++;this.token='fixture-only';this.expires=Date.now()+600000;this.root='fixture-root';};
  DriveStore.prototype.families=async()=>Object.entries(qa.files).map(([id,r])=>({id,version:qa.listed[id]||r.version}));
@@ -48,7 +48,7 @@ try{
  })()`);
  const scope="document.querySelector('.calendar-audit-dialog[open]')",editor="document.querySelector('.calendar-booking-dialog[open]')";
  const by=async s=>{await ev(`document.querySelector(${JSON.stringify(s)}).click()`);await sleep(150);};
- const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.155');return await storeDB(await openDB()).all()})()");
+ const read=()=>ev("(async()=>{const {openDB,storeDB}=await import('./drafts.mjs?v=2.0.1126.156');return await storeDB(await openDB()).all()})()");
  await by('#cloud');await waitFor("document.querySelector('#syncIndicator').dataset.tone==='green'");
  await by('#calendarAudit');await click('連接 Google 行事曆並核對',0,scope);await waitFor(scope+".innerText.includes('核對完成')");
  async function start(name){

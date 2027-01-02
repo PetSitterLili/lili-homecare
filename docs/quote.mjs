@@ -48,7 +48,7 @@ export function overtimeText(b){return b.overtime===true&&Number(b.overtimeFee)>
 
 export function addonQuote(input={},r=defaultRates){
  const rates=r.addons||defaultRates.addons,raw=input.addons||{},rows=[];
- for(const [k,label,max] of [['tank','特寵／魚缸基礎照護',100],['cage','兔寶／鼠寶籠具清整',100],['refill','兔寶／鼠寶僅補水飼料',1],['plant','植物澆水',1]]){
+ for(const [k,label,max] of [['tank','特寵／魚缸基礎照護',100],['cage','鼠寶／其他適用小型特寵籠具清整',100],['refill','鼠寶／其他適用小型特寵僅補水飼料',1],['plant','植物澆水',1]]){
   const n=Number(raw[k]??0);if(!Number.isSafeInteger(n)||n<0||n>max)return {error:'請確認特寵加購數量。'};
   if(n)rows.push({key:k,label,n,fee:rates[k],total:n*rates[k]});
  }
@@ -80,6 +80,51 @@ function addonCareNote(a){
  return a.active&&!a.pending&&a.minutes>0&&a.rows.some(x=>x.key!=='plant')?'考量到家中小朋友的照護需求，這次也有客製安排照護時間，讓各項工作能夠從容完成，也保有餘裕好好觀察孩子們的狀態，依照他們各自的習慣與步調相處～🤍':'';
 }
 function addonTimeLabel(o,a){return a.active&&a.minutes===null?'原方案 '+o.min+' 分鐘（整體時間待確認）':o.min+' 分鐘';}
+// Rabbit add-on bundles include time and labor, approved 2027-01-03.
+// Separate from existing mouse/small-animal rates and standard cat/dog plans.
+export const rabbitCareModes={
+ alternate:{title:'交替式照護',detail:'日常補給與重點設備深度清整交替安排。'},
+ daily:{title:'每日深度清整',detail:'每日一次重點設備深度清整。'}
+};
+export const rabbitBundles={
+ basic:{title:'日常補給與基本維護',minutes:10,fee:100,detail:'補充牧草、食物與乾淨飲水，檢查孩子狀態，依需要更換髒濕尿墊或局部清理排泄區及必要食器。'},
+ deep:{title:'重點設備深度清整',minutes:30,fee:400,detail:'包含日常補給；依約定拆洗可拆式餐碗、飲水設備及便盆，整理底盤／散落牧草；固定設備及周邊以必要擦拭為主，不含整座籠舍拆洗。'}
+};
+export function rabbitIntroMessage(count){
+ if(!Number.isSafeInteger(Number(count))||Number(count)<1||Number(count)>100)return '';
+ return ['另外想先跟媽媽／爸爸確認一下兔寶的照護需求唷～🐰','','兔寶日常照護有兩種安排：','','① 交替式照護','日常補給與基本維護（約10分鐘）和重點設備深度清整（約30分鐘）交替安排。','','② 每日深度清整','每天安排一次重點設備深度清整（約30分鐘）。','','日常補給：'+rabbitBundles.basic.detail,'深度清整：'+rabbitBundles.deep.detail,'','實際工時依家中的設備及工作量確認。若需要額外清潔或超出原先安排，會事先與家長討論。','','想請問家長比較希望採用哪一種方式呢？也麻煩提供兔寶的生活區域、食器／飲水設備及排泄區照片，並告訴我兔寶平時是否親人、有無咬人或攻擊行為，以及清整時是否需要移動孩子，讓我確認照護安排唷～🤍'].join('\n');
+}
+export function rabbitSchedule(raw={},periods=[]){
+ const count=Number(raw.count??0),mode=raw.mode||'pending';
+ if(!Number.isSafeInteger(count)||count<0||count>100)return {error:'請確認兔寶數量（0～100）。'};
+ if(!count)return {active:false,pending:false,count:0};
+ const pending=reason=>({active:true,pending:true,count,mode,reason});
+ if(!rabbitCareModes[mode])return mode==='pending'?pending('先確認家長選擇的兔寶照護方式。'):{error:'請確認兔寶照護方式。'};
+ const num=v=>String(v??'').trim()===''?null:Number(v);
+ const basic={...rabbitBundles.basic,minutes:num(raw.basicMinutes),fee:num(raw.basicFee)},deep={...rabbitBundles.deep,minutes:num(raw.deepMinutes),fee:num(raw.deepFee)};
+ for(const b of [basic,deep])if(b.minutes!==null&&(!Number.isSafeInteger(b.minutes)||b.minutes<1||b.minutes>720)||b.fee!==null&&(!Number.isSafeInteger(b.fee)||b.fee<0||b.fee>1000000))return {error:'請確認兔寶每種照護的分鐘及加購費。'};
+ if(deep.minutes===null||deep.fee===null||basic.minutes===null||basic.fee===null)return pending('請核定日常及深度清整的工時與套組費用。');
+ if(!periods.length)return {...pending('請選照護日期及每日趟數，才能算出兔寶各種照護次數。'),basic,deep};
+ const start=raw.start==='basic'?'basic':'deep',daily=[],deepDates=[];
+ let dayIndex=0,deepN=0,basicN=0;
+ for(const p of periods)for(let t=Date.parse(p.a);t<=Date.parse(p.b);t+=86400000){
+  const date=new Date(t).toISOString().slice(0,10),n=p.visits.length;
+  const isDeep=mode==='daily'||(dayIndex%2===0)===(start==='deep');dayIndex++;
+  const d=isDeep?1:0,b=n-d;deepN+=d;basicN+=b;if(d)deepDates.push(date);daily.push({date,deep:d,basic:b});
+ }
+ const basicTotal=basicN*basic.fee,deepTotal=deepN*deep.fee;
+ return {active:true,pending:false,count,mode,title:rabbitCareModes[mode].title,start,basic,deep,basicN,deepN,basicTotal,deepTotal,total:basicTotal+deepTotal,minutes:basicN*basic.minutes+deepN*deep.minutes,daily,deepDates};
+}
+const rabbitDateText=dates=>dates.map(d=>d.replace(/-/g,'/')).join('、');
+function rabbitSummaryLines(a,includePrice=true){
+ const lines=['兔寶照護：'+a.title];
+ for(const [b,n,sum] of [[a.basic,a.basicN,a.basicTotal],[a.deep,a.deepN,a.deepTotal]])if(n)lines.push(b.title+' '+b.minutes+' 分鐘 × '+n+' 趟'+(includePrice?'｜'+money(b.fee)+' × '+n+' = '+money(sum):''));
+ if(a.deepDates.length)lines.push('深度清整日期：'+rabbitDateText(a.deepDates));
+ if(a.daily.some(d=>d.deep&&d.basic))lines.push('同日多趟：其中一趟深度清整，其餘基本維護。');
+ if(includePrice)lines.push('兔寶加購小計 '+money(a.total)+'（已含照護工時，不重複收加時費）');
+ return lines;
+}
+export {rabbitSummaryLines};
 // Temporary internal recommendations; no change to the formal price table.
 export const quoteLoadBands=[
  {id:'',label:'不評估負荷',low:0,high:0},
@@ -196,7 +241,7 @@ export function hasCurrentBooking(rs,today){return rs.some(s=>s.b>=today);}
 
 
 // Temporary quote only; uses the same current fees and holiday intersections as formal booking quotes.
-export function quickPeriodQuote(input,r=defaultRates){
+function baseQuickPeriodQuote(input,r=defaultRates){
  const result=inquiryQuote({...input,trips:''},r);
  if(result.error)return result;
  const periods=input.periods??[];
@@ -289,6 +334,42 @@ export function quickPeriodQuote(input,r=defaultRates){
 }
 
 
+// Rabbit price and work are added once for the actual dates, independently of cat-plan assignment.
+export function quickPeriodQuote(input,r=defaultRates){
+ const q=baseQuickPeriodQuote(input,r);
+ if(q.error)return q;
+ const rabbit=rabbitSchedule(input.rabbit,q.periods||[]);
+ if(rabbit.error)return {...q,error:rabbit.error,message:'',options:[]};
+ if(!rabbit.active)return q;
+ q.rabbit=rabbit;
+ if(Number(input.c)<1){q.error='兔寶目前僅限貓咪家庭加購，獨立兔寶／犬兔家庭需個別評估。';q.message='';q.options=[];return q;}
+ if(rabbit.pending){q.message='';q.warnings.push(rabbit.reason);return q;}
+ // Do not treat a partial generic add-on quote as a confirmed combined quote.
+ const visible=q.options.filter(o=>!o.reference);
+ if(!visible.length){q.message='';return q;}
+ const kids=[Number(input.c)?Number(input.c)+' 位喵寶小朋友':'',Number(input.d)?Number(input.d)+' 位犬寶小朋友':'',rabbit.count+' 位兔寶小朋友'].filter(Boolean).join('、');
+ const lines=['爸爸／媽媽您好呀～ 🐾','依照家中 '+kids+' 的照護需求及兔寶選擇的照護方式，幫您整理這次的初步報價唷！','','照護日期：'+q.dateLabel,'共 '+q.trips+' 趟到府照護。','',...rabbitSummaryLines(rabbit,q.travelKnown)];
+ const pending=q.addons.pending?'（已知費用初估）':'';
+ for(const [i,o] of visible.entries()){
+  const n=o.selectedTrips??q.trips;
+  const base=o.normalTotal;
+  o.rabbitBaseTotal=o.baseTotal;
+  o.rabbitNormalTotal=o.normalTotal;
+  o.rabbitVariants=[...(rabbit.basicN?[{...rabbit.basic,n:rabbit.basicN,min:o.min+rabbit.basic.minutes,unit:o.unit===null?null:o.unit+rabbit.basic.fee}]:[]),...(rabbit.deepN?[{...rabbit.deep,n:rabbit.deepN,min:o.min+rabbit.deep.minutes,unit:o.unit===null?null:o.unit+rabbit.deep.fee}]:[])];
+  if(!q.mixed){o.baseTotal+=rabbit.total;if(o.total!==null)o.total+=rabbit.total; o.rabbitMinutesTotal=o.min*n+rabbit.minutes;}
+  lines.push('',(visible.length>1?['① ','② '][i]||'':'')+o.title+'｜原方案 '+addonTimeLabel(o,q.addons)+(q.mixed?'・'+n+' 趟':''),'照護內容：'+o.detail);
+  for(const v of o.rabbitVariants)lines.push('搭配'+v.title+'：合計 '+v.min+' 分鐘'+(v.unit!==null?'、常態 '+money(v.unit)+'／趟':''));
+  if(o.unit!==null){lines.push('喵／犬寶原方案（含車程及已選其他加購） '+money(o.unit)+' × '+n+' 趟 = '+money(base)+pending);if(!q.mixed){if(q.holidayTotal)lines.push('本期特殊檔期加成 '+money(q.holidayTotal));lines.push('貓兔照護費用合計 '+money(o.total)+pending);}}
+  if(!q.mixed)lines.push('本期照護時間合計 '+o.rabbitMinutesTotal+' 分鐘');
+ }
+ if(q.mixed){q.combinedBase+=rabbit.total;if(q.combinedTotal!==null)q.combinedTotal+=rabbit.total;q.combinedMinutes=visible.reduce((n,o)=>n+o.min*o.selectedTrips,0)+rabbit.minutes;if(q.travelKnown){if(q.holidayTotal)lines.push('','本期特殊檔期加成 '+money(q.holidayTotal));lines.push('','本期貓兔照護費用合計 '+money(q.combinedTotal)+pending);}lines.push('本期照護時間合計 '+q.combinedMinutes+' 分鐘','生活照顧／陪伴專案按趟次分配；實際搭配日期再確認，兔寶清整日期不受影響。');}
+ if(q.travelKnown){lines.push('',q.travel===0?'本次已確認不另收車程費用。':'以上已含車程費用。');if(q.excluded)lines.push('本次不另收特殊檔期加成。');}
+ else lines.push('','再確認服務地址及車程費用後，會提供完整金額唷！');
+ if(q.warnings.length)lines.push('',...q.warnings);
+ lines.push('','以上為初步報價，實際設備、清整內容與照護時間會在免費家訪時再一起確認唷！🤍');
+ if(q.addons.pending){q.message='';q.warnings.push('其他加購工時或費用未確認，先補齊再產生完整貓兔報價。');}else q.message=lines.join('\n');return q;
+}
+
 // Payment request is a separate, explicit selection from the temporary comparison quote.
 export function collectionBankValid(bank,account){
  return /^\d{3}[^\r\n]{1,60}$/.test(String(bank||'').trim())&&/^\d{5,20}$/.test(String(account||'').trim());
@@ -302,7 +383,7 @@ export function collectionMessage(q,{service='',bank='',account='',recipient='�
  if(!q||q.error)return fail(q?.error||'請先完成費用試算。');
  if(!q.trips||!q.periods?.length)return fail('請先選照護日期及每日趟數。');
  if(!q.travelKnown)return fail('請先確認單程公里（無車程費用也需填寫已確認的距離）。');
- if(q.addons?.pending)return fail('加購工時或費用未確認，不能產生收款訊息。');
+ if(q.addons?.pending||q.rabbit?.pending)return fail('加購工時或費用未確認，不能產生收款訊息。');
  if(q.warnings?.some(t=>t.includes('有醫囑／餵藥需求'))&&!confirmedMedical)return fail('請先確認醫囑照護及最終費用。');
  const available=q.options.filter(o=>!o.reference&&o.unit!==null);
  const opts=q.mixed?available:available.length===1?available:available.filter(o=>o.service===service);
@@ -330,6 +411,7 @@ export function collectionMessage(q,{service='',bank='',account='',recipient='�
   for(const h of q.holidays){if(q.excluded)continue;lines.push(h.name+'加成：'+calc(h.fee,h.n));total+=h.fee*h.n;lineCount++;}
   lines.push('');
  }
+ if(q.rabbit?.active){lines.push(...rabbitSummaryLines(q.rabbit,true),'');total+=q.rabbit.total;lineCount++;}
  const expected=q.mixed?q.combinedTotal:opts[0].total;
  if(!Number.isSafeInteger(total)||total!==expected)return fail('收款合計與試算不一致，請重新核對。');
  if(lineCount>1)lines.push('本次合計 '+$(total),'');

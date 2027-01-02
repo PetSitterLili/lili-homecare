@@ -22,7 +22,7 @@ try{
  const quote=()=>ev("document.querySelector('[aria-label=\"LINE 報價回覆文字\"]').value");
  const card="document.querySelector('.quick-options .booking-visit')";
  await send('Runtime.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await send('Emulation.setTouchEmulationEnabled',{enabled:true});
- await send('Page.navigate',{url:'http://127.0.0.1:18789/'});await waitFor("document.querySelector('#quickQuote')");await ev("document.querySelector('#quickQuote').click()");await waitFor("document.querySelector('.quick-inquiry')");
+ await send('Page.navigate',{url:'http://127.0.0.1:18789/'});await waitFor("typeof document.querySelector('#quickQuote')?.onclick==='function'");await ev("document.querySelector('#quickQuote').click()");await waitFor("document.querySelector('.quick-inquiry')");
  await fill('喵寶數量','1');await fill('單程機車公里','0');await select('本期方案','life');
  await select('加時用途','work');assert.match(await ev(card+'.innerText'),/建議加時.*NT\$200/);assert.match(await quote(),/30 分鐘・NT\$400/);assert.doesNotMatch(await quote(),/延長照護作業/);
  await click('採用此加時 NT$200',card);assert.match(await quote(),/45 分鐘・NT\$600/);assert.match(await quote(),/延長照護作業/);
